@@ -1,0 +1,322 @@
+﻿auteur-livre-lecteur p.
+Voici un prérequis au TD3
+TD 3 : Flight Django
+
+
+Django : comprendre les relations ForeignKey et ManyToManyField dans les templates
+
+
+Nous allons étudier les relations entre trois modèles Django : Auteur, Livre et Lecteur, en distinguant deux types de relations.
+* Auteur – Livre : un livre est associé à un seul auteur. C'est une relation ForeignKey.
+* Lecteur – Livre : un lecteur peut emprunter plusieurs livres et un livre peut être emprunté par plusieurs lecteurs. C'est une relation ManyToManyField.
+🚀L'objectif est de comprendre comment afficher ces relations dans un template Django, en insistant sur un point essentiel : comment Django permet de remonter une relation dans le sens inverse, sans avoir défini explicitement un champ dans ce sens-là.
+1. Relation ForeignKey : un auteur et ses livres
+1.1. Définir les modèles
+Dans   models.py :
+1. from django.db import models
+2. 3. class Auteur(models.Model):
+4.     nom = models.CharField(max_length=100)
+5. 6. class Livre(models.Model):
+7.     titre = models.CharField(max_length=200)
+8.     auteur = models.ForeignKey(
+9.         Auteur,
+10.         on_delete=models.CASCADE,
+11.         related_name="livres"
+12.     )
+13. Le champ auteur est défini dans Livre. C'est donc le modèle Livre qui porte la clé étrangère.
+🛟Un livre est associé à un auteur, tandis qu'un auteur peut être associé à plusieurs livres.
+Arborescence des  fichiers HTML
+└── templates/
+    ├── livres/
+    │   └── detail.html
+    ├── auteurs/
+    │   └── detail.html
+    └── lecteurs/
+        └── detail.html
+
+
+1.2. Afficher l'auteur d'un livre : le sens direct
+Dans la vue   :
+1. def detail_livre(request, pk):
+2.     livre = Livre.objects.get(pk=pk)[1]
+3. 4.     return render(
+5.         request,
+6.         "livres/detail.html",
+7.         {"livre": livre}
+8.     )
+Dans    livres/detail.html :
+1. <h1>{{ livre.titre }}</h1>
+2. 3. <p>Auteur : {{ livre.auteur.nom }}</p>
+
+
+🛟La partie importante est : {{ livre.auteur.nom }}
+Django part de l'objet livre, accède à son auteur grâce au champ auteur, puis affiche le nom de cet auteur.
+🥷🏼On suit donc la relation dans le sens où elle a été définie dans le modèle.
+
+
+1.3. Afficher les livres d'un auteur : le sens inverse (reverse)
+🪛Nous voulons maintenant afficher tous les livres écrits par un auteur.
+💥Or, dans le modèle Auteur, nous n'avons défini aucun champ livres. Le champ ForeignKey se trouve dans Livre.
+Alors, comment accéder aux livres depuis un auteur ?
+🥷🏼C'est Django qui fournit automatiquement un accès inverse à la relation.
+Dans la vue   :
+1. def detail_auteur(request, pk):
+2.     auteur = Auteur.objects.get(pk=pk)
+3. 4.     return render(
+5.         request,
+6.         "auteurs/detail.html",
+7.         {"auteur": auteur}
+8.     )
+
+
+Dans   auteurs/detail.html :
+1. <h1>{{ auteur.nom }}</h1>
+2. 3. <h2>Ses livres</h2>
+4. 5. <ul>
+6.     {% for livre in auteur.livres.all %}
+7.         <li>{{ livre.titre }}</li>
+8.     {% empty %}
+9.         <li>Aucun livre pour cet auteur.</li>
+10.     {% endfor %}
+11. </ul>
+La ligne essentielle est :{% for livre in auteur.livres.all %}
+Décomposons-la :
+Expression
+	Signification
+	auteur
+	L'objet Auteur transmis par la vue
+	auteur.livres
+	L'accès inverse à la relation, défini par related_name="livres"
+	auteur.livres.all
+	L'ensemble des livres associés à cet auteur
+	{% for livre in ... %}
+	Parcourt les livres pour les afficher un par un
+	🛟Pourquoi auteur.livres existe-t-il alors qu'aucun attribut livres n'a été déclaré dans Auteur ?
+Parce que nous avons écrit related_name="livres" dans le ForeignKey du modèle Livre. 
+🥷🏼Django crée ainsi un accès inverse utilisable depuis un objet Auteur.
+Attention : auteur.livres ne représente pas un livre unique, mais un gestionnaire de relation permettant d'accéder à plusieurs livres.
+1.4. Que se passe-t-il sans related_name ?
+🪛Si nous avions écrit :
+1. auteur = models.ForeignKey(
+2.     Auteur,
+3.     on_delete=models.CASCADE
+4. )
+5. Django aurait fourni par défaut l'accès inverse :
+1. {% for livre in auteur.livre_set.all %}
+2.     {{ livre.titre }}
+3. {% endfor %}
+Le nom par défaut est construit avec le nom du modèle lié, en minuscules, suivi de _set.
+🥷🏼Avec related_name="livres", nous obtenons un nom plus naturel et plus explicite : auteur.livres.all
+
+
+👩🏼‍🎓Retenons donc :
+* livre.auteur : accéder à l'auteur depuis un livre ;
+* auteur.livres.all : accéder aux livres depuis un auteur.
+
+
+Le sens direct utilise le champ ForeignKey. 
+Le sens inverse utilise l'accès créé par Django, dont le nom peut être personnalisé avec related_name.
+
+
+2. Relation ManyToManyField : les lecteurs et les livres
+Passons à une relation différente : un lecteur peut lire plusieurs livres et un livre peut être lu par plusieurs lecteurs.
+2.1. Définir les modèles
+Dans    models.py :
+1. class Lecteur(models.Model):
+2.     nom = models.CharField(max_length=100)
+3.     livres = models.ManyToManyField(
+4.         Livre,
+5.         related_name="lecteurs"
+6.     )
+7. Nous avons ici défini une relation plusieurs-à-plusieurs entre Lecteur et Livre.
+🥷🏼Django crée une table intermédiaire pour enregistrer les associations entre lecteurs et livres. Il n'est pas nécessaire de la créer manuellement pour une relation ManyToManyField simple.
+Le champ livres est défini dans Lecteur. Comme précédemment, il faut distinguer le sens direct et le sens inverse.
+
+
+2.2. Afficher les livres d'un lecteur : le sens direct
+Dans la vue   :
+1. def detail_lecteur(request, pk):
+2.     lecteur = Lecteur.objects.get(pk=pk)
+3. 4.     return render(
+5.         request,
+6.         "lecteurs/detail.html",
+7.         {"lecteur": lecteur}
+8.     )
+
+
+Dans   lecteurs/detail.html :
+1. <h1>{{ lecteur.nom }}</h1>
+2. 3. <h2>Ses livres</h2>
+4. 5. <ul>
+6.     {% for livre in lecteur.livres.all %}
+7.         <li>{{ livre.titre }}</li>
+8.     {% empty %}
+9.         <li>Aucun livre.</li>
+10.     {% endfor %}
+11. </ul>
+🛟L'expression : lecteur.livres.all donne accès à tous les livres associés au lecteur.
+🥷🏼C'est le sens direct, puisque le champ livres est défini dans le modèle Lecteur.
+
+
+2.3. Afficher les lecteurs d'un livre : le sens inverse (reverse)
+🪛Maintenant, nous voulons afficher tous les lecteurs associés à un livre.
+Le modèle Livre ne contient pourtant aucun champ lecteurs explicitement déclaré. Nous avons défini la relation dans Lecteur, pas dans Livre.
+🛟C'est ici que related_name="lecteurs" intervient.
+Dans la vue :
+1. def detail_livre(request, pk):
+2.     livre = Livre.objects.get(pk=pk)
+3. 4.     return render(
+5.         request,
+6.         "livres/detail.html",
+7.         {"livre": livre}
+8.     )
+
+
+Dans   livres/detail.html :
+1. <h1>{{ livre.titre }}</h1>
+2. 3. <h2>Ses lecteurs</h2>
+4. 5. <ul>
+6.     {% for lecteur in livre.lecteurs.all %}
+7.         <li>{{ lecteur.nom }}</li>
+8.     {% empty %}
+9.         <li>Aucun lecteur.</li>
+10.     {% endfor %}
+11. </ul>
+L'expression importante est : livre.lecteurs.all
+Elle permet de récupérer tous les lecteurs associés au livre, alors que la relation a été déclarée dans l'autre modèle.
+🥷🏼 C'est exactement le même principe que pour ForeignKey : Django crée un accès inverse à partir de la relation définie dans le modèle.
+🛟La différence est que, dans les deux cas, l'accès direct et l'accès inverse peuvent retourner plusieurs objets ou un seul objet selon le côté de la relation.
+3. Comparaison : les quatre expressions à connaître
+Voici l'essentiel à retenir pour les templates.
+Relation
+	Expression dans le template
+	Résultat
+	ForeignKey
+	livre.auteur
+	L'auteur d'un livre
+	ForeignKey inverse
+	auteur.livres.all
+	Les livres d'un auteur
+	ManyToManyField
+	lecteur.livres.all
+	Les livres d'un lecteur
+	ManyToManyField inverse
+	livre.lecteurs.all
+	Les lecteurs d'un livre
+	
+
+Les deux dernières expressions fonctionnent grâce à la relation ManyToManyField et à son related_name.
+4. Pourquoi écrit-on .all dans le template, mais pas les parenthèses ?
+Dans une vue Python, nous écrivons : auteur.livres.all()
+Dans un template Django, nous écrivons : {% for livre in auteur.livres.all %}
+🛟Le moteur de templates Django appelle automatiquement les méthodes accessibles qui ne nécessitent pas d'arguments. Il faut donc omettre les parenthèses dans le template.
+🥷🏼Cela ne signifie pas que .all est un attribut contenant une liste : c'est une méthode appelée par le moteur de templates.
+
+
+Enfin, retenons que related_name nomme l'accès inverse, et non le champ direct :
+* dans Livre, le champ direct est auteur ;
+* dans Auteur, l'accès inverse est livres ;
+* dans Lecteur, le champ direct est livres ;
+* dans Livre, l'accès inverse est lecteurs.
+C'est cette distinction entre champ déclaré et accès inverse qui permet de comprendre la navigation entre les objets Django dans les vues et les templates.
+
+
+Schéma
+  
+
+  
+
+Autre relations
+Pour afficher la liste des lecteurs qui ont emprunté au moins un livre d’un auteur, il faut parcourir deux relations :
+1. Auteur → ses livres, grâce à auteur.livres.all.
+2. Chaque Livre → ses lecteurs, grâce à livre.lecteurs.all.
+
+
+Dans la vue  
+1. def detail_auteur(request, pk):
+2.     auteur = Auteur.objects.get(pk=pk)
+3. 4.     return render(
+5.         request,
+6.         "auteurs/detail.html",
+7.         {"auteur": auteur}
+8.     )
+Dans   auteurs/detail.html
+1. <h1>{{ auteur.nom }}</h1>
+2. <h2>Ses lecteurs</h2>
+3. <ul>
+4.     {% for livre in auteur.livres.all %}
+5.         {% for lecteur in livre.lecteurs.all %}
+6.             <li>{{ lecteur.nom }} — {{ livre.titre }}</li>
+7.         {% endfor %}
+8.     {% empty %}
+9.         <li>Aucun livre pour cet auteur.</li>
+10.     {% endfor %}
+11. </ul>
+
+
+🥷🏾Cette version affiche les lecteurs pour chaque livre. Un même lecteur apparaîtra donc plusieurs fois s’il a emprunté plusieurs livres de cet auteur. 
+
+
+🛟Et si l’on veut chaque lecteur une seule fois ?
+Le plus simple est de faire la recherche dans   la vue :
+1. from django.shortcuts import get_object_or_404, render
+2. from .models import Auteur, Lecteur
+3. 4. 5. def detail_auteur(request, pk):
+6.     auteur = get_object_or_404(Auteur, pk=pk)[2]
+7. 8.     lecteurs = Lecteur.objects.filter(
+9.         livres__auteur=auteur
+10.     ).distinct()
+11. 12.     return render(
+13.         request,
+14.         "auteurs/detail.html",
+15.         {
+16.             "auteur": auteur,
+17.             "lecteurs": lecteurs,
+18.         }
+19.     )
+
+
+🛟livres__auteur=auteur permet de conserver les lecteurs pour lesquels au moins un des livres associés a pour auteur l'objet auteur recherché.
+
+
+🧑‍🎓Les deux caractères _ forment le séparateur __ (double underscore) utilisé par l'ORM Django pour traverser des relations ou préciser des critères de recherche.
+Après livres__, Django accède au champ auteur du modèle Livre :
+
+
+Nous transmettons finalement les deux objets au template ! 
+
+
+Dans   auteurs/detail.html
+1. <h1>{{ auteur.nom }}</h1>
+2. 3. <h2>Ses livres</h2>
+4. 5. <ul>
+6.     {% for livre in auteur.livres.all %}
+7.         <li>{{ livre.titre }}</li>
+8.     {% empty %}
+9.         <li>Aucun livre pour cet auteur.</li>
+10.     {% endfor %}
+11. </ul>
+12. 13. <h2>Ses lecteurs</h2>
+14. 15. <ul>
+16.     {% for lecteur in lecteurs %}
+17.         <li>{{ lecteur.nom }}</li>
+18.     {% empty %}
+19.         <li>Aucun lecteur pour cet auteur.</li>
+20.     {% endfor %}
+21. </ul>
+
+
+🧑‍🎓 le double parcours des relations dans le template peut être remplacé par une requête ORM qui traverse les relations avec livres__auteur. Le distinct() évite les doublons.
+
+
+
+
+
+
+
+
+
+
+________________
+[1] get_object_or_404(Livre, pk=pk)
+[2] remplace le classique Auteur.get

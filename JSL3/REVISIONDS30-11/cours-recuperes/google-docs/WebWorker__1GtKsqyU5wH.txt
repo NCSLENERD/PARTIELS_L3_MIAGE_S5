@@ -1,0 +1,52 @@
+﻿P1 WebWorker p. 
+🔨Faire travailler l’IA en arrière-plan dans le navigateur 
+  
+
+Mise en place de l'application
+Partons du code https://github.com/huggingface/transformers.js-examples/tree/main/qwen3-webgpu
+Le readme donne les indications de mise en place et de lancement
+npm i
+npm run dev
+
+  
+
+Les modules sont installés
+  
+
+Lancez l'application avec : 
+>npm run dev
+
+
+Remarque : 
+Vous allez peut-être rencontrer une erreur.
+💥Aie 💥: 
+Error: Cannot find module @rollup/rollup-win32-x64-msvc
+Ce module est la version de Rollup destinée à Windows 64 bits. Il a probablement été omis lors de l'installation des dépendances du projet.
+Le message mentionne d'ailleurs un problème connu de npm avec les dépendances optionnelles.
+
+
+🛟Help (Nous allons revenir en arrière ! ). Tapez : 
+rm -rf node_modules 
+rm package-lock.json
+npm install
+
+On supprime les dépendances installées et le fichier de verrouillage puis on recharge les modules ! 
+  
+
+Lancez l'application avec : 
+> npm run dev
+  
+
+Allez voir votre navigateur à l'adresse http://localhost:5173/ et chargez le modèle.
+  
+
+Cliquez, par exemple, sur le premier problème à résoudre. 
+🥷🏾La résolution du calcul donne le résultat attendu ! 
+  
+
+  
+
+
+
+Nous allons tenter de comprendre le code nécessaire à l'intégration du modèle.
+→ Partie 2 :  WebWorker 2

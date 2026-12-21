@@ -1,0 +1,104 @@
+﻿nom                                        num                                                 alt
+Une bibliothèque contient des livres et des lecteurs. Un lecteur peut lire plusieurs livres et un même livre peut être lu par plusieurs lecteurs.
+class Lecteur(models.Model):
+    nom = models.CharField(max_length=100)
+    age = models.IntegerField()
+	class Livre(models.Model):
+    titre = models.CharField(max_length=200)
+    prix = models.DecimalField(max_digits=6, decimal_places=2)
+    lecteurs = models.ManyToManyField(
+        Lecteur,
+        related_name="livres",
+        related_query_name="livre",
+        blank=True   )
+	Question 1 — Écrire une requête qui récupère tous les livres.
+
+
+Question 2 — Écrire une requête qui récupère le livre dont le titre est "Django facile".
+
+
+Question 3 — Écrire une requête qui récupère les livres dont le prix est inférieur à 26 €.
+
+
+Question 4 — Écrire une requête qui récupère les livres dont le prix n'est pas égal à 25 €.
+
+
+Question 5 — Écrire une requête qui récupère tous les lecteurs associés au livre "Django facile".On dispose de la variable livre, qui contient le livre Django facile. 
+
+
+Question 6 — Écrire une requête qui récupère tous les livres associés à la lectrice "Alice". On dispose de la variable lecteur, qui contient Alice.
+
+
+Question 7 — Écrire une requête qui récupère les livres associés à Alice avec un filtre à travers la relation
+Question 8 — Écrire une requête qui récupère les lecteurs associés au livre Django facile en utilisant le related_query_name
+
+
+Question 9 — Écrire une requête qui récupère les livres dont le titre commence par Python.
+
+
+Question 10 — Écrire une requête qui récupère les livres dont le prix est inférieur à 30 € et dont le titre contient JavaScript.
+
+
+Question 11 — Écrire une requête qui récupère les lecteurs qui ne sont associés à aucun livre intitulé "Django"
+
+
+Question 12 — Écrire une requête qui récupère les lecteurs associés à au moins un livre dont le prix est inférieur à 30 €, sans retourner plusieurs fois un même lecteur.
+________________
+
+
+Corrigé — DS Django ORM : livres et lecteurs
+Question 1 — Tous les objets
+Livre.objects.all()
+Question 2 — Un objet précis
+Livre.objects.get(titre="Django facile")
+Cette requête renvoie un seul objet. Elle déclenche une exception si aucun objet ou plusieurs objets correspondent.
+Question 3 — Filtrer les livres
+Livre.objects.filter(prix__lt=26)
+lt signifie less than : strictement inférieur à 26.
+Question 4 — Exclure des objets
+Livre.objects.exclude(prix=25)
+Cette requête renvoie les livres dont le prix est différent de 25 €.
+Question 5 — Accéder à la relation
+On dispose de la variable livre, qui contient le livre Django facile.
+livre.lecteurs.all()
+Cette requête récupère Alice et Bob.
+Question 6 — Parcourir la relation inverse
+On dispose de la variable lecteur, qui contient Alice.
+lecteur.livres.all()
+livres est le related_name défini dans le modèle Livre.
+Cette requête récupère Django facile et Python débutant.
+Question 7 — Filtrer à travers la relation
+Livre.objects.filter(lecteurs__nom="Alice")
+Le double underscore __ permet de traverser la relation entre Livre et Lecteur.
+Cette requête récupère les livres associés à Alice.
+Question 8 — Filtrer dans le sens inverse
+Lecteur.objects.filter(
+    livre__titre="Django facile"
+)
+Ici, livre correspond à related_query_name="livre".
+Cette requête récupère Alice et Bob.
+Sans related_query_name, Django utiliserait par défaut le nom du modèle lié en minuscules, ici livre.
+Question 9 — Recherche sur une chaîne
+Livre.objects.filter(titre__startswith="Python")
+startswith recherche les titres qui commencent par Python.
+Question 10 — Plusieurs conditions
+Livre.objects.filter(
+    prix__lt=30,
+    titre__contains="JavaScript"
+)
+
+
+Les deux conditions doivent être satisfaites simultanément : le prix doit être inférieur à 30 € et le titre doit contenir JavaScript.
+Avec les données fournies, cette requête ne renvoie aucun livre, car JavaScript moderne coûte 30 €.
+Question 11 — Relation et exclusion
+Lecteur.objects.exclude(
+    livre__titre="Django facile"
+)
+Cette requête récupère Chloé, qui n'est pas associée au livre Django facile.
+Question 12 — Éviter les doublons
+Lecteur.objects.filter(
+    livres__prix__lt=30
+).distinct()
+livres est le related_name défini dans le modèle Livre.
+Le filtre traverse la relation inverse pour rechercher les lecteurs associés à des livres dont le prix est inférieur à 30 €.
+distinct() élimine les doublons éventuels : un lecteur associé à plusieurs livres correspondant au filtre ne sera renvoyé qu'une seule fois.

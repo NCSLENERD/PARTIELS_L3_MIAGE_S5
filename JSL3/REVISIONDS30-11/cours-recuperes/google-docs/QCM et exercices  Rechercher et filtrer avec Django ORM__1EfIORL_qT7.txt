@@ -1,0 +1,369 @@
+﻿QCM et exercices — Rechercher et filtrer avec Django ORM
+
+
+from django.db import models
+
+
+
+
+class Ingredient(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    price = models.DecimalField(max_digits=5, decimal_places=2)
+    calories = models.IntegerField()
+
+
+    def __str__(self):
+        return self.name
+
+
+
+
+class Pizza(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    ingredients = models.ManyToManyField(
+        Ingredient,
+        related_name="pizzas",
+        blank=True,
+    )
+
+
+    def __str__(self):
+        return self.name
+
+
+QCM 
+1. Récupérer tous les ingrédients
+A.Ingredient.objects.get()
+B.Ingredient.objects.all()
+C.Ingredient.objects.filter()
+2. Récupérer l'ingrédient dont le nom est Tomate
+A.Ingredient.objects.get(name="Tomate")
+B.Ingredient.objects.get("name=Tomate")
+C.Ingredient.objects.all(name="Tomate")
+3. Rechercher les ingrédients dont le prix est inférieur à 2 €
+A.Ingredient.objects.filter(price < 2)
+B.Ingredient.objects.filter(price=2)
+C.Ingredient.objects.filter(price__lt=2)
+4. Exclure les pizzas dont le nom est Reine
+A.Pizza.objects.filter(name="Reine").exclude()
+B.Pizza.objects.exclude(name="Reine")
+C.Pizza.objects.get(name!="Reine")
+5. Trier les ingrédients par prix croissant
+A.Ingredient.objects.order_by("price")
+B.Ingredient.objects.order_by("-price")
+C.Ingredient.objects.sort("price")
+6. Trouver les pizzas contenant de la Tomate
+A.Pizza.objects.filter(name="Tomate")
+B.Pizza.objects.filter(ingredients="Tomate")
+C.Pizza.objects.filter(ingredients__name="Tomate")
+7. Depuis un objet tomate, récupérer ses pizzas
+A.tomate.pizzas.get()
+B.tomate.pizzas.all()
+C.tomate.Pizza.all()
+8. Rechercher les ingrédients dont le prix est supérieur ou égal à 3 €
+A.Ingredient.objects.filter(price__gte=3)
+B.Ingredient.objects.filter(price>=3)
+C.Ingredient.objects.filter(price__gt=3)
+9. Pizza.objects.filter(
+    ingredients__name="Tomate"
+) Quelles pizzas sont récupérées ?
+A. Les pizzas qui contiennent uniquement de la tomate.
+B. Les pizzas qui contiennent de la tomate, éventuellement avec d'autres ingrédients.
+C. Les pizzas dont le nom est Tomate.
+10. Que permet d'obtenir  l'instruction tomate.pizzas.all()
+A. Tous les ingrédients utilisés dans les pizzas à la tomate.
+B. Toutes les pizzas qui contiennent de la tomate, avec leurs autres ingrédients éventuels.
+C. Toutes les pizzas contenant de la tomate comme seul ingrédient.
+
+
+
+
+Réponses : 
+1
+	2
+	3
+	4
+	5
+	6
+	7
+	8
+	9
+	10
+	B
+	A
+	C
+	B
+	A
+	C
+	B
+	A
+	B
+	B
+	________________
+
+
+Fiche de mémorisation : les commandes à connaître
+Besoin
+	Commande
+	À retenir
+	Tous les objets
+	Ingredient.objects.all()
+	Tous les ingrédients
+	Un objet précis
+	Ingredient.objects.get(name="Tomate")
+	Un seul objet attendu
+	Filtrer
+	Ingredient.objects.filter(calories__lt=100)
+	Zéro, un ou plusieurs résultats
+	Exclure
+	Ingredient.objects.exclude(name="Tomate")
+	Tout sauf la tomate
+	Trier croissant
+	Ingredient.objects.order_by("price")
+	Du moins cher au plus cher
+	Trier décroissant
+	Ingredient.objects.order_by("-price")
+	Du plus cher au moins cher
+	Compter
+	Ingredient.objects.count()
+	Nombre d'ingrédients
+	Tester l'existence
+	Ingredient.objects.filter(name="Tomate").exists()
+	True ou False
+	Suivre une relation
+	Pizza.objects.filter(ingredients__name="Tomate")
+	Pizzas associées à la tomate
+	
+
+________________
+
+
+Les opérateurs de recherche les plus utiles :
+Opérateur
+	Signification
+	Exemple
+	 exact
+	Égal à
+	name__exact="Tomate"
+	 contains
+	Contient, sensible à la casse selon le moteur
+	name__contains="tom"
+	 icontains
+	Contient, sans distinguer la casse
+	name__icontains="tom"
+	 lt
+	Strictement inférieur
+	price__lt=2
+	 lte
+	Inférieur ou égal
+	price__lte=2
+	 gt
+	Strictement supérieur
+	price__gt=2
+	 gte
+	Supérieur ou égal
+	price__gte=2
+	 In
+	Appartient à une liste
+	name__in=["Tomate", "Olive"]
+	________________
+
+
+À vous de coder
+Utilisez uniquement les modèles donnés au début. Pour les exercices, supposons que les ingrédients Tomate, Mozzarella, Olive et Basilic existent déjà dans la base de données.
+Recherches simples
+Écrivez les commandes ORM pour :
+1. Récupérer tous les ingrédients.
+2. Récupérer l'ingrédient nommé 🍅
+3. Récupérer les ingrédients dont le prix est inférieur à 2 €.
+4. Récupérer les ingrédients dont le nombre de calories est supérieur à 50.
+5. Récupérer les ingrédients classés par prix décroissant.
+6. Compter le nombre de pizzas.
+Rechercher les pizzas contenant de la tomate
+Écrivez deux solutions différentes :
+1. Partir de Ingredient pour récupérer les pizzas contenant la tomate.
+2. Partir de Pizza pour récupérer directement les pizzas contenant la tomate.
+Relations et filtres combinés
+1. Trouver les pizzas contenant de la mozzarella.
+2. Trouver les pizzas contenant à la fois de la tomate et de la mozzarella.
+3. Trouver les pizzas contenant de la tomate ou du basilic.
+4. Trouver les ingrédients utilisés dans au moins une pizza.
+5. Trouver les ingrédients utilisés dans aucune pizza.
+Solutions
+🛟Exercice 1
+# 1. Tous les ingrédients
+Ingredient.objects.all()
+
+
+# 2. L'ingrédient Tomate
+Ingredient.objects.get(name="Tomate")
+
+
+# 3. Prix inférieur à 2 €
+Ingredient.objects.filter(price__lt=2)
+# 4. Plus de 50 calories
+Ingredient.objects.filter(calories__gt=50)
+
+
+# 5. Prix décroissant
+Ingredient.objects.order_by("-price")
+
+
+# 6. Nombre de pizzas
+Pizza.objects.count()
+
+
+🛟 Exercice 2
+1) tomate = Ingredient.objects.get(name="Tomate")
+pizzas = tomate.pizzas.all()
+
+
+2) pizzas = Pizza.objects.filter(
+    ingredients__name="Tomate"
+)
+Les deux solutions récupèrent les pizzas liées à l'ingrédient Tomate. Dans la première, on récupère d'abord un objet Ingredient, puis on suit sa relation inverse pizzas. Dans la seconde, on filtre directement le modèle Pizza.
+
+
+🛟Solution 3
+1)
+Pizza.objects.filter(
+    ingredients__name="Mozzarella"
+)
+2)
+Pizza.objects.filter(
+    ingredients__name="Tomate"
+).filter(
+    ingredients__name="Mozzarella"
+)
+3)
+Pizza.objects.filter(
+    ingredients__name="Tomate"
+) |[1] Pizza.objects.filter(
+    ingredients__name="Basilic"
+)
+
+
+
+
+ou 
+Pizza.objects.filter(
+    ingredients__name__in=["Tomate", "Basilic"]
+).distinct()
+4)
+Ingredient.objects.filter(
+    pizzas__isnull[2]=False
+).distinc
+5)
+Ingredient.objects.filter(pizzas__isnull=True)
+Remarques
+Avec vos modèles Ingredient et Pizza, l'objectif est de mémoriser les commandes classiques de recherche : all(), get(), filter(), exclude(), order_by(), ainsi que les recherches à travers une relation ManyToManyField.
+🧑‍🎓Le point pédagogique important est de comprendre qu'on peut rechercher les pizzas contenant de la tomate en partant des ingrédients ou en partant des pizzas. Les deux approches sont correctes, mais elles ne commencent pas par le même modèle.
+Les deux façons de trouver les 🍕 pizzas avec de 🍅 la tomate
+Partir de l'ingrédient 🍅 (Méthode 🅰️)
+On cherche d'abord l'ingrédient, puis les pizzas associées.
+🪛get() récupère un seul objet Ingredient. 
+Puis tomate.pizzas utilise le related_name="pizzas" pour accéder aux pizzas associées. Enfin, all() récupère ces pizzas.
+Partir des pizzas 🍕 (Méthode 🅱️)
+On cherche directement les pizzas dont la relation correspond à la tomate.
+pizzas = Pizza.objects.filter( ingredients__name="Tomate")
+ingredients__name signifie : suivre la relation ingrédients, puis rechercher sur le champ name de l'ingrédient. ingredients__name="Tomate" signifie qu'on exige la présence d'un ingrédient nommé Tomate, et non que la pizza doit contenir uniquement de la tomate.
+Résumé
+Méthode 🅰️
+	Méthode 🅱️
+	tomate = Ingredient.objects.get(name="Tomate")pizzas = tomate.pizzas.all()
+	pizzas = Pizza.objects.filter(ingredients__name="Tomate")
+	🧑‍🎓Quelle méthode choisir ?
+- La méthode 🅰️est naturelle si l'on possède déjà l'objet tomate ou si l'on veut d'abord vérifier qu'il existe. Dans la première,
+- La méthode 🅱️ est pratique si l'objectif est directement d'obtenir une liste de pizzas correspondant à un critère.
+
+
+________________
+
+
+Ajout de related_query_name="pizza" 
+class Ingredient(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    price = models.DecimalField(max_digits=5, decimal_places=2)
+    calories = models.IntegerField()
+
+
+
+
+class Pizza(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    ingredients = models.ManyToManyField(
+        Ingredient,
+        related_name="pizzas",
+          related_query_name="pizza"
+        blank=True,
+    )
+
+
+
+Paramètre
+	Sans
+	Avec
+	Nom pour les requêtes inverses
+	pizzas
+	pizza
+	Accès inverse en Python
+	ingredient.pizzas.all()
+	ingredient.pizzas.all()
+	Exemple de filtre
+	pizzas__name
+	pizza__name
+	
+
+🧑‍🎓 related_name définit le nom de l'accès inverse en Python, tandis que related_query_name définit le nom utilisé dans les filtres ORM inverses. Les deux paramètres peuvent donc avoir des valeurs différentes.
+
+
+1. Trouver les ingrédients de la pizza "Reine"
+2. Trouver les ingrédients utilisés dans au moins une pizza
+3. Trouver les ingrédients qui ne sont utilisés dans aucune pizza
+4. Trouver les ingrédients utilisés dans une pizza dont le nom commence par "m"
+5. Trouver les ingrédients utilisés dans une pizza dont le nom contient "poulet"
+
+
+Corrections
+Pizza.objects.get(name="Reine")
+.ingredients.all()
+	Ingredient.objects
+.filter(pizza__name="Reine")
+	
+
+Ingredient.objects.filter(pizzas__isnull=False)
+.distinct()
+	Ingredient.objects
+.filter(pizza__isnull=False)
+.distinct()
+	
+
+Ingredient.objects.filter(pizzas__isnull=True)
+	Ingredient.objects.filter(pizza__isnull=True)
+	
+
+Ingredient.objects
+.filter(pizzas__name__startswith="M")
+.distinct()
+	Ingredient.objects
+.filter(pizza__name__startswith="M")
+.distinct()
+	
+
+Ingredient.objects
+.filter(pizzas__name__icontains="poulet")
+.distinct()
+	Ingredient.objects
+.filter(pizza__name__icontains="poulet")
+.distinct()
+	
+
+
+
+
+
+
+
+________________
+[1] L'opérateur | combine ici deux QuerySets compatibles avec une opération OR : une pizza satisfait au moins l'une des deux recherches.
+[2] blank=True concerne la validation des formulaires, tandis que pizzas__isnull=False interroge les associations réellement présentes dans la base de données.

@@ -1,0 +1,23 @@
+# Entrainement DS : model
+2026-11-16 ['https://dupontl3.blogspot.com/2026/11/entrainement-ds.html']
+
+
+Rappels des cours : 
+Cours : Django Model / shell
+
+fiche  Mémo : ORM en action : many-to-many
+🚀DS — Django ORM : modèles et relation ForeignKey
+
+fiche Mémo :  / ORM en action : foreignkey 
+🚀DS L3  many-to-many
+
+Toutes les relations : 
+cours : Django : exemple Modèle
+
+LINKS:
+https://docs.google.com/document/d/1WlWpuQtcHpVhuEWwUfILoBV_1AkIhHi431glPlld3H4/edit?usp=sharing
+https://docs.google.com/document/d/1DvbpF2H8SSp0HgGQBLSe_Jd4qcujLjBPE6rVHY2VMJA/edit?usp=sharing
+https://docs.google.com/document/d/1JDcBQLjpA7MNPokX66mOtnnpzYK7of8J6aAUs32XKDE/edit?usp=sharing
+https://docs.google.com/document/d/1ew4veR7WVJhwOEm6_nOGLbIERe311xQ56cqprl_Dxhs/edit?usp=sharing
+https://docs.google.com/document/d/184VeMPZK-Lv1z_DmBXWLRWlgJvz_oUv92ibhI_waFME/edit?usp=sharing
+https://docs.google.com/document/d/1vK64H_Q7dFiXE1H3aLGMf1mAffY-podLPAMRM6elEho/edit?usp=sharing

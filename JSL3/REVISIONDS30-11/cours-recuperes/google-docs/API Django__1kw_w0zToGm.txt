@@ -1,0 +1,63 @@
+﻿API Django                                                                                        P-5 CORS p. 
+Introduction aux API web avec Django REST Framework
+partie 5
+________________
+
+
+
+
+9. Comprendre et résoudre un problème CORS
+9.1. Pourquoi la requête peut-elle échouer ?
+Vous lancez le serveur Django sur le port 8000, puis vous ouvrez index.html avec Live Server, généralement sur le port 5500.
+Le navigateur doit alors effectuer une requête entre deux origines différentes.
+Une origine est définie par le schéma, le nom d'hôte et le port. Ainsi, localhost:5500 et localhost:8000 correspondent à deux origines différentes.
+Le navigateur applique une politique de sécurité appelée Same-Origin Policy. CORS permet au serveur d'indiquer quelles origines sont autorisées à lire ses réponses.
+Si Django n'envoie pas les en-têtes CORS nécessaires, le navigateur peut bloquer l'accès de JavaScript à la réponse.
+Pour comprendre le problème, ouvrez les outils de développement du navigateur et consultez la console.
+9.2. Installer djangoheaders
+Arrêtez le serveur avec Ctrl+C.
+Dans l'environnement virtuel du projet, installez le paquet :
+python -m pip install django-cors-headers
+9.3. Configurer Django
+Dans   pizzaproject/settings.py, ajoutez corsheaders à INSTALLED_APPS :
+
+
+INSTALLED_APPS = [
+    # Applications existantes
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+
+
+    "rest_framework",
+    "corsheaders",
+   "pizzas.apps.PizzasConfig",
+]
+  
+
+Dans MIDDLEWARE, placez CorsMiddleware avant CommonMiddleware :
+MIDDLEWARE = [
+ "django.middleware.security.SecurityMiddleware",
+  "django.contrib.sessions.middleware.SessionMiddleware",
+   "corsheaders.middleware.CorsMiddleware",
+  "django.middleware.common.CommonMiddleware",
+   "django.middleware.csrf.CsrfViewMiddleware",
+   "django.contrib.auth.middleware.AuthenticationMiddleware",
+  "django.contrib.messages.middleware.MessageMiddleware",
+   "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+Conservez les autres middlewares éventuellement présents dans votre fichier.
+Pour notre démonstration locale, nous pouvons autoriser toutes les origines :
+CORS_ALLOW_ALL_ORIGINS = True
+  
+
+Relancez ensuite le serveur Django et rechargez la page cliente.
+Cette configuration est pratique pour apprendre, mais elle n'est pas recommandée telle quelle en production. Dans une application réelle, il vaut mieux autoriser uniquement les origines de confiance.
+CORS ne remplace ni l'authentification ni les autorisations de l'API. Il s'agit d'un mécanisme qui contrôle notamment l'accès des scripts exécutés dans les navigateurs aux réponses provenant d'autres origines.
+________________
+
+
+suite → API Django : partie 6

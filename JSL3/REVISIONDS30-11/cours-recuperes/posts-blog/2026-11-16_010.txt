@@ -1,0 +1,10 @@
+# DS
+2026-11-16 ['https://dupontl3.blogspot.com/2026/11/ds_0407279380.html']
+
+
+ DS — Django ORM : modèles et relation ForeignKey
+
+🕧 30 minutes Max
+
+LINKS:
+https://docs.google.com/document/d/1JDcBQLjpA7MNPokX66mOtnnpzYK7of8J6aAUs32XKDE/edit?usp=sharing

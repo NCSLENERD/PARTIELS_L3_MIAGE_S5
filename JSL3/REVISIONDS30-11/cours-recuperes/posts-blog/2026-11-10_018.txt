@@ -1,0 +1,29 @@
+# TD API
+2026-11-10 ['https://dupontl3.blogspot.com/2026/11/td-api.html']
+
+
+Django REST Framework
+
+TD 3 — Développer une API
+
+Solution
+https://github.com/dupontdenis/simplePizzaAPIDRF.git
+Le client
+https://github.com/dupontdenis/clientSimplePizzaAPIDRF.git
+
+TD : API DRF
+filtre par ingredients : 
+
+solution
+https://github.com/dupontdenis/SOLsimplePizzaAPIDRF.git
+
+LINKS:
+https://docs.google.com/document/d/1r5FLR5ls420UNwT1RhY4C9qytUN41bb4yajSCCySbwU/edit?usp=sharing
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgivD8OBDvggY5oKPFoBg1-eTucptOJe8VojHArMP46xbWAA9I8JptDIP-qskZP0gijvc2wR1nPmu_5Wy1-jUkV2-2FXyDa-R9Gsyp67iutSGtRiPLtY2qA6KBK8vszn3Rv4typAXtsR97s6xf0dpB_IfSvI8KR4RvLnOVv1pZ3CK6BuwlcwEbTElSRkjO1/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgivD8OBDvggY5oKPFoBg1-eTucptOJe8VojHArMP46xbWAA9I8JptDIP-qskZP0gijvc2wR1nPmu_5Wy1-jUkV2-2FXyDa-R9Gsyp67iutSGtRiPLtY2qA6KBK8vszn3Rv4typAXtsR97s6xf0dpB_IfSvI8KR4RvLnOVv1pZ3CK6BuwlcwEbTElSRkjO1/s1600/image.png
+https://github.com/dupontdenis/simplePizzaAPIDRF.git
+https://github.com/dupontdenis/clientSimplePizzaAPIDRF.git
+https://docs.google.com/document/d/11CqEY1ie-OP49rAtsVRZKDhdynJMsCj2gC-h-QCqnOY/edit?usp=sharing
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgoryrsYNY3bBlRFo9d-iMGARrlnDIS5KK7AcWDDXUMCeqe2w9voL-_Tl14Z7PmqmFcCRGF5XuJbRfblOCxyWTeeFm7wSSiFjvWNc209SYHKkcDYpxcyRntAiNV5q95YZID2BUqv5DQHb9AbEhgIbOglNljoXSZHaxwELc5Dpyzv0UxbPKhh6C3DNepuv-o/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgoryrsYNY3bBlRFo9d-iMGARrlnDIS5KK7AcWDDXUMCeqe2w9voL-_Tl14Z7PmqmFcCRGF5XuJbRfblOCxyWTeeFm7wSSiFjvWNc209SYHKkcDYpxcyRntAiNV5q95YZID2BUqv5DQHb9AbEhgIbOglNljoXSZHaxwELc5Dpyzv0UxbPKhh6C3DNepuv-o/s1600/image.png
+https://github.com/dupontdenis/SOLsimplePizzaAPIDRF.git

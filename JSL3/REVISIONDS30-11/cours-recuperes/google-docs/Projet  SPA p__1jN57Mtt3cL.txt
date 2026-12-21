@@ -1,0 +1,317 @@
+﻿Projet : SPA p.
+Let's start
+On aimerait mettre au point une page ou le contenu visible est déclenché par un bouton[1].
+Voici le résultat après avoir cliqué sur le bouton   .
+  
+
+Voici, une animation du comportement attendu.
+  
+
+Commençons par l'écriture d'un code élémentaire.
+Mise en place
+Nous créons une application avec trois fichiers.
+  
+
+CSS
+Le fichier de style   simplepage.css rend invisible par défaut l'ensemble des <div>
+  
+simplepage.css
+1. div {
+2.   display: none;
+3. }
+
+
+HTML
+Le fichier   simplePage.html donne la structure de base. 
+  
+simplePage.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3.     <head>
+4.             <meta charset="UTF-8">
+5.     <link rel="stylesheet" href="simplepage.css">
+6.     <script type="module" src="simplepage.mjs"></script>
+7.      </head>
+8.     <body>
+9.         <button data-page="page1">Page 1</button>
+10.         <button data-page="page2">Page 2</button>
+11.         <button data-page="page3">Page 3</button>
+12.         <div id="page1">
+13.             <h1>This is page 1.</h1>
+14.         </div>
+15.         <div id="page2">
+16.             <h1>This is page 2.</h1>
+17.         </div>
+18.         <div id="page3">
+19.             <h1>This is page 3.</h1>
+20.         </div>
+21.     </body>
+22. </html>
+
+
+Lig. 9-11 : On utilise data set pour mémoriser la page associée aux différents boutons.
+Lig. 12-18 : Chaque page est identifiée à l'aide d'un identifiant (id) unique.
+
+
+Le comportement est rassemblé dans un module   simplepage.mjs.
+
+
+  
+simplepage.mjs 
+1. function showPage(page) {
+2.   // Hide all other pages
+3.   document.querySelectorAll("div").forEach((div) => {
+4.     div.style.display = "none";
+5.   });
+6. 7.   // Show requested page
+8.   document.querySelector(`#${page}`).style.display = "block";
+9. }
+10. 11. document.addEventListener("DOMContentLoaded", function () {
+12.   document.querySelectorAll("button").forEach((button) => {
+13.     button.onclick = function () {
+14.       showPage(this.dataset.page);
+15.     };
+16.   });
+17. })
+Lig. 12-15 : On associe à chaque bouton un événement sur le clic. 
+Lig. 13 : Attention, le gestionnaire sur le clic est défini à l'aide d'une fonction anonyme. Il ne faut pas utiliser de fonction fléchée car nous utilisons this dans le corps de la fonction[2].
+
+
+Django
+Analyses
+Auparavant, si nous voulions un site web avec plusieurs pages, nous devions le faire en utilisant différentes routes dans notre application Django. Désormais, nous avons la possibilité de charger une seule page et d'utiliser JavaScript pour manipuler le DOM. L'un des principaux avantages de cette méthode est que nous n'avons besoin de modifier que la partie de la page qui change réellement. 
+Par exemple, si nous avons une barre de navigation qui ne change pas en fonction de la page en cours, nous ne voulons pas avoir à redessiner cette barre de navigation à chaque fois que nous passons à une nouvelle partie de la page.
+
+
+De plus, dans de nombreux cas, il est inefficace de charger l'intégralité du contenu de chaque page lors de la première visite d'un site, de sorte que nous devons utiliser un serveur pour accéder aux nouvelles données. 
+Par exemple, lorsque vous visitez un site d'actualités, le chargement du site serait beaucoup trop long s'il devait charger tous les articles disponibles lors de votre première visite. Nous pouvons éviter ce problème en utilisant une stratégie à base de fetch.
+
+
+Django
+Nous allons utiliser Django pour envoyer et recevoir des informations depuis notre application à page unique. Pour montrer comment cela fonctionne, examinons une application Django simple. 
+Structure
+Je vous laisse créer un environnement virtuel, changer django et créer un projet singlepage1[3].
+  
+
+Pensez à ajouter dans   singlepage1\settings.py
+INSTALLED_APPS = [
+    'singlepage',
+    'django.contrib.admin', …
+    'django.contrib.staticfiles',
+]
+
+
+Pensez bien à ajouter dans   singlepage1\urls.py
+ $urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include("singlepage.urls"))
+]
+création de l'application single page.
+
+
+Voici la structure de  l'application singlepage.
+  
+
+
+
+L'application possède deux modèles d'URL dans le fichier   singlepage/urls.py 
+
+
+urlpatterns = [
+    path("", views.index, name="index"),
+    path("chapitres/<int:num>", views.chapitre, name="chapitre")
+]
+
+
+Et deux routes correspondantes dans   singlepage\views.py. Notez que la route chapitre prend en charge un entier, puis renvoie une chaîne de texte basée sur cet entier en tant que réponse HTTP.
+  
+views.py
+1. from django.http import Http404, HttpResponse
+2. from django.shortcuts import render
+3. 4. # Create your views here.
+5. def index(request):
+6.     return render(request, "singlepage/index.html")
+7. 8. texts = ["Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aliquam tortor mauris, maximus semper volutpat vitae, varius placerat dui. ",
+9.         "Praesent euismod auctor quam, id congue tellus malesuada vitae. Ut sed lacinia quam. Sed vitae mattis metus, vel gravida ante. ",
+10.         "Morbi imperdiet nunc ac quam hendrerit faucibus. Morbi viverra justo est, ut bibendum lacus vehicula at."]
+11. 12. 13. def chapitre(request, num):
+14.     if 1 <= num <= 3:
+15.         return HttpResponse(texts[num - 1])
+16.     else:
+17.         raise Http404("No such chapitre")
+Lig. 17 : L'exception raise Http404[4] indique qu'une page demandée n'a pas été trouvée sur le serveur. 
+  
+
+Maintenant, dans notre fichier   singlepage\templates\singlepage\index.html, nous allons tirer parti de AJAX,[5] que nous avons appris à connaître lors du dernier cours, pour envoyer une requête au serveur afin d'obtenir le texte d'un chapitre particulier et de l'afficher à l'écran.
+  
+index.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3.     <head>
+4.         <title>Single Page</title>
+5.         <style>
+6.         </style>
+7.         <script>
+8. 9.             // Shows given chapitre
+10.             function showChapitre(chapitre) {
+11.                 
+12.                 // Find chapitre text from server
+13.                 fetch(`/chapitres/${chapitre}`)
+14.                 .then(response => response.text())
+15.                 .then(text => {
+16.                     // Log text and display on page
+17.                     console.log(text);
+18.                     document.querySelector('#content').innerHTML = text;
+19.                 });
+20.             }
+21. 22.             document.addEventListener('DOMContentLoaded', function() {
+23.                 // Add button functionality
+24.                 document.querySelectorAll('button').forEach(button => {
+25.                     button.onclick = function() {
+26.                         showChapitre(this.dataset.chapitre);
+27.                     };
+28.                 });
+29.             });
+30.         </script>
+31.     </head>
+32.     <body>
+33.         <h1>Hello!</h1>
+34.         <button data-chapitre="1">Chapitre 1</button>
+35.         <button data-chapitre="2">Chapitre 2</button>
+36.         <button data-chapitre="3">Chapitre 3</button>
+37.         <div id="content">
+38.         </div>
+39.     </body>
+40. </html>
+
+
+  
+
+
+
+
+
+Nous avons maintenant créé un site où nous pouvons charger de nouvelles données à partir d'un serveur sans avoir à recharger l'ensemble de notre page HTML !
+Allez à l'adresse 🚀http://127.0.0.1:8000/chapitres/2
+  
+
+Allez à l'adresse 🚀http://127.0.0.1:8000/
+  
+
+
+
+Amusez-vous à cliquer sur les boutons ! 
+Remarquez l'absence de mémoire de l'historique et de pertinence de l'adresse 
+
+
+  
+
+L'un des inconvénients de notre site est que l'URL est désormais moins informative. Vous avez remarqué que l'URL reste la même même lorsque nous passons d'un chapitre à l'autre. 
+
+
+API history
+Nous pouvons résoudre ce problème en utilisant l'API JavaScript History. Cette API nous permet d'envoyer des informations dans l'historique de votre navigateur et de mettre à jour l'URL manuellement. 
+
+
+Voyons comment nous pouvons utiliser cette API. Imaginons que nous ayons un projet Django identique au précédent, mais que nous souhaitions cette fois modifier notre script pour qu'il utilise l'API d'historique.
+
+
+Vous pouvez directement modifier le fichier   singlepage\templates\singlepage\index.html
+
+
+  
+index.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3.   <head>
+4.     <title>Single Page</title>
+5.     <style></style>
+6.     <script>
+7.       // When back arrow is clicked, show previous chapter
+8.       window.onpopstate = function (event) {
+9.         console.log(event.state.chapitre);
+10.         showChapitre(event.state.chapitre);
+11.       };
+12. 13.       function showChapitre(chapitre) {
+14.         fetch(`/chapitres/${chapitre}`)
+15.           .then((response) => response.text())
+16.           .then((text) => {
+17.             console.log(text);
+18.             document.querySelector("#content").innerHTML = text;
+19.           });
+20.       }
+21. 22.       document.addEventListener("DOMContentLoaded", function () {
+23.         document.querySelectorAll("button").forEach((button) => {
+24.           button.onclick = function () {
+25.             const chapitre = this.dataset.chapitre;
+26. 27.             // Add the current state to the history
+28.             history.pushState(
+29.               { chapitre: chapitre },
+30.               "",
+31.               `chapitre${chapitre}`
+32.             );
+33.             showChapitre(chapitre);
+34.           };
+35.         });
+36.       });
+37.     </script>
+38.   </head>
+39.   <body>
+40.     <h1>Hello!</h1>
+41.     <button data-chapitre="1">Chapitre 1</button>
+42.     <button data-chapitre="2">Chapitre 2</button>
+43.     <button data-chapitre="3">Chapitre 3</button>
+44.     <div id="content"></div>
+45.   </body>
+46. </html>
+Dans la fonction showChapitre ci-dessus, nous utilisons la fonction history.pushState. Cette fonction ajoute un nouvel élément à notre historique de navigation en fonction de trois arguments :
+* Toute donnée associée à l'état.
+* Un paramètre de titre ignoré par la plupart des navigateurs web
+* Ce qui doit être affiché dans l'URL
+
+
+Si vous cliquez sur le bouton 3, nous aurons l'adresse   
+
+
+L'autre modification apportée au JavaScript ci-dessus consiste à définir le paramètre onpopstate, qui spécifie ce que nous devons faire lorsque l'utilisateur clique sur la flèche de retour. Dans ce cas, nous voulons afficher le chapitre précédent lorsque l'utilisateur appuie sur le bouton. Le site est désormais un peu plus convivial.
+
+
+Je vous laisse tester l'historique.
+
+
+________________
+
+
+
+
+
+
+
+
+Annexe
+
+
+Étude de la délégation ! 
+
+
+https://dupontdenis.github.io/EventPizzas/
+
+
+  
+
+
+
+
+
+________________
+[1] bootstrap.
+[2]  Dans le cas contraire, this ne sera plus lié au bouton et nous ne pourrions pas utiliser this.dataset.
+
+
+
+
+[3] help : commande django
+[4] Cela correspond à l'erreur HTTP 404, qui signifie que la ressource demandée est introuvable
+
+
+[5] Nous n'utilisons pas l'écriture asynchrone

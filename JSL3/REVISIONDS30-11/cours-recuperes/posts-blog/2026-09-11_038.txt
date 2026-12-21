@@ -1,0 +1,12 @@
+# Django : API REST
+2026-09-11 ['https://dupontl3.blogspot.com/2026/09/django-api-rest.html']
+
+
+ 
+
+Je viens de vous ecrire une API REST django ! 
+Nous devrions decouvrir le code dans 2 semaines ! 
+
+LINKS:
+https://blogger.googleusercontent.com/img/a/AVvXsEhCsvm7mz1ZATp1IE19LEaZNRoUII4VpTzguvDE8GjMaFI1tji1WtruGEVTsim192rAy2vL8U4Tnx44hOtUqpew4YqgDxh4x7GXj8mV5l57u3c484XlbrBEs8HDLceFwVwFzgZYuHj_zi6HfQUGK2iuTs4aQZOxdef-wPIbZOrZdCWz_xeQNFXEK4Y3c3gq=w400-h367
+https://docs.google.com/document/d/1LE2DTFE3Lrv5guO0jinY9d4U598QB5Y8A5_pKyF9Esk/edit?usp=sharing

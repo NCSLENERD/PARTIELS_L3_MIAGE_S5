@@ -1,0 +1,29 @@
+# DS : JS
+2023-10-11 (maj 2023-10-14) https://dupontl3.blogspot.com/2023/10/ds-js.html
+
+1️⃣Clonez https://github.com/dupontdenis/JS-BD-REST.git
+
+🪛Completez le code du contrôleur pour obtenir :
+ $ node index.js 
+[
+  { id: 1, firstname: 'me', lastname: 'ME' },
+  { id: 2, firstname: 'Bob', lastname: 'Leclair' }
+]
+[
+  { id: 1, firstname: 'me', lastname: 'ME' },
+  { id: 2, firstname: 'Bob', lastname: 'Leclair' },
+  { id: 3, firstname: 'D', lastname: 'D' }
+]
+[
+  { id: 1, firstname: 'me', lastname: 'ME' },
+  { id: 2, firstname: 'Bob', lastname: 'Leclair' },
+  { id: 3, firstname: 'Dupont', lastname: 'D' }
+]
+[
+  { id: 1, firstname: 'me', lastname: 'ME' },
+  { id: 2, firstname: 'Bob', lastname: 'Leclair' }
+]
+{ id: 1, firstname: 'me', lastname: 'ME' }
+
+LINKS:
+https://github.com/dupontdenis/JS-BD-REST.git

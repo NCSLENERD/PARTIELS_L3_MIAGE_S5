@@ -1,0 +1,561 @@
+﻿TD-2 Flight p.
+Site de réservation de vols.
+✈️Document 2 — Première relation avec ForeignKey
+
+
+✈️Document 1 — Mise en place et modèle simple
+Créer le projet airline, l'application flights, un modèle Flight avec trois champs, puis découvrir les migrations, le shell Django et les premières requêtes ORM.
+🚀Objectif : comprendre le lien entre modèle, table et objets.
+→TD 1 : Flight Django
+
+
+🛬Document 2 — Première relation avec ForeignKey
+Créer un nouveau projet, introduire Airport, relier Flight à deux aéroports et étudier les relations dans les deux sens, avec departures, arrivals et les filtres ORM.
+🚀Objectif : comprendre les clés étrangères et la navigation entre modèles.
+
+
+🧑🏼‍✈️Document 3 — Relations ManyToManyField
+Créer un nouveau projet pour introduire les passagers et les vols, puis représenter le fait qu'un passager peut prendre plusieurs vols et qu'un vol peut accueillir plusieurs passagers.
+🚀Objectif : comprendre les relations plusieurs-à-plusieurs et leurs requêtes ORM.
+TD 3 : Flight Django
+________________
+Django : relier les vols aux aéroports
+Dépôt GitHub : https://github.com/dupontdenis/airline-airports.git
+Dans ce deuxième TD, nous créons un nouveau projet Django indépendant du premier. Nous conservons le domaine des vols, mais nous faisons évoluer la structure des données : les villes de départ et d'arrivée ne sont plus enregistrées directement dans chaque vol. Elles sont associées à des objets Airport.
+L'objectif principal est de comprendre la relation ForeignKey et de l'utiliser pour construire une application web qui affiche les vols et les aéroports.
+Nous allons :
+* créer deux modèles liés ;
+* comprendre le rôle d'une clé étrangère ;
+* utiliser related_name pour accéder aux vols depuis un aéroport ;
+* gérer les données dans Django Admin ;
+* afficher les vols et les aéroports dans des pages HTML en lecture seule.
+1. Créer le projet Django
+Créez un nouveau dossier de travail airline-airports  et ouvrez-le dans Visual Studio Code. Ouvrez ensuite un terminal dans ce dossier.
+🪛Créez et activez un environnement virtuel :
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+
+
+🪛Installez Django :
+Nous allons créer le fichier requirements.txt avec le contenu suivant : 
+Django==6.1.1
+  
+
+Pour installer Django lancez la commande
+py -m pip install -r requirements.txt
+🪛Créez le projet :
+django-admin startproject airline_airports .
+💥Attention : le point final signifie que Django crée le projet dans le dossier courant.
+
+
+🪛Créer l'application flights :
+py manage.py startapp flights
+2. Déclarer l'application
+Ouvrez le fichier   airline_airports/settings.py.
+
+
+🪛Ajoutez flights.apps.FlightsConfig à la liste INSTALLED_APPS :
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'flights.apps.FlightsConfig',
+]
+Django connaît maintenant l'application flights. 
+3. Créer les   modèles Airport et Flight
+Dans la partie 1, les champs origin et destination de Flight contenaient directement des noms de villes.
+💥Cette solution présente un inconvénient : plusieurs vols peuvent partir du même aéroport, et il faudrait répéter les mêmes informations dans chaque vol. De plus, une ville peut contenir plusieurs aéroports.
+🛟Nous allons donc créer un modèle Airport, puis relier chaque vol à deux aéroports.
+Dans   flights/models.py, écrire :
+1. from django.db import models
+2. 3. class Airport(models.Model):
+4.     code = models.CharField(max_length=3, unique=True)
+5.     city = models.CharField(max_length=64)
+6. 7.     def __str__(self):
+8.         return f"{self.code} - {self.city}"
+9. 10. class Flight(models.Model):
+11.     origin = models.ForeignKey(
+12.         Airport,
+13.         on_delete=models.CASCADE,
+14.         related_name="departures",
+15.     )
+16.     destination = models.ForeignKey(
+17.         Airport,
+18.         on_delete=models.CASCADE,
+19.         related_name="arrivals",
+20.     )
+21.     duration = models.IntegerField()
+22. 23.     def __str__(self):
+24.         return f"{self.origin} → {self.destination}"
+
+
+🛬Le modèle Airport
+- code contient le code de l'aéroport, par exemple CDG ou JFK.
+- unique=True interdit d'enregistrer deux aéroports avec le même code.
+- city contient le nom de la ville.
+- __str__() définit la représentation textuelle de l'objet, notamment dans Django Admin.
+✈️Le modèle Flight
+Le champ origin ne contient plus le nom d'une ville : il référence un objet Airport. Le champ destination fait de même.
+
+
+🚀ForeignKey établit une relation entre plusieurs vols et un aéroport. Un même aéroport peut ainsi être associé à de nombreux vols.
+
+
+Le paramètre on_delete=models.CASCADE signifie que la suppression d'un aéroport entraîne la suppression des vols qui le référencent. C'est un comportement à connaître lorsqu'on gère les données.
+4. Créer les tables de la base de données
+À partir du modèle, Django peut préparer les modifications nécessaires à la base de données.
+Exécutez :
+py manage.py makemigrations
+py manage.py migrate
+La première commande makemigrations génère un fichier de migration décrivant les modifications à effectuer.
+La seconde commande migrate applique les migrations et crée les tables correspondantes dans la base de données.
+5. Gérer les vols avec Django Admin
+Nous allons utiliser l'interface d'administration pour créer et gérer les vols.
+Ouvrez   flights/admin.py et ajoutez :
+1. from django.contrib import admin
+2. from .models import Airport, Flight
+3. 4. admin.site.register(Airport)
+5. admin.site.register(Flight)
+
+
+🚀Cette instruction rend le modèle Flight accessible dans Django Admin.
+
+
+🪛Créez un compte administrateur :
+py manage.py createsuperuser
+Répondez aux questions posées par Django.
+🚀Lancez ensuite le serveur :
+py manage.py runserver
+Ouvrez l'adresse suivante dans votre navigateur :
+http://127.0.0.1:8000/admin/
+Connectez-vous avec le compte que vous venez de créer.
+________________
+
+
+🪛Créez quelques aéroports, par exemple :
+Code
+	Ville
+	CDG
+	Paris
+	ORY
+	Paris
+	JFK
+	New York
+	LHR
+	Londres
+	  
+
+🪛Créer ensuite plusieurs vols en choisissant les aéroports de départ et d'arrivée dans les champs proposés par Django Admin.
+🛟Par exemple, un vol de CDG vers JFK et un vol de LHR vers CDG.
+  
+
+À retenir : on crée d'abord les aéroports, puis les vols qui les référencent. 
+👑Django Admin permet de gérer ces relations sans écrire de code supplémentaire.
+6. Afficher les vols dans une page HTML
+Nous allons maintenant créer une page publique qui affiche les vols enregistrés. Comme dans le premier TD, cette page sert uniquement à consulter les données.
+6.1. Créer les   vues
+Dans   flights/views.py :
+1. from django.shortcuts import render
+2. from .models import Airport, Flight
+3. 4. def index(request):
+5.     flights = Flight.objects.select_related[1](
+6.         "origin",
+7.         "destination",
+8.     ).order_by("id")
+9. 10.     return render(
+11.         request,
+12.         "flights/index.html",
+13.         {"flights": flights},
+14.     )
+15. 16. def airports(request):
+17.     airports = Airport.objects.all().order_by("city", "code")[2]
+18. 19.     return render(
+20.         request,
+21.         "flights/airports.html",
+22.         {"airports": airports},
+23.     )
+
+
+🛟La vue index récupère les vols et les aéroports associés. 
+select_related() permet de récupérer les objets liés dans la même requête SQL, plutôt que de déclencher une requête supplémentaire pour chaque aéroport de chaque vol.
+
+
+La vue airports récupère tous les aéroports, triés par ville puis par code.
+6.2. Définir les URL de l'application
+Créez un fichier   flights/urls.py :
+1. from django.urls import path
+2. from . import views
+3. 4. app_name = "flights"
+5. 6. urlpatterns = [
+7.     path("", views.index, name="index"),
+8.     path("airports/", views.airports, name="airports"),
+9. ]
+Dans   airline_airports/urls.py, inclure les routes de l'application : 
+1. 2. from django.contrib import admin
+3. from django.urls import path, include
+4. 5. urlpatterns = [
+6.     path("admin/", admin.site.urls),
+7.     path("flights/", include("flights.urls")),
+8. ]
+Nous obtenons deux pages publiques :
+* /flights/ : la liste des vols ;
+* /flights/airports/ : la liste des aéroports.
+Il n'est pas nécessaire de créer une route distincte pour chaque aéroport ou chaque vol dans ce TD.
+6.3. Créer les templates
+Créer l'arborescence suivante :
+flights/
+└── templates/
+    └── flights/
+        ├── layout.html
+        ├── index.html
+        └── airports.html
+
+
+  
+
+
+
+Créez le fichier   flights/templates/flights/layout.html :
+1. 2. <!DOCTYPE html>
+3. <html lang="fr">
+4. <head>
+5.     <meta charset="UTF-8">
+6.     <meta name="viewport" content="width=device-width, initial-scale=1">
+7.     <title>{% block title %}Airline{% endblock %}</title>
+8. </head>
+9. <body>
+10.     <nav>
+11.         <a href="{% url 'flights:index' %}">Vols</a>
+12.         |
+13.         <a href="{% url 'flights:airports' %}">Aéroports</a>
+14.     </nav>
+15. 16.     <main>
+17.         {% block content %}{% endblock %}
+18.     </main>
+19. </body>
+20. </html>
+Créez le fichier   flights/templates/flights/index.html :
+1. 2. {% extends "flights/layout.html" %}
+3. 4. {% block title %}Liste des vols{% endblock %}
+5. 6. {% block content %}
+7. <h1>Liste des vols</h1>
+8. 9. <table>
+10.     <thead>
+11.         <tr>
+12.             <th>Départ</th>
+13.             <th>Destination</th>
+14.             <th>Durée (minutes)</th>
+15.         </tr>
+16.     </thead>
+17.     <tbody>
+18.         {% for flight in flights %}
+19.         <tr>
+20.             <td>{{ flight.origin }}</td>
+21.             <td>{{ flight.destination }}</td>
+22.             <td>{{ flight.duration }}</td>
+23.         </tr>
+24.         {% empty %}
+25.         <tr>
+26.             <td colspan="3">Aucun vol enregistré.</td>
+27.         </tr>
+28.         {% endfor %}
+29.     </tbody>
+30. </table>
+31. {% endblock %}
+Créez le fichier   flights/templates/flights/airports.html :
+1. 2. {% extends "flights/layout.html" %}
+3. 4. {% block title %}Liste des aéroports{% endblock %}
+5. 6. {% block content %}
+7. <h1>Liste des aéroports</h1>
+8. 9. <table>
+10.     <thead>
+11.         <tr>
+12.             <th>Code</th>
+13.             <th>Ville</th>
+14.         </tr>
+15.     </thead>
+16.     <tbody>
+17.         {% for airport in airports %}
+18.         <tr>
+19.             <td>{{ airport.code }}</td>
+20.             <td>{{ airport.city }}</td>
+21.         </tr>
+22.         {% empty %}
+23.         <tr>
+24.             <td colspan="2">Aucun aéroport enregistré.</td>
+25.         </tr>
+26.         {% endfor %}
+27.     </tbody>
+28. </table>
+29. {% endblock %}
+
+
+7. Comprendre les relations dans les deux sens
+Jusqu'ici, nous avons utilisé les relations depuis un vol vers ses aéroports :
+* flight.origin désigne l'aéroport de départ ;
+* flight.destination désigne l'aéroport d'arrivée.
+👑Mais Django permet aussi de partir d'un aéroport pour retrouver les vols qui lui sont associés. C'est le rôle de related_name.
+
+
+Dans notre modèle, nous avons défini :
+related_name="departures"
+pour les vols au départ, et :
+related_name="arrivals"
+pour les vols à destination.
+
+
+🥷🏼Ainsi, pour un objet airport, les expressions suivantes permettent d'accéder aux vols correspondants :
+airport.departures.all()
+airport.arrivals.all()
+🚀Ces expressions utilisent l'ORM Django. Elles ne nécessitent pas d'être exécutées dans le shell pour terminer le TD.
+
+
+🥷🏼Par exemple, un aéroport peut avoir plusieurs départs et plusieurs arrivées. Les deux relations sont distinctes parce que Flight possède deux clés étrangères vers le même modèle Airport.
+
+
+8. Tester l'application
+  
+
+🪛Vérifier les points suivants :
+1. La page /flights/ affiche les vols créés dans Django Admin.
+2. Les colonnes Départ et Destination affichent le code et la ville de chaque aéroport.
+3. La page /flights/airports/ affiche les aéroports enregistrés.
+4. L'ajout d'un vol dans Django Admin se répercute sur la page publique après actualisation.
+5. Si aucun vol n'est enregistré, le tableau affiche le message prévu.
+9. Exercices
+1. Ajouter au moins quatre aéroports et cinq vols dans Django Admin.
+2. Modifier la méthode __str__() de Flight pour afficher uniquement les codes des aéroports.
+3. Ajouter une colonne au tableau des vols qui affiche séparément le code de départ et le code d'arrivée.
+4. Expliquer pourquoi origin et destination sont deux champs ForeignKey distincts.
+5. Expliquer la différence entre flight.origin et airport.departures.all().
+
+
+Résumé
+👑Ce TD introduit une relation entre deux modèles Django.
+Le modèle Airport centralise les informations sur les aéroports. Le modèle Flight référence deux objets Airport au moyen de clés étrangères. Les données sont gérées dans Django Admin, puis présentées dans des pages publiques en lecture seule.
+
+
+Le prochain TD introduira une relation ManyToManyField entre les passagers et les vols, dans un troisième projet Django indépendant.
+
+
+Annexe
+Comprendre related_name dans Django
+Pour comprendre related_name, il faut distinguer le sens direct et le sens inverse d'une relation entre deux modèles.
+1. Le sens direct : de Flight vers Airport
+Considérons les deux modèles Airport et Flight.
+Un vol possède un aéroport de départ et un aéroport d'arrivée :
+class Flight(models.Model):
+    origin = models.ForeignKey(
+        Airport,
+        on_delete=models.CASCADE,
+        related_name="departures",
+    )
+    destination = models.ForeignKey(
+        Airport,
+        on_delete=models.CASCADE,
+        related_name="arrivals",
+    )
+    duration = models.IntegerField()
+À partir d'un vol, on accède directement à ses deux aéroports :
+1. flight.origin
+2. flight.destination
+C'est le sens direct de la relation : Flight contient les clés étrangères qui désignent les objets Airport.
+👩🏾‍🎓Le modèle Flight contient deux clés étrangères, origin et destination, qui permettent d'associer chaque vol à son aéroport de départ et à son aéroport d'arrivée.
+2. Le sens inverse : de Airport vers Flight
+Imaginons maintenant que nous disposions d'un aéroport JFK et que nous voulions retrouver les vols qui lui sont associés.
+  
+
+Grâce à related_name, nous pouvons écrire :
+1. airport.departures.all()
+2. airport.arrivals.all()
+
+airport.departures.all() renvoie les vols qui partent de cet aéroport.
+airport.arrivals.all() renvoie les vols qui arrivent à cet aéroport.
+
+
+Le nom departures est défini dans la ForeignKey origin, et le nom arrivals dans la ForeignKey destination.
+3. Que se passe-t-il si on ne précise pas related_name ?
+Prenons un modèle plus simple, avec une seule clé étrangère :
+class Flight(models.Model):
+    destination = models.ForeignKey(
+        Airport,
+        on_delete=models.CASCADE,
+    )
+Django crée automatiquement un accès inverse nommé flight_set.
+On peut donc écrire :
+1. airport.flight_set.all()
+Cela renvoie tous les vols dont cet aéroport est la destination.
+💥Mais si le modèle Flight possède deux clés étrangères vers Airport, Django ne peut pas utiliser le même nom flight_set pour distinguer les départs et les arrivées.
+ Il faut donc définir deux noms inverses distincts, par exemple ✈️departures et 🛬arrivals.
+4. La règle à retenir
+Sens de navigation
+	Exemple
+	Rôle
+	Direct
+	flight.destination
+	Obtenir l'aéroport d'arrivée d'un vol
+	Inverse personnalisé
+	airport.arrivals.all()
+	Obtenir les vols arrivant à un aéroport
+	Inverse par défaut
+	airport.flight_set.all()
+	Obtenir les vols associés, si aucun nom inverse personnalisé n'est défini
+	
+
+🧑‍🎓 ForeignKey définit la relation depuis le modèle qui porte la clé étrangère ; related_name définit le nom utilisé pour parcourir cette relation dans l'autre sens.
+
+
+Autres exemples
+👩🏾‍🎓Règle pédagogique proposée : construire related_name à partir du nom du modèle qui porte la relation, mis au pluriel, puis ajouter si nécessaire une précision sur le rôle(rôle) de la relation.
+class Virement(models.Model):
+  emetteur = models.ForeignKey(
+        Compte,
+        on_delete=models.CASCADE,
+        related_name="virements_emis",
+    )
+   destinataire = models.ForeignKey(
+        Compte,
+        on_delete=models.CASCADE,
+        related_name="virements_recus",
+    )
+    montant = models.DecimalField(max_digits=10, decimal_places=2)
+	class Message(models.Model):
+    expediteur = models.ForeignKey(
+        Personne,
+        on_delete=models.CASCADE,
+        related_name="messages_envoyes",
+    )
+    destinataire = models.ForeignKey(
+        Personne,
+        on_delete=models.CASCADE,
+        related_name="messages_recus",
+    )
+
+
+	Tous les virements emis par un compte :
+
+
+compte = Compte.objects.get(id=1)
+virements = compte.virements_emis.all()
+	tous les messages envoyés par une personne :
+ 
+personne = Personne.objects.get(id=1)
+messages = personne.messages_envoyes.all()
+	ou
+Virement.objects.filter(emetteur=compte)
+	ou 
+Message.objects.filter(expediteur=personne)
+	ou
+Virement.objects.filter(emetteur_id=1)
+	ou
+Message.objects.filter(expediteur_id=1)
+	________________
+
+
+Solutions
+1. Ajouter les codes de départ et d'arrivée au tableau des vols
+Dans flights/index.html, on ajoute deux colonnes : Code départ et Code arrivée. Les codes sont accessibles par flight.origin.code et flight.destination.code.
+1. 2. {% extends "flights/layout.html" %}
+3. 4. {% block title %}Liste des vols{% endblock %}
+5. 6. {% block content %}
+7. <h1>Liste des vols</h1>
+8. 9. <table>
+10.     <thead>
+11.         <tr>
+12.             <th>Code départ</th>
+13.             <th>Code arrivée</th>
+14.             <th>Durée (minutes)</th>
+15.         </tr>
+16.     </thead>
+17.     <tbody>
+18.         {% for flight in flights %}
+19.         <tr>
+20.             <td>{{ flight.origin.code }}</td>
+21.             <td>{{ flight.destination.code }}</td>
+22.             <td>{{ flight.duration }}</td>
+23.         </tr>
+24.         {% empty %}
+25.         <tr>
+26.             <td colspan="3">Aucun vol enregistré.</td>
+27.         </tr>
+28.         {% endfor %}
+29.     </tbody>
+30. </table>
+31. {% endblock %}
+
+
+2. Pourquoi origin et destination sont-ils deux champs ForeignKey distincts ?
+Un vol possède deux rôles différents : un aéroport de départ et un aéroport d'arrivée.
+Dans le modèle Flight :
+1. origin = models.ForeignKey(
+2.     Airport,
+3.     on_delete=models.CASCADE,
+4.     related_name="departures",
+5. )
+6. 7. destination = models.ForeignKey(
+8.     Airport,
+9.     on_delete=models.CASCADE,
+10.     related_name="arrivals",
+11. )
+
+
+Les deux champs référencent le même modèle Airport, mais ils représentent deux relations différentes.
+- origin désigne l'aéroport d'où part le vol.
+- destination désigne l'aéroport où arrive le vol.
+🛟Par exemple, pour un vol CDG → JFK, origin référence l'aéroport CDG et destination référence l'aéroport JFK.
+
+
+Deux champs sont nécessaires pour distinguer ces deux rôles. Le paramètre related_name permet ensuite de retrouver les vols associés à chaque aéroport selon son rôle dans la relation.
+
+
+3. Quelle différence entre flight.origin et airport.departures.all() ?
+Ces deux expressions ne partent pas du même objet et ne renvoient pas le même type de résultat.
+
+
+Expression
+	Résultat
+	Signification
+	flight.origin
+	Un objet Airport
+	L'aéroport de départ d'un vol donné
+	airport.departures.all()
+	Un ensemble de vols (QuerySet)
+	Tous les vols qui partent de cet aéroport
+	
+
+🛟Exemple :
+# L'aéroport de départ du vol numéro 1
+flight = Flight.objects.get(id=1)
+airport = flight.origin
+
+
+Ici, airport désigne un seul objet Airport.
+
+
+À l'inverse :
+# Tous les vols qui partent de cet aéroport
+flights = airport.departures.all()
+Cette seconde expression renvoie les vols dont le champ origin référence cet aéroport.
+
+
+👩🏼‍🎓À retenir
+- flight.origin : on part d'un vol pour obtenir son aéroport de départ.
+- airport.departures.all() : on part d'un aéroport pour retrouver tous les vols qui en partent.
+
+
+🥷🏼C'est le rôle de related_name="departures" dans la définition de la clé étrangère origin. Pour les vols qui arrivent à cet aéroport, on utilise de la même façon airport.arrivals.all().
+
+
+suite
+ TD 3 : Django
+
+
+
+
+________________
+[1]ou  flights = Flight.objects.order_by("id"). 
+ select_related() n'est pas obligatoire pour que le code fonctionne. Il permet d'éviter des requêtes SQL supplémentaires lorsqu'on accède aux objets liés par une relation ForeignKey ou OneToOneField.
+[2] ou simplement airports = Airport.objects.order_by("city", "code")

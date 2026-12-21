@@ -1,0 +1,330 @@
+﻿Cours : API Django                                                      API P-2 : Projet Django p.
+Introduction aux API web avec Django REST Framework
+ 👨🏿‍🎓 : Partie 2 suite de API avec Django L2  : Partie 1
+3. Préparer le projet Django
+Nous allons créer une application appelée pizzaproject, avec une application Django nommée pizzas.
+3.1. Créer un dossier de travail
+🪛Ouvrez un terminal et placez-vous dans le répertoire où vous souhaitez travailler.
+Par exemple, sous Windows, vous pouvez utiliser votre bureau.
+mkdir pizzaproject
+cd pizzaproject
+code . (notez le .)
+La commande code . ouvre le dossier courant dans Visual Studio Code, si cette commande est disponible sur votre ordinateur.
+3.2. Créer un environnement virtuel
+Un environnement virtuel permet d'installer les bibliothèques Python nécessaires à un projet sans mélanger leurs versions avec celles des autres projets.
+Créez l'environnement avec la commande[1] :
+python -m venv .venv
+
+Activez-le dans PowerShell avec : 
+.\.venv\Scripts\Activate.ps1
+
+🛟Si PowerShell refuse l'exécution du script, vérifiez la politique d'exécution de votre environnement et suivez les consignes de configuration de votre établissement. Vous pouvez également utiliser un terminal adapté, tel que l'invite de commandes Windows.
+Lorsque l'environnement est actif, le terminal affiche généralement (.venv).
+  
+
+3.3. Installer Django et Django REST Framework
+Nous avons besoin de deux bibliothèques :
+* Django, pour construire le serveur web et gérer la base de données ;
+* Django REST Framework (DRF), pour construire l'API.
+Lancez la commande :
+python -m pip install django djangorestframework
+Pour vérifier les installations :
+python -m pip list
+
+3.4. Créer le projet et l'application
+Dans le dossier pizzaproject, 🪛créez le projet Django :
+django-admin startproject pizzaproject .
+
+  
+
+Attention au point final de la commande. Il demande à Django de créer le projet dans le dossier courant plutôt que dans un sous-dossier supplémentaire.
+🪛Créez ensuite l'application :
+python manage.py startapp pizzas
+
+Nous obtenons une structure proche de celle-ci :
+pizzaproject/  
+├── .venv/
+├── manage.py
+├── db.sqlite3
+├── pizzaproject/
+│   ├── __init__.py
+│   ├── settings.py
+│   ├── urls.py
+│   ├── asgi.py
+│   └── wsgi.py
+└── pizzas/
+    ├── migrations/
+    ├── __init__.py
+    ├── admin.py
+    ├── apps.py
+    ├── models.py
+    ├── tests.py
+    └── views.py
+
+
+🚀Le fichier manage.py sert à exécuter les commandes de gestion du projet. Le dossier intérieur pizzaproject/ contient la configuration du projet. Le dossier pizzas/ contient le code de notre application.
+
+
+3.5. Déclarer l'application
+Ouvrez le fichier   pizzaproject/settings.py.
+
+
+Dans INSTALLED_APPS, ajoutez les deux applications suivantes :     "rest_framework" et "pizzas.apps.PizzasConfig".
+
+
+INSTALLED_APPS = [
+    # Applications fournies avec Django
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    # Applications ajoutées au projet
+    "rest_framework",
+    "pizzas.apps.PizzasConfig",
+]
+  
+
+________________
+
+
+4. Construire le   modèle Pizza
+4.1. Pourquoi un modèle ?
+ 👑 Le modèle Django décrit la structure des données conservées dans la base de données .  
+Nous voulons représenter une pizza avec :
+* un identifiant ;
+* un nom ;
+* une liste d'ingrédients.
+
+
+Ouvrez le fichier   pizzas/models.py ajoutez le code du   
+from django.db import models
+class Pizza(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    ingredients = models.JSONField()
+
+
+    def __str__(self):
+        return self.name
+
+4.2. Comprendre le code
+class Pizza(models.Model) définit un modèle   Django appelé Pizza.
+
+
+Le champ name est un champ texte limité à 50 caractères. L'option unique=True interdit les doublons de nom dans la base de données.
+Le champ ingredients utilise models.JSONField()[2]. 
+Il permet de stocker des données compatibles avec JSON. Dans notre exemple, nous y enregistrons une liste Python de chaînes de caractères.
+La méthode __str__() fournit une représentation textuelle de l'objet. Ici, elle renvoie le nom de la pizza.
+
+
+🚀Grâce à l’ORM de Django (Object-Relational Mapper), qui permet de manipuler les données de la base de données à l’aide d’objets Python, nous pourrons ainsi créer une pizza de cette manière :
+1. Pizza.objects.create(
+2.     name="queen",
+3.     ingredients=["🍅", "🧀", "🐷", "🍄"]
+4. )
+Django convertit les données lors de leur enregistrement en base, puis reconstitue les valeurs Python lorsque nous relisons l'objet.
+🪛Par exemple :
+1. pizza = Pizza.objects.get(name="queen")
+2. print(pizza.ingredients)
+Le résultat est une liste Python : ["🍅", "🧀", "🐷", "🍄"]
+
+
+4.3. Créer la base de données
+Django utilise les modèles pour préparer les modifications nécessaires à la 🛢️base de données.
+Dans le terminal, à côté du fichier manage.py, lancez :
+python manage.py makemigrations
+python manage.py migrate
+
+👩🏼‍🎓makemigrations crée les fichiers qui décrivent les modifications à appliquer.
+migrate applique ces modifications à la base de données.
+  
+
+Avec la configuration initiale, Django utilise généralement SQLite. Le fichier db.sqlite3 se trouve à côté de manage.py.
+🥷🏼Vous pouvez examiner son contenu avec un outil comme DB Browser for SQLite, mais ce n'est pas indispensable pour construire notre première API.
+________________
+
+
+5. Préparer les données de départ avec une fixture
+🪛Pour tester notre API, nous allons ajouter quelques 🍕 pizzas.
+Plutôt que de saisir les pizzas une par une ou de programmer une commande personnalisée, nous allons utiliser une fixture Django.
+🛟Une fixture est un fichier contenant des données prédéfinies que Django peut charger dans la base de données. Nous utiliserons ici le format JSON.
+
+
+🥷🏼Cette méthode permet de distribuer le même jeu de données à tous les collaborateurs ! 
+5.1. Créer le fichier de données
+Dans l'application pizzas, créez un répertoire nommé fixtures, puis un fichier pizzas.json.
+Nous obtenons la structure suivante :
+pizzas/
+├── fixtures/
+│   └── pizzas.json
+├── migrations/
+├── __init__.py
+├── admin.py
+├── apps.py
+├── models.py
+├── tests.py
+└── views.py
+
+
+Dans le fichier   pizzas/fixtures/pizzas.json, écrivez les données suivantes :
+[
+    {
+        "model": "pizzas.pizza",
+        "pk": 1,
+        "fields": {
+            "name": "queen",
+            "ingredients": ["🐷", "🍄", "🍅", "🧀"]
+        }
+    },
+    {
+        "model": "pizzas.pizza",
+        "pk": 2,
+        "fields": {
+            "name": "cheese",
+            "ingredients": ["🧀", "🍅"]
+        }
+    },
+    {
+        "model": "pizzas.pizza",
+        "pk": 3,
+        "fields": {
+            "name": "oriental",
+            "ingredients": ["🍅", "🐑", "🍄", "🌶"]
+        }
+    },
+    {
+        "model": "pizzas.pizza",
+        "pk": 4,
+        "fields": {
+            "name": "royal",
+            "ingredients": ["🍅", "🌵"]
+        }
+    }
+]
+
+5.2. Comprendre le fichier    JSON
+Chaque objet du fichier    décrit une pizza.
+* model indique l'application et le modèle concernés. Ici, pizzas.pizza désigne le modèle Pizza de l'application pizzas.
+* pk (primary key) indique la clé primaire de l'objet, c'est-à-dire son identifiant.
+* fields contient les valeurs des champs définis dans le modèle.
+Les ingrédients sont enregistrés sous forme de listes JSON, compatibles avec notre champ models.JSONField().
+🛟Le fichier contient donc quatre pizzas prêtes à être chargées dans la base de données.
+5.3. Charger les données avec loaddata
+Dans le terminal, à côté du fichier manage.py, exécutez :
+>python manage.py loaddata pizzas
+Django recherche automatiquement les fixtures dans les répertoires fixtures des applications installées.
+Le nom pizzas permet ici de retrouver le fichier pizzas.json.
+Si le chargement réussit, Django affiche un message indiquant que les quatre objets ont été installés.
+5.4. Vérifier les données
+🥷🏼Pour vérifier que les pizzas ont été chargées, ouvrez le shell Django :
+>python manage.py shell
+Puis exécutez :
+1. from pizzas.models import Pizza
+2. 3. print(Pizza.objects[3].count())
+4. print(list(Pizza.objects.values("name", "ingredients")))
+Le nombre attendu est 4, si la base ne contenait aucune pizza auparavant.
+
+
+🪛Vous pouvez également vérifier qu'une pizza précise est accessible :
+1. pizza = Pizza.objects.get(name="queen")
+2. 3. print(pizza.name)
+4. print(pizza.ingredients)
+🚀 Nous disposons maintenant de données pour tester notre API.
+À retenir : loaddata est une commande Django existante. Il suffit de fournir un fichier de données correctement structuré : il n'est pas nécessaire de programmer une commande Python supplémentaire.
+Attention : les identifiants sont explicitement indiqués dans la fixture. Il faut donc éviter les conflits avec des objets existants portant les mêmes clés primaires. Pour cet exercice, utilisez la base de données du projet sans données préexistantes dans la table Pizza.
+________________
+
+
+suite → API Django : partie 3
+Annexes
+On pourrait créer les pizzas depuis l'interface d'administration Django (admin), sans écrire de commande personnalisée. 
+Utiliser l'administration Django
+Après avoir enregistré le modèle   Pizza dans admin.py :
+  
+Pizza/admin.py
+from django.contrib import admin
+from .models import Pizza
+
+
+admin.site.register(Pizza)
+
+Il nous faut :
+1. Créer un compte administrateur avec >py manage.py createsuperuser. 
+Il faudra répondre aux questions.
+2. Lancer le serveur avec >py manage.py runserver.
+3. Ouvrir http://127.0.0.1:8000/admin/.
+4. Ajouter les pizzas à l'aide du formulaire d'administration.
+
+
+🚀Avantage : c'est simple et permet de saisir les données manuellement, sans programmer une commande supplémentaire.
+
+
+On pourrait créer les pizzas avec des commandes personnalisées que l'on exécute avec manage.py.
+
+
+Commandes
+🥷🏼Django permet de créer des commandes personnalisées que l'on exécute avec manage.py.
+5.1. Créer une commande personnalisée
+À partir du dossier contenant manage.py, créez les répertoires suivants :
+pizzas/
+└── management/
+    └── commands/
+
+
+Dans chacun des deux répertoires management et commands, créez un fichier vide nommé   __init__.py.  
+Sous PowerShell, vous pouvez utiliser :
+>New-Item pizzas/management/__init__.py -ItemType File
+>New-Item pizzas/management/commands/__init__.py -ItemType File
+🥷🏼Ces fichiers permettent à Python de reconnaître les répertoires comme des packages.
+Créez ensuite   pizzas/management/commands/seed_pizzas.py :
+
+
+from django.core.management.base import BaseCommand
+from pizzas.models import Pizza
+
+
+class Command(BaseCommand):
+    def handle(self, *args, **options#):
+        pizzas = [
+            { "name": "queen", "ingredients": ["🐷","🍄","🍅","🧀"] },
+            { "name": "cheese", "ingredients": ["🧀","🍅"] },
+          { "name":"oriental", "ingredients": ["🍅","🐑","🍄","🌶"] },
+            { "name": "royal", "ingredients": ["🍅","🌵"] },
+        ]
+
+
+        for data in pizzas:
+            Pizza.objects.get_or_create(
+                name#=data["name"],
+                defaults={
+                    "ingredients": data["ingredients"]
+                }
+            )
+
+
+        self.stdout.write(
+            self.style.SUCCESS("🍕 Pizzas ajoutées !")
+        )
+
+5.2. Comprendre get_or_create()
+La méthode get_or_create() cherche d'abord un objet correspondant aux critères indiqués.
+Si la pizza existe déjà, Django la récupère. Sinon, Django la crée avec les valeurs de name et fournies dans defaults.
+🪛Dans notre exemple, la recherche porte sur le nom de la pizza.
+Cette méthode permet de relancer la commande sans créer de nouveaux exemplaires des pizzas dont le nom existe déjà. 
+À retenir :
+name=data["name"] : sert à rechercher la pizza et fournit aussi sa valeur lors de la création. defaults={...} : fournit les valeurs supplémentaires utilisées uniquement si Django doit créer la pizza[4].
+🪛Lancez la commande :
+python manage.py seed_pizzas
+Le terminal doit afficher : 🍕Pizzas ajoutées !
+Vous disposez maintenant de données pour tester l'API.
+suite
+API Django : partie 3 
+
+
+________________
+[1] Vous trouverez des informations supplémentaires  : Django : Start 
+[2] 🥷🏼Le champ JSON est pratique pour cette démonstration. Dans une application plus complète, nous pourrions représenter les ingrédients par un modèle Django distinct.
+Voir → API Django : multi modèle
+[3] objects : le manager, qui permet d'effectuer des opérations sur les données du modèle.
+[4] En revanche, elle ne met pas à jour les ingrédients des pizzas existantes (sinon utiliser update_or_create() )

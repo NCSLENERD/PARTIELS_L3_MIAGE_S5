@@ -1,0 +1,158 @@
+﻿API Django                                                                                 P-6 : API p.
+Introduction aux API web avec Django REST Framework
+
+
+Suite : Partie 6
+Cette partie est une extension de notre API. Elle peut être étudiée après avoir compris la création et la consommation de l'API.
+
+
+11. filtrer les pizzas
+Définition des routes
+Commençons par une remarque : la définition des routes d'une API est plus subtile qu’il n’y paraît !
+🥷🏽Une URL doit permettre de comprendre quelle ressource on recherche et éviter toute ambiguïté.
+
+
+🪛Par exemple, pour rechercher les pizzas contenant un ingrédient donné, on préférera l'URL :
+/api/pizzas/ingredient/🍅tomate/
+plutôt que l'URL :
+/api/pizzas/🍅tomate/
+🛟En effet, l'URL /api/pizzas/🍅tomate/ pourrait être interprétée comme une recherche de pizza par son nom, comme dans /api/pizzas/👑queen/, et non comme une recherche par ingrédient.
+👩🏽‍🎓À retenir : ajouter un élément explicite comme ingredient/ permet de distinguer les critères de recherche et rend les routes plus lisibles.
+👨🏿‍🎓À retenir : ingredient est ici un paramètre de chemin
+Nous allons expliquer maintenant les paramètres de requête :  ?ingredient=tomate à ne pas confondre avec ingredient/tomate un paramètre de chemin.
+Forme d'URL
+👨🏿‍🎓La forme générale d’une URL avec des paramètres de requête est :
+/chemin/?parametre1=valeur1&parametre2=valeur2
+* ? introduit les paramètres de requête.
+* = associe un nom de paramètre à sa valeur.
+* & sépare plusieurs paramètres.
+
+
+🛟Exemple :
+/api/pizzas/?ingredients=tomate,jambon&mode=ou
+Cette URL recherche les pizzas contenant de la 🍅tomate ou du 🐷, avec le mode de filtrage ou.
+
+
+11.1. Les paramètres d'URL
+Nous souhaitons obtenir les pizzas contenant un 🍅 ingrédient donné.
+🛟Par exemple :
+/api/pizzas/ingredient/tomate
+Cette URL désigne les pizzas qui contiennent l'ingrédient tomate qui est un paramètre de chemin.
+👩🏼‍🎓Une URL peut également transmettre des paramètres de requête après le caractère ?.
+🛟Par exemple :
+/api/pizzas/filter/?ingredients=tomate,fromage
+
+
+🚀Dans une vue Django REST Framework, nous pouvons récupérer ces valeurs avec :
+raw = request.query_params.get("ingredients")
+request.query_params permet de lire les paramètres de la requête. La valeur obtenue est une chaîne de caractères.
+
+
+DRF ne transforme pas automatiquement ce paramètre en filtre sur le modèle : c'est à la vue de définir le comportement attendu.
+
+
+
+
+
+
+11.2. Filtrer sur un ingrédient🍅
+Avec notre modèle qui utilise JSONField, nous pouvons réaliser le filtrage en   Python :
+Dans le fichier   pizzas/views.py ajoutez le code correspondant au nouvel endpoint.
+  
+views.py
+class PizzaByIngredientApi(APIView):
+    def get(self, request, ingredient):
+        pizzas = Pizza.objects.all()
+
+
+        pizzas = [
+            pizza for pizza in pizzas
+            if ingredient in pizza.ingredients
+        ]
+
+
+        serializer = PizzaSerializer(pizzas, many=True)
+        return Response(serializer.data)
+
+
+
+Ajoutez cette route dans   pizzas/urls.py :
+1. path(
+2.     "pizzas/ingredient/<str:ingredient>/",
+3.     PizzaByIngredientApi.as_view()
+4. ),
+N'oubliez pas d'ajouter PizzaByIngredientApi aux imports du fichier.
+Cette solution est simple à comprendre et convient à notre petit jeu de données. Elle récupère cependant toutes les pizzas avant de filtrer les résultats en mémoire. 
+🥷🏼Pour une grande base, il faudrait envisager une solution plus efficace.
+  
+
+11.3. Filtrer avec plusieurs ingrédients
+🚀Nous pouvons aussi accepter plusieurs ingrédients dans le paramètre ingredients.
+Exemple :
+/api/pizzas/filter/?ingredients=tomate,fromage
+La vue peut séparer les valeurs :
+1. raw = request.query_params.get("ingredients", "")
+2. ingredients = raw.split(",") if raw else []
+Nous pouvons ensuite utiliser all() pour rechercher les pizzas qui possèdent tous les ingrédients demandés :
+1. pizzas = [
+2.     pizza for pizza in pizzas
+3.     if all(ingredient in pizza.ingredients for ingredient in ingredients)
+4. ]
+→ Pythontutor [1]
+Ou utiliser any() pour rechercher les pizzas qui possèdent au moins un des ingrédients demandés :
+1. pizzas = [
+2.     pizza for pizza in pizzas
+3.     if any(ingredient in pizza.ingredients for ingredient in ingredients)
+4. ]
+Ces deux expressions illustrent une différence importante :
+* all() vérifie que toutes les conditions sont satisfaites ;
+* any() vérifie qu'au moins une condition est satisfaite.
+Pour transformer cet exemple en endpoint complet, il faut ajouter la vue, son serializer et sa route, comme dans les sections précédentes.
+Attention : les exemples de filtrage doivent être adaptés à la représentation exacte des ingrédients dans votre base. Dans notre modèle initial, les ingrédients sont des chaînes contenant des emojis. Les mots tomate et fromage ne correspondront donc pas directement à ces valeurs sans adapter les données ou la logique de filtrage.
+🔗 URLs
+Dans le fichier    pizzas/urls.py ajoutez le code 
+from django.urls import path
+from .views import (
+    PizzaListApi,
+    PizzaDetailByNameApi,
+    PizzaByIngredientApi,
+    PizzaByIngredientsApi,
+)
+urlpatterns = [
+    path('pizzas/', PizzaListApi.as_view()),
+    path('pizzas/ingredient/<str:ingredient>/', PizzaByIngredientApi.as_view()),
+    path('pizzas/filter/', PizzaByIngredientsApi.as_view()),
+    path('pizzas/<str:name>/', PizzaDetailByNameApi.as_view()),
+]
+
+11.4. 🪛Exercise : AND ou OR
+
+
+🥷🏽Modifiez la vue de filtrage pour accepter un paramètre mode.
+Exemple :
+/api/pizzas/filter/?ingredients=🍅,🧀&mode=and
+Le mode and doit renvoyer les pizzas contenant tous les ingrédients demandés.
+Exemple :
+/api/pizzas/filter/?ingredients=🍅,🧀&mode=or
+Le mode or doit renvoyer les pizzas contenant au moins un des ingrédients demandés.
+🪛Travail demandé :
+1. Récupérez le paramètre mode, avec and comme valeur par défaut.
+2. Utilisez all() pour le mode and.
+3. Utilisez any() pour le mode or.
+4. Testez les deux URL.
+Vérifiez également l'ordre des routes : les routes spécifiques comme pizzas/filter/ doivent être déclarées avant la route générique pizzas/<str:name>/. Sinon, Django risque d'interpréter filter comme un nom de pizza.
+________________
+
+
+Suite 
+🪛 TD : API Django :  TD 1
+
+
+🛟Correction Solution TD API Django
+
+
+suite → API Django : partie 7
+
+
+________________
+[1] Cette version permet de visualiser conditions, par exemple [True, True] pour la pizza Reine, ou [False, True] pour la pizza Chèvre.

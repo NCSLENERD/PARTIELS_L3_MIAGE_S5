@@ -1,0 +1,47 @@
+<!-- Copyright 2026 Anthropic PBC · SPDX-License-Identifier: Apache-2.0 -->
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acme — Cycle 14 triage</title>
+  <link rel="stylesheet" href="./css/style.css" />
+  <script type="module" src="./js/main.mjs"></script>
+</head>
+
+<body>
+  <div class="wrap">
+
+    <header>
+      <div class="eyebrow">code pour apprendre</div>
+      <h1>Ninja 🥷🏾 SuperL2</h1>
+      <p class="sub">
+        🛟Explorez le code pour comprendre le fonctionnement du tableau ! Ouvrez les outils de développement du navigateur
+        (F12),
+        puis allez dans Sources → Event Listener Breakpoints. Cochez les événements liés au glisser-déposer pour mettre
+        l'exécution en pause et suivre le code pas à pas.</p>
+      <p class="sub">
+        Déplacez ensuite un ticket entre les colonnes Now / Next / Later / Cut et observez comment sa colonne est
+        modifiée.
+        Enfin, copiez le résultat au format Markdown. 🍕
+      </p>
+      <div class="hintline">💥Déplacez les tickets entre les colonnes  ·  cliquez sur un tag pour filtrer les tickets.
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="summary" id="summary"></div>
+      <div class="spacer"></div>
+      <button class="filter-active" id="filterBadge"></button>
+      <button class="ghost" id="resetBtn">Reset</button>
+      <button class="primary" id="copyBtn">Copy as markdown</button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+  </div>
+
+</body>
+
+</html>

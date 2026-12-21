@@ -1,0 +1,42 @@
+﻿Plan p.
+Introduction aux API web avec Django REST Framework
+  
+
+Le projet
+API ▶ client
+API avec Django 
+API Django   : intro
+Notes sur Django
+Django : programmation par spécialisation d'un framework
+Préparer le projet Django
+API Django : Partie 2
+Construire l'API
+API Django : partie 3
+🙅🏽Faire le point
+API Django : APIView aux vues génériques 
+
+
+Consommer l'API
+API Django : partie 4
+CORS
+API Django : CORS partie 5
+Détails d'une pizza et filtre
+ API Django : partie 6.1
+🥷🏼API Django : partie 6.2
+
+
+🪛 TD : API Django :  TD 1
+🛟Correction Solution TD API Django
+Allez plus loin
+API Django : partie 7
+Corrigé
+API Django : partie 8
+
+
+👨🏿‍🎓👩🏽‍🎓pour les L3
+Le multi-modèle
+API Django : multi modèle 
+🙅🏽Faire le point
+Django REST Framework
+Comprendre la différence entre chemin et parametre 
+parametre chemin-requete

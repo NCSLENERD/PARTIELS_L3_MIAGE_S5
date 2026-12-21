@@ -1,0 +1,63 @@
+# GPU : NVIDIA
+2026-12-10 (maj 2026-12-10) https://dupontl3.blogspot.com/2026/12/gpu-nvidia.html
+
+Dans la console de l'inspecteur, testez le code : 
+
+ if (navigator.gpu) {
+  console.log("WebGPU est disponible");
+} else {
+  console.log("WebGPU n'est pas disponible");
+}
+Mieux encore
+async function verifierGPU() {
+  if (!navigator.gpu) {
+    console.log("WebGPU indisponible");
+    return;
+  }
+
+  const adapter = await navigator.gpu.requestAdapter();
+
+  if (!adapter) {
+    console.log("Aucun adaptateur GPU disponible");
+    return;
+  }
+
+  console.log("Un adaptateur GPU est disponible");
+
+  const device = await adapter.requestDevice();
+
+  console.log("GPU prêt à être utilisé");
+
+  device.destroy();
+}
+
+verifierGPU();
+
+Et pour tout connaitre : 
+
+async function afficherInfosGPU() {
+  if (!navigator.gpu) {
+    console.log("WebGPU indisponible");
+    return;
+  }
+
+  const adapter = await navigator.gpu.requestAdapter();
+
+  if (!adapter) {
+    console.log("Aucun GPU accessible");
+    return;
+  }
+
+  const info = adapter.info;
+
+  console.log("Fabricant :", info.vendor);
+  console.log("Architecture :", info.architecture);
+  console.log("Identifiant :", info.device);
+  console.log("Description :", info.description);
+
+  console.log("Fonctionnalités :", [...adapter.features]);
+  console.log("Limites :", adapter.limits);
+}
+
+LINKS:
+

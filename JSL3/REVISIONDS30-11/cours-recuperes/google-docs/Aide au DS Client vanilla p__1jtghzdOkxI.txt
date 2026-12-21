@@ -1,0 +1,135 @@
+﻿Aide au DS Client vanilla p.
+
+
+Vous travaillez sur une application de gestion de pizzeria. L'API backend actuelle est simplifiée : les sérialiseurs ne renvoient que des références (ids) pour les ingrédients d'une pizza, et non les objets complets. Cela oblige le client à effectuer des correspondances manuellement pour afficher les noms des ingrédients.
+API Pizzas
+	API Ingredients
+	[
+  {
+    "id": 1,
+    "name": "Margherita",
+    "ingredients": [1, 3, 4],
+  },
+  {
+    "id": 2,
+… 
+]
+	[
+  {
+    "id": 1,
+    "name": "Tomato",
+    "category": "Vegetable",
+    "calories": 18,
+    "price": 0.5
+  },
+  {
+    "id": 2,
+	Objectif
+  
+________________
+
+Analyse
+On dispose des références sur les ingrédients.
+  
+
+Aide au DS Client API Vanilla : How to
+Exercice 1 : Transformation de données (Mapping)
+🚀L'objectif est de simplifier le travail de l'interface utilisateur en transformant les données reçues de l'API.
+
+
+Consigne : Écrivez une fonction en JavaScript qui prend en entrée le tableau de pizzas et le tableau d'ingrédients, et qui retourne un nouveau tableau de pizzas. Dans ce nouveau tableau, chaque pizza doit avoir une propriété ingredientNames contenant un tableau des noms des ingrédients (et non plus leurs IDs).
+________________
+
+
+
+
+Exemple de sortie attendue pour la Margherita :
+{ "id": 1, 
+  "name": "Margherita", 
+  "ingredients": ["Tomato", "Mozzarella", "Basil", "Olive Oil"],
+ }
+On peut également intégrer l'objet ingredients
+{ "id": 1, 
+  "name": "Margherita", 
+  "ingredients": [  {
+    "id": 1,
+    "name": "Tomato",
+    "category": "Vegetable",
+    "calories": 18,
+    "price": 0.5
+  }, ….],
+ }
+
+
+
+
+🛟Regardons une solution avec la méthode map
+
+
+1. const pizzasTransformees = pizzas.map(pizza => ({
+2.     ...pizza,
+3.     ingredients: pizza.ingredients.map(id =>
+4.         ingredients.find(ingredient => ingredient.id === id)
+5.     )
+6. }));
+
+
+Le premier map() parcourt les pizzas.
+Le second map() parcourt les identifiants d'ingrédients de chaque pizza.
+find() recherche l'objet ingrédient correspondant à chaque identifiant.
+Les étapes des maps
+Etape 1
+Avec l'opérateur … on duplique l'objet pizza
+  
+
+Etape 2
+On modifie[1] ici la propriété ingredients avec le second map.
+  
+
+________________
+
+
+Object.fromEntries() 
+Object.fromEntries() peut être utile, notamment pour transformer le tableau des ingrédients en un objet indexé par id.
+
+
+  
+
+
+
+Construire un objet indexé par identifiant
+
+
+1. const ingredientsById = Object.fromEntries(
+2.     ingredients.map(ingredient => [ingredient.id, ingredient])
+3. );
+
+
+map() prépare des paires [identifiant, objet].
+// Données reçues de l'API Ingredients
+const ingredients = [
+  { id: 1, name: "Tomato", category: "Vegetable", price: 0.5 },
+  { id: 3, name: "Cheese", category: "Dairy", price: 0.8 },
+  { id: 4, name: "Basil", category: "Herb", price: 0.2 },
+];
+// 1. Construire un objet indexé par identifiant
+const ingredientsById = Object.fromEntries(
+  ingredients.map((ingredient) => [ingredient.id, ingredient]),
+);
+// Données reçues de l'API Pizzas
+const pizzas = [{ id: 1, name: "Margherita", ingredients: [1, 3, 4] }];
+// 2. Remplacer les identifiants par les objets
+const pizzasComplete = pizzas.map((pizza) => ({
+  ...pizza,
+  ingredients: pizza.ingredients.map((id) => ingredientsById[id]),
+}));
+console.log(JSON.stringify(pizzasComplete));
+
+🧑‍🎓En résumé 
+map() prépare des paires [identifiant, objet].
+Object.fromEntries() construit un objet à partir de ces paires.
+ingredientsById[id] permet ensuite de retrouver directement l'objet associé à un identifiant, sans utiliser find() à chaque recherche.
+
+
+________________
+[1] On pourrait ajouter

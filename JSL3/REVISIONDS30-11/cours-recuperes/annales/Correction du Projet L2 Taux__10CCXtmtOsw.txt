@@ -1,0 +1,10 @@
+﻿Correction
+
+
+lien vers jsfiddle
+🚀https://codepen.io/dupontcodepen/pen/GRrBWWP
+
+
+Projets
+1. Ecrire un simulateur de calcul des taux ! 
+2. Ecrire un simulateur pour afficher les échéances

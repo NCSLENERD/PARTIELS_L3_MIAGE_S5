@@ -1,0 +1,422 @@
+﻿Projet : accordéon p.
+Regrouper les étudiants dans un accordéon
+Etude préalable Bootstrap v5.3
+Dans cette page Bootstrap 5.3 — Accordion (documentation officielle), repérez l'exemple Accordion Item #1 et son code HTML. 
+C'est ce modèle que vous devez reprendre dans votre TD.
+Pour votre exercice, les trois parties (class) à conserver sont :
+* .accordion : le conteneur général ;
+* .accordion-item : le modèle d'un groupe, avec son bouton et son panneau ;
+* .accordion-body : la zone à remplir avec les données des étudiants.
+Vous pouvez ensuite reprendre ce code Bootstrap dans votre chaîne groupTemplate, remplacer le titre par Groupe {{group}} ({{count}} étudiants) et le contenu du panneau par {{students}}.
+
+
+Astuce
+🛟C'est ce modèle de composant fourni par la documentation Bootstrap que vous adaptez. Nous reviendrons en détail sur ce modèle.
+
+
+Des données au HTML avec JavaScript et Bootstrap
+👑 Idée pédagogique centrale
+Ne pas commencer par coder, mais décomposer le problème en étapes indépendantes.
+Une application ne consiste pas simplement à écrire du JavaScript. Elle consiste à analyser un problème, à concevoir un algorithme, à rechercher les méthodes adaptées, puis à produire un résultat exploitable.
+Objectif
+À partir d'un tableau d'étudiants, réaliser une page web qui affiche les étudiants regroupés par groupe, sous la forme d'un accordéon Bootstrap.
+Le visuel de la page est fourni. Le HTML de la page et le CSS sont déjà préparés : le travail porte principalement sur la transformation des données et la génération du HTML avec JavaScript.
+  
+
+  
+
+Le résultat attendu est le suivant :
+* Un accordéon contenant tous les groupes.
+* Un panneau par groupe.
+* Le nom du groupe et le nombre d'étudiants dans le titre du panneau.
+* La liste des étudiants dans le contenu du panneau.
+* Pour chaque étudiant, son nom et sa note.
+L'utilisateur peut ouvrir ou fermer les panneaux en cliquant sur leur titre.
+  
+
+Règle du projet : ne pas commencer par coder.
+🪛 Vous devez d'abord déterminer l'algorithme, ensuite rechercher les méthodes JavaScript adaptées, puis réaliser la génération du HTML.
+Une application en trois responsabilités
+L'application se décompose en trois responsabilités indépendantes.
+1. 🗄️ Extraire les données
+Récupérer le tableau des étudiants depuis le module data.mjs, à l'aide de import.
+2. 🛠️ Transformer les données
+Regrouper les étudiants selon leur groupe avec Object.groupBy().
+Préparer ensuite les informations nécessaires à l'affichage : nom du groupe, nombre d'étudiants et contenu de chaque panneau.
+3. 🖥️ Générer le HTML
+Construire progressivement le HTML à partir de modèles :
+* le modèle général de l'accordéon ;
+* le modèle d'un groupe ;
+* le modèle d'un étudiant.
+La fonction transformStudentsToHtml(students) doit retourner une chaîne de caractères contenant tout le HTML généré. Elle ne doit pas se charger directement de l'insérer dans le DOM.
+Les données fournies
+Les données sont disponibles dans le fichier data.mjs.
+Exemple :
+1. export const students = [
+2.     { name: "Charles", group: "bio", mark: 13 },
+3.     { name: "Alice", group: "info", mark: 15 },
+4. …
+5. ];
+Chaque étudiant possède trois propriétés :
+* name : son nom ;
+* group : son groupe ;
+* mark : sa note.
+Ces données sont fournies. Vous ne devez ni les recopier dans le programme ni écrire manuellement les noms des groupes.
+Étape — Concevoir l'algorithme
+Avant d'écrire du JavaScript, répondez aux questions suivantes.
+1. Où se trouvent les données des étudiants ?
+2. Comment déterminer les différents groupes présents dans le tableau ?
+3. Comment retrouver les étudiants appartenant à chaque groupe ?
+4. Comment calculer le nombre d'étudiants d'un groupe ?
+5. Comment construire le HTML d'un étudiant ?
+6. Comment réunir les étudiants d'un même groupe dans un panneau ?
+7. Comment construire le titre d'un groupe avec son effectif ?
+8. Comment réunir tous les panneaux dans un accordéon ?
+9. Comment obtenir une chaîne HTML complète à partir de la fonction ?
+🪛 Travail à rendre
+Écrivez un algorithme en français, en langage naturel ou en pseudo-code, sans utiliser de code JavaScript.
+🛟Vous pouvez vous appuyer sur ce début :
+1. Recevoir le tableau des étudiants.
+2. Déterminer les groupes existants.
+3. Préparer le modèle général de l'accordéon.
+4. Pour chaque groupe :
+   * récupérer les étudiants du groupe ;
+   * initialiser une chaîne HTML pour les étudiants ;
+   * pour chaque étudiant, construire son HTML et l'ajouter à la chaîne ;
+   * construire le HTML du groupe ;
+   * ajouter le groupe à la chaîne contenant tous les groupes.
+5. Insérer le HTML de tous les groupes dans le modèle de l'accordéon.
+6. Retourner le HTML complet.
+Attention : 
+L'algorithme doit fonctionner quel que soit le nombre de groupes et d'étudiants.
+Étape — Rechercher les méthodes JavaScript
+L'algorithme étant défini, recherchez les outils JavaScript qui permettent de réaliser chaque opération.
+Problème à résoudre
+	Piste de recherche
+	Importer les données d'un autre fichier
+	import
+	Regrouper les étudiants selon une propriété
+	Object.groupBy()
+	Parcourir les groupes et récupérer leurs clés
+	Object.entries()
+	Parcourir les étudiants d'un groupe
+	for...of
+	Remplacer un marqueur dans un modèle
+	replace()
+	Remplacer toutes les occurrences d'un marqueur
+	replaceAll()
+	Ajouter une chaîne à une autre
+	Opérateur +=
+	Connaître le nombre d'étudiants
+	length
+	Retourner le HTML produit
+	return
+	🪛 Travail à réaliser
+Pour chaque méthode ou opérateur :
+1. Expliquez son rôle.
+2. Recherchez sa syntaxe dans la documentation.
+3. Testez-le dans un petit exemple indépendant.
+4. Expliquez comment il intervient dans votre algorithme.
+Exemple : tester l'importation
+🪛Créez un répertoire test contenant le fichier import.mjs.
+1. import { students } from "../data.mjs";
+2. 3. console.log(students[0].name);
+Dans un terminal, exécutez :
+>cd test
+>node import.mjs
+🚀Le nom du premier étudiant doit apparaître dans la console.
+Cette manipulation permet de vérifier que l'importation fonctionne indépendamment du reste de l'application.
+Étape — Comprendre les trois modèles HTML
+Le programme repose sur trois modèles distincts. Chacun correspond à une partie précise de l'affichage.
+Modèle A — L'accordéon
+Il constitue le conteneur général de tous les groupes.
+1. <div class="accordion" id="accordionGroups">
+2.     {{groups}}
+3. </div>
+🛟Le marqueur {{groups}} sera remplacé par le HTML de tous les groupes.
+Modèle B — Un groupe
+Chaque groupe possède son propre panneau.
+1. <div class="accordion-item">
+2.     <h2 class="accordion-header" id="heading{{group}}">
+3.         <button
+4.             class="accordion-button collapsed"
+5.             type="button"
+6.             data-bs-toggle="collapse"
+7.             data-bs-target="#collapse{{group}}"
+8.             aria-expanded="false"
+9.             aria-controls="collapse{{group}}">
+10.             Groupe {{group}} ({{count}} étudiants)
+11.         </button>
+12.     </h2>
+13. 14.     <div
+15.         id="collapse{{group}}"
+16.         class="accordion-collapse collapse"
+17.         aria-labelledby="heading{{group}}"
+18.         data-bs-parent="#accordionGroups">
+19. 20.         <div class="accordion-body">
+21.             {{students}}
+22.         </div>
+23.     </div>
+24. </div>
+🛟Les marqueurs doivent être remplacés par les informations réelles :
+* {{group}} : le nom du groupe ;
+* {{count}} : le nombre d'étudiants ;
+* {{students}} : le HTML des étudiants de ce groupe.
+Remarquez que le marqueur {{group}} apparaît plusieurs fois. Il faudra donc remplacer toutes ses occurrences.
+Modèle C — Un étudiant
+Chaque étudiant est représenté par un paragraphe.
+<p>
+    <strong>{{name}}</strong>
+    — Note : {{mark}}
+</p>
+🛟Les marqueurs doivent être remplacés par le nom et à la note de l'étudiant.
+🪛 Questions
+1. Pourquoi utiliser trois modèles plutôt qu'un seul ?
+2. Pourquoi faut-il construire le HTML des étudiants avant celui du groupe ?
+3. Pourquoi faut-il construire les groupes avant de compléter le modèle général de l'accordéon ?
+4. Quelle est la différence entre replace() et replaceAll() ?
+Étape — Réaliser le programme
+Le programme doit être écrit dans le fichier transform.mjs.
+La fonction à réaliser est :
+1. export const transformStudentsToHtml = (students) => {
+2.     // Transformer les données.
+3. 4.     // Préparer les modèles HTML.
+5. 6.     // Construire le HTML des étudiants.
+7. 8.     // Construire le HTML des groupes.
+9. 10.     // Construire le HTML complet de l'accordéon.
+11. 12.     // Retourner le résultat.
+13. };
+Contraintes
+* Les données sont reçues en paramètre : elles ne doivent pas être importées dans transform.mjs.
+* Le regroupement doit être automatique.
+* Aucun nom de groupe ne doit être écrit manuellement.
+* Les étudiants doivent apparaître dans le bon groupe.
+* Le nombre d'étudiants affiché doit correspondre à l'effectif réel.
+* Les trois modèles HTML doivent être utilisés.
+* La fonction doit retourner une chaîne HTML.
+* Le code doit distinguer la transformation des données de la génération du HTML.
+🪛 Travail à rendre
+Complétez transform.mjs en respectant ces contraintes.
+Étape — Intégrer la fonction dans la page web
+Dans un autre fichier JavaScript,    app.mjs, importez les données et la fonction de transformation.
+  
+app.js
+1. import { students } from "./data.mjs";
+2. import { transformStudentsToHtml } from "./transform.mjs";
+3. 4. const app = document.querySelector("#app");
+5. 6. app.innerHTML = transformStudentsToHtml(students);
+Le fichier   index.html doit contenir l'élément suivant :
+<div id="app"></div>
+Bootstrap et son JavaScript doivent être chargés dans la page pour que les boutons de l'accordéon fonctionnent.
+
+
+A compléter
+  
+transform.mjs
+1. export const transformStudentsToHtml = (students) => {
+2.     const groups = Object.🪗groupBy(
+3.         students,
+4.         (🪗student) => student.group
+5.     );
+6. 7.     const accordionTemplate = `
+8.         <div class="accordion" id="accordionGroups">
+9.             {{🪗groups}}
+10.         </div>
+11.     `;
+12. 13.     const groupTemplate = `
+14.         <div class="accordion-item">
+15.             <h2 class="accordion-header" id="heading{{group}}">
+16.                 <button
+17.                     class="accordion-button collapsed"
+18.                     type="button"
+19.                     data-bs-toggle="collapse"
+20.                     data-bs-target="#collapse{{group}}"
+21.                     aria-expanded="false"
+22.                     aria-controls="collapse{{group}}">
+23.                     Groupe {{🪗group}} ({{🪗count}} étudiants)
+24.                 </button>
+25.             </h2>
+26. 27.             <div
+28.                 id="collapse{{🪗group}}"
+29.                 class="accordion-collapse collapse"
+30.                 aria-labelledby="heading{{group}}"
+31.                 data-bs-parent="#accordionGroups">
+32. 33.                 <div class="accordion-body">
+34.                     {{students}}
+35.                 </div>
+36.             </div>
+37.         </div>
+38.     `;
+39. 40.     const studentTemplate = `
+41.         <p>
+42.             <strong>{{🪗name}}</strong>
+43.             — Note : {{🪗mark}}
+44.         </p>
+45.     `;
+46. 47.     let groupsHtml = "";
+48. 49.     for (const [🪗group, 🪗members] of Object.entries(groups)) {
+50.         let studentsHtml = "";
+51. 52.         for (const student of members) {
+53.             let studentHtml = studentTemplate;
+54. 55.             studentHtml = studentHtml.🪗replace(
+56.                 "{{name}}",
+57.                 student.name
+58.             );
+59. 60.             studentHtml = studentHtml.replace(
+61.                 "{{mark}}",
+62.                 student.mark
+63.             );
+64. 65.             studentsHtml += studentHtml;
+66.         }
+67. 68.         let groupHtml = groupTemplate;
+69. 70.         groupHtml = groupHtml.🪗replaceAll("{{group}}", group);
+71.         groupHtml = groupHtml.replace("{{count}}", members.length);
+72.         groupHtml = groupHtml.replace("{{students}}", studentsHtml);
+73. 74.         groupsHtml += 🪗groupHtml;
+75.     }
+76. 77.     return accordionTemplate.replace("🪗{{groups}}", groupsHtml);
+78. };
+
+
+Vérifications
+* Tous les groupes sont présents.
+* Le nombre d'étudiants est correct pour chaque groupe.
+* Chaque étudiant apparaît avec son nom et sa note.
+* Les panneaux s'ouvrent et se ferment.
+* L'ajout d'un étudiant dans data.mjs est automatiquement pris en compte.
+* L'ajout d'un nouveau groupe ne nécessite aucune modification de transform.mjs.
+9. Questions de bilan
+1. Pourquoi importer les données plutôt que les recopier dans le programme ?
+2. Quel est le rôle de Object.groupBy() ?
+3. Que contient la variable groups après le regroupement ?
+4. Pourquoi utilise-t-on Object.entries(groups) ?
+5. Pourquoi faut-il parcourir les étudiants de chaque groupe ?
+6. Pourquoi utiliser members.length ?
+7. Quel est le rôle de studentsHtml ?
+8. Pourquoi faut-il construire le HTML des étudiants avant le HTML du groupe ?
+9. Quel est le rôle de groupsHtml ?
+10. Pourquoi utilise-t-on replaceAll() pour le marqueur {{group}} ?
+11. Quelle partie du programme faut-il modifier pour changer la présentation d'un étudiant ?
+12. Pourquoi la fonction retourne-t-elle une chaîne HTML au lieu de modifier directement le DOM ?
+13. Que se passe-t-il si l'on ajoute un nouvel étudiant ou un nouveau groupe dans data.mjs ?
+Livrables
+Vous devez rendre :
+* l'algorithme en pseudo-code ;
+* le tableau associant les problèmes aux méthodes JavaScript ;
+* le fichier transform.mjs complété ;
+* le fichier app.mjs assurant l'intégration dans la page ;
+* une capture d'écran du résultat obtenu.
+À retenir
+Une application peut être décomposée en trois responsabilités :
+Extraire → Transformer → Afficher
+La transformation des données et la génération du HTML sont deux opérations distinctes. En utilisant une fonction réutilisable, le programme peut produire différents affichages à partir des mêmes données.
+________________
+
+
+Correction — Éléments de réponse
+Algorithme possible
+1. Recevoir le tableau des étudiants.
+2. Regrouper les étudiants selon leur groupe.
+3. Préparer le modèle général de l'accordéon.
+4. Initialiser une chaîne vide pour contenir tous les groupes.
+5. Pour chaque groupe :
+   * initialiser une chaîne vide pour les étudiants ;
+   * parcourir les étudiants du groupe ;
+   * remplacer les marqueurs du modèle étudiant ;
+   * ajouter chaque étudiant à la chaîne des étudiants ;
+   * remplacer les marqueurs du modèle groupe ;
+   * ajouter le groupe à la chaîne des groupes.
+6. Remplacer le marqueur du modèle général par le HTML des groupes.
+7. Retourner le HTML complet.
+Correction du fichier transform.mjs
+  
+transform.mjs
+1. export const transformStudentsToHtml = (students) => {
+2.     const groups = Object.🪗groupBy(
+3.         students,
+4.         (🪗student) => student.group
+5.     );
+6. 7.     const accordionTemplate = `
+8.         <div class="accordion" id="accordionGroups">
+9.             {{🪗groups}}
+10.         </div>
+11.     `;
+12. 13.     const groupTemplate = `
+14.         <div class="accordion-item">
+15.             <h2 class="accordion-header" id="heading{{group}}">
+16.                 <button
+17.                     class="accordion-button collapsed"
+18.                     type="button"
+19.                     data-bs-toggle="collapse"
+20.                     data-bs-target="#collapse{{group}}"
+21.                     aria-expanded="false"
+22.                     aria-controls="collapse{{group}}">
+23.                     Groupe {{🪗group}} ({{🪗count}} étudiants)
+24.                 </button>
+25.             </h2>
+26. 27.             <div
+28.                 id="collapse{{🪗group}}"
+29.                 class="accordion-collapse collapse"
+30.                 aria-labelledby="heading{{group}}"
+31.                 data-bs-parent="#accordionGroups">
+32. 33.                 <div class="accordion-body">
+34.                     {{students}}
+35.                 </div>
+36.             </div>
+37.         </div>
+38.     `;
+39. 40.     const studentTemplate = `
+41.         <p>
+42.             <strong>{{🪗name}}</strong>
+43.             — Note : {🪗{mark}}
+44.         </p>
+45.     `;
+46. 47.     let groupsHtml = "";
+48. 49.     for (const [🪗group, 🪗members] of Object.entries(groups)) {
+50.         let studentsHtml = "";
+51. 52.         for (const student of members) {
+53.             let studentHtml = studentTemplate;
+54. 55.             studentHtml = studentHtml.🪗replace(
+56.                 "{{name}}",
+57.                 student.name
+58.             );
+59. 60.             studentHtml = studentHtml.replace(
+61.                 "{{mark}}",
+62.                 student.mark
+63.             );
+64. 65.             studentsHtml += studentHtml;
+66.         }
+67. 68.         let groupHtml = groupTemplate;
+69. 70.         groupHtml = groupHtml.🪗replaceAll("{{group}}", group);
+71.         groupHtml = groupHtml.replace("{{count}}", members.length);
+72.         groupHtml = groupHtml.replace("{{students}}", studentsHtml);
+73. 74.         groupsHtml += 🪗groupHtml;
+75.     }
+76. 77.     return accordionTemplate.replace("🪗{{groups}}", groupsHtml);
+78. };
+
+
+Correction des questions de bilan
+Pourquoi utiliser Object.groupBy() ?
+Cette méthode regroupe les étudiants qui possèdent la même valeur pour la propriété group. Elle produit un objet dont les clés correspondent aux groupes et les valeurs aux tableaux d'étudiants associés.
+Pourquoi utiliser Object.entries() ?
+Cette méthode permet de parcourir les paires clé-valeur de l'objet obtenu. La décomposition [group, members] donne simultanément le nom du groupe et son tableau d'étudiants.
+Pourquoi utiliser deux boucles ?
+La première parcourt les groupes. La seconde parcourt les étudiants de chaque groupe. Chaque boucle répond ainsi à un besoin différent.
+Pourquoi utiliser replaceAll() ?
+Le marqueur {{group}} apparaît plusieurs fois dans le modèle du groupe : dans les identifiants HTML, les attributs des boutons et le texte affiché. replaceAll() remplace toutes ses occurrences, contrairement à replace() qui ne remplace que la première.
+Pourquoi retourner une chaîne HTML ?
+La fonction réalise la transformation et prépare le résultat sans dépendre d'un élément particulier de la page. Le fichier app.mjs décide ensuite où afficher ce résultat. Cette séparation facilite les tests et la réutilisation.
+Le programme est-il dynamique ?
+Oui. Le regroupement et les boucles s'adaptent aux données reçues. Il n'est pas nécessaire de modifier le programme pour ajouter un étudiant ou un groupe, à condition que les données respectent la structure attendue.
+Point de vigilance
+ Dans cette version pédagogique, les noms des groupes sont utilisés dans les identifiants HTML. Ils doivent donc être adaptés s'ils contiennent des caractères incompatibles ou risquent de produire des identifiants en double. Pour une version plus robuste, on peut utiliser un identifiant technique distinct du nom affiché.
+
+
+👨🏿‍🎓To-do
+🪛Créez trois modules comme dans le projet group-cards :  
+https://github.com/dupontdenis/introDOM-projet/tree/master/group-cards
+
+
+🛟Solution : 
+https://github.com/dupontdenis/introDOM-projet/tree/master/group-accordion

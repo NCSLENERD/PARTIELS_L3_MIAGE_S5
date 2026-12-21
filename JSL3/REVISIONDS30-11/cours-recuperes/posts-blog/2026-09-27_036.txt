@@ -1,0 +1,14 @@
+# Les générateurs ! un must
+2026-09-27 ['https://dupontl3.blogspot.com/2026/09/les-generateurs-un-must.html']
+
+
+En L1, j'avais déjà utilisé les générateurs pour illustrer les algorithmes → comprendre les algo de base
+
+Comment marche un générateur ? 
+Les générateurs en action : → Learn
+
+LINKS:
+https://docs.google.com/document/d/1v5g3PDvYEpFTIA6_4I6hMfvHE9CV0HI1ZKaLyn0eaFQ/edit?usp=sharing
+https://dupontdenis.github.io/uniqueInPlace-end/
+https://blogger.googleusercontent.com/img/a/AVvXsEjm1NZ8zpEmJv0NpiadaKfxVLoeZbzPoCbharwjcJGlivZ8BU__hZn20TUqp2-C7cPyzudAy1miH6fQSMDHzcAHcQnCXIfWtFnLjEkGfOL8EGWgP_Icd34K0GMFw4pMRyGjtDktyZ9OYynI-tiKcxMTWnFOWh1IGO9QCw1mmJZvTSASmYnCWgYm6tS3WyzD
+https://docs.google.com/document/d/12CddstcVenXiL92d2BsBV7M7F9RK480o2CLaSvJNyuE/edit?usp=sharing

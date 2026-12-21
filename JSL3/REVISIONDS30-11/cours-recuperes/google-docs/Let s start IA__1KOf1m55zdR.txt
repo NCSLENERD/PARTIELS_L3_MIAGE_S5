@@ -1,0 +1,193 @@
+﻿Intégrer une IA : how to p.
+Réaliser une analyse de sentiment avec JavaScript et l'IA
+Exemple : vous récupérez une critique d'un restaurant, d'un cinéma … , L'IA calcule une notation *****.
+  
+
+🚀L'objectif est de construire progressivement une application web qui analyse un avis rédigé en français. 
+Nous allons utiliser Node.js, npm, Vite et Transformers.js.
+Vérifier l'installation de   Node.js
+  
+Node.js permet d'exécuter JavaScript en dehors du navigateur. Il est notamment utilisé pour installer les outils et les bibliothèques nécessaires à notre projet.
+Ouvrir un terminal dans VS Code ou PowerShell, puis exécuter :
+node --version //affiche la version de Node.js installée.
+npm --version // affiche la version de   npm, le gestionnaire de paquets qui accompagne généralement Node.js.
+🪛En action
+PS C:\Users\dupon\Desktop\transformer.js> node --version
+v26.13.1
+Si Node.js n'est pas installé, le télécharger depuis le site officiel : nodejs.org. Installer une version LTS, puis ouvrir un nouveau terminal et recommencer les vérifications.
+Créer le projet   
+Dans le terminal, se placer dans le répertoire où l'on souhaite créer le projet, puis exécuter :
+>mkdir analyse-avis
+>cd analyse-avis
+>code .
+
+
+Explications : 
+1. Vous créez un📁répertoire analyse-avis (choisissez le nom que vous voulez), 
+2. Vous allez dans ce répertoire et
+3. Vous lancez VS code.
+
+
+>npm init -y
+Explications :
+* npm init -y crée un fichier package.json avec une configuration initiale.
+
+
+Le fichier   package.json décrit notamment le projet, ses dépendances et ses commandes de lancement.
+Vous pouvez trouver plus de détail :  TD node : npm 1
+Installer Vite
+Vite est un outil de développement web. Il démarre un serveur local, sert les fichiers HTML et JavaScript 
+> npm install --save-dev vite
+L'option --save-dev indique que Vite est une dépendance utilisée pour le développement[1].
+Puis, dans package.json, ajouter une commande start dans la propriété scripts. Le fichier ressemble alors à ceci :
+  
+package.json
+1. {
+2.   "name": "analyse-avis",
+3.   "version": "1.0.0",
+4.   "type": "module",
+5.   "scripts": {
+6.     "start": "vite"
+7.   },
+8.   "devDependencies": {
+9.     "vite": "^8.4.1[2]"
+10.   }
+11. }
+
+
+La propriété "type": "module" permet à Node.js d'interpréter les fichiers .js | .mjs du projet comme des modules ES, avec import et export.
+LA structure doit ressembler à ce schéma.
+  Installer la bibliothèque d'IA
+Nous allons utiliser Transformers.js, qui permet d'exécuter certains modèles d'intelligence artificielle directement dans le navigateur.
+Dans le terminal, lancez l'installation avec la commande : 
+> npm install @huggingface/transformers
+Cette commande installe la bibliothèque et l'ajoute aux dépendances du projet.
+Créer les fichiers de l'application
+Dans le répertoire analyse-avis, créer les deux fichiers suivants :
+Le fichier   index.html
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. 4. <head>
+5.   <meta charset="UTF-8">
+6.   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+7.   <title>Analyse de sentiment</title>
+8.   <script type="module" src="/main.mjs"></script>
+9. </head>
+10. 11. <body>
+12.   <h1>Analyse de sentiment avec l'IA</h1>
+13. 14.   <label for="avis">Saisissez un avis :</label>
+15.   <br>
+16.   <textarea id="avis" rows="4" cols="50">Ce film est vraiment excellent !</textarea>
+17. 18.   <br>
+19.   <button id="analyser">Analyser</button>
+20. 21.   <p id="resultat"></p>
+22. 23. </body>
+24. 25. </html>
+Le fichier   main.mjs
+1. import { pipeline } from "@huggingface/transformers";
+2. 3. console.log("Chargement du modèle...");
+4. 5. const classifier = await pipeline(
+6.   "sentiment-analysis",
+7.   "Xenova/bert-base-multilingual-uncased-sentiment",
+8. );
+9. 10. const avis = document.querySelector("#avis");
+11. const bouton = document.querySelector("#analyser");
+12. const resultat = document.querySelector("#resultat");
+13. 14. bouton.addEventListener("click", async function () {
+15.   const texte = avis.value.trim();
+16. 17.   if (texte === "") {
+18.     resultat.textContent = "Veuillez saisir un avis.";
+19.     return;
+20.   }
+21. 22.   resultat.textContent = "Analyse en cours...";
+23. 24.   const prediction = await classifier(texte);
+25. 26.   resultat.textContent =
+27.     "Résultat : " +
+28.     prediction[0].label +
+29.     " (score : " +
+30.     prediction[0].score.toFixed(3) +
+31.     ")";
+32. });
+Comprendre le code JavaScript
+Le programme importe et charge le modèle
+Importer et charger le modèle
+1. import { pipeline } from "@huggingface/transformers";
+2. 3. 4. const classifier = await pipeline(
+5.     "sentiment-analysis",
+6.     "Xenova/bert-base-multilingual-uncased-sentiment"
+7. );
+🥷🏾pipeline est une fonction fournie par la bibliothèque. Elle configure une chaîne de traitement pour une tâche donnée.
+* "sentiment-analysis" indique la tâche.
+* "Xenova/bert-base-multilingual-uncased-sentiment" désigne le modèle utilisé.
+* await attend que le chargement du modèle soit terminé avant de 
+
+
+Analyser l'avis
+const prediction = await classifier(texte);
+
+
+Le classificateur reçoit le texte et renvoie une prédiction. Nous affichons ensuite son étiquette et son score.
+Le modèle choisi prédit une note de 1 à 5 étoiles, et non directement une catégorie binaire " positif " ou "négatif ".
+Lancer l'application
+Dans le terminal, à la racine du projet : npm run start
+  
+
+github
+https://github.com/dupontdenis/transformer.js.git 
+Remarques
+Dans votre fichier main.mjs, vous pouvez utiliser await sans fonction async englobante grâce au Top-level await (ou await au niveau supérieur).
+🛟voir cours : High level await
+
+
+Annexe
+Testez le modèle 
+Voici précisément la page du modèle de notre application :
+BERT multilingue — analyse de sentiment
+Modèle : Xenova/bert-base-multilingual-uncased-sentiment
+Il attribue une note de 1 à 5 étoiles à un texte. Cette version est adaptée à Transformers.js, la bibliothèque JavaScript utilisée dans notre projet.
+
+
+Ouvrir la fiche du modèle
+Sur cette page,
+Model card : la description du modèle et son utilisation.
+Files : les fichiers qui constituent le modèle.
+Use this model : les exemples de code pour l'utiliser avec différentes bibliothèques.
+La fiche contient justement un exemple JavaScript avec pipeline() très proche de celui que nous avons écrit.
+
+
+Le fichier tokenizer.json
+🥷🏾Le fichier tokenizer.json est le dictionnaire et le mode d'emploi qui permettent de transformer du texte en nombres compréhensibles par le modèle d'IA.
+Il est volumineux parce qu'il contient notamment le vocabulaire du modèle et les règles de découpage du texte.
+Pourquoi le modèle a-t-il besoin de ce fichier ?
+Prenons l'avis suivant :
+Cette pizza 🍕 est excellente ! 
+Le modèle ne reçoit pas directement les caractères comme nous les lisons. Le tokenizer transforme le texte en unités appelées tokens, puis en identifiants numériques.
+Texte saisi : Cette pizza 🍕 est excellente ! 
+▶ Tokenizer : Découpe le texte et associe chaque token à un identifiant numérique.
+▶ Séquence de nombres Les identifiants sont transmis au modèle BERT.
+▶ Modèle d'IA Prédit une note de sentiment.
+Les identifiants exacts dépendent du tokenizer utilisé. Ils ne correspondent pas à une numérotation intuitive des mots.
+Que contient concrètement tokenizer.json ?
+On y trouve principalement :
+* Le vocabulaire : les tokens possibles et leurs identifiants.
+* La normalisation : les transformations préalables du texte, par exemple la mise en minuscules.
+* Le découpage : les règles utilisées pour séparer les mots en tokens.
+* Le traitement final : certaines règles pour préparer la séquence transmise au modèle, notamment l'ajout de tokens spéciaux.
+Le fichier est au format JSON, mais ce n'est pas un fichier de données métier comme notre pizzas.json. C'est une configuration technique du traitement du langage.
+Dans notre programme, cette instruction suffit à l'utiliser.
+1. const classifier = await pipeline(
+2.     "sentiment-analysis",
+3.     "Xenova/bert-base-multilingual-uncased-sentiment"
+4. );
+Transformers.js se charge de récupérer les fichiers nécessaires au modèle, dont le tokenizer et les poids du réseau neuronal.
+Il faut distinguer deux éléments :
+Fichier
+	Rôle
+	tokenizer.json
+	Transformer le texte en identifiants numériques.
+	Les poids du modèle
+	Permettre au réseau neuronal de calculer sa prédiction.
+	Le tokenizer n'est donc pas le modèle d'IA à lui seul. C'est l'un des éléments indispensables pour que le modèle puisse traiter le texte correctement.
+________________
+[1] Le projet final ne dépend donc pas de ce module. 
+[2] Les versions affichées ici sont illustratives : npm peut installer une version plus récente compatible. Conservez la version effectivement installée dans votre projet.

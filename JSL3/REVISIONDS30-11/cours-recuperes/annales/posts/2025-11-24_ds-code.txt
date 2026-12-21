@@ -1,0 +1,13 @@
+# DS : code correction
+2025-11-24 (maj 2025-11-24) https://dupontl3.blogspot.com/2025/11/ds-code.html
+
+Architecture
+Back-end (API): The API lives in the API-QCM repository. It serves the QCM endpoints (questions, categories, submit). By default the frontend expects the API at http://localhost:3000.
+https://github.com/dupontdenis/API-QCM.git
+
+Front-end : Static files in this repository (index.html, js/, css/) implement the UI that calls the API.
+https://github.com/dupontdenis/publicQcm-cat.git
+
+LINKS:
+https://github.com/dupontdenis/API-QCM.git
+https://github.com/dupontdenis/publicQcm-cat.git

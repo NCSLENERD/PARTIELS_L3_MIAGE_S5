@@ -1,0 +1,559 @@
+﻿🚀Créez les modèles Django permettant de gérer des personnes et des cours.
+* Une Personne possède un nom.
+* Un Cours possède un titre.
+* Chaque cours est enseigné par un professeur.
+* Un professeur est une personne.
+* Un cours peut être suivi par plusieurs étudiants.
+* Un étudiant est une personne.
+* Un étudiant peut suivre plusieurs cours.
+* Utilisez les relations Django adaptées (ForeignKey et ManyToManyField).
+* Donnez des noms de relations permettant d'accéder aux cours enseignés et aux cours suivis depuis une personne.
+Personne
+   │
+   ├── professeur ──► Cours
+   │
+   └── étudiants ◄──► Cours
+
+
+Mise en place
+1. installer Django
+2. créer un projet
+3. créer une application
+4. définir tes modèles
+5. lancer les migrations
+6. ouvrir un shell Django pour tester
+
+
+Installer Django (dans un environnement virtuel)
+Dans un terminal powershell : 
+>python -m venv .venv
+source venv/bin/activate   # macOS / Linux
+>.venv\Scripts\activate      # Windows
+>pip install django
+créer un projet
+django-admin startproject university
+cd university
+Créer une application
+python manage.py startapp coursapp
+
+
+Dans   university\university\settings.py ajoutez l'application
+INSTALLED_APPS = [
+…
+    'coursapp.apps.CoursappConfig',
+]
+
+
+Définir les modèles
+Dans   university\coursapp\models.py ajoutez le code des modèles
+1. from django.db import models
+2. 3. class Personne(models.Model):
+4.     nom = models.CharField(max_length=50)
+5. 6.     def __str__(self):
+7.         return self.nom
+8. 9. 10. class Cours(models.Model):
+11.     professeur = models.ForeignKey(
+12.         Personne,
+13.         on_delete=models.CASCADE,
+14.         related_name="cours_enseignes"
+15.     )
+16. 17.     etudiants = models.ManyToManyField(
+18.         Personne,
+19.         related_name="cours_suivis"
+20.     )
+21. 22.     titre = models.CharField(max_length=100)
+23. 24.     def __str__(self):
+25.         liste_etudiants = ", ".join(
+26.             etudiant.nom for etudiant in self.etudiants.all()
+27.         )
+28. 29.         if not liste_etudiants:
+30.             liste_etudiants = "Aucun"
+31. 32.         return (
+33.             f"{self.titre} "
+34.             f"(Prof : {self.professeur.nom}, "
+35.             f"Étudiants : {liste_etudiants})"
+36.         )
+
+
+Nous allons tester le shell. nous verrons ensuite comment s'en passer avec l'interface admin?
+🪛Ouvrir le shell Django
+Dans ton terminal :
+> python manage.py shell
+
+
+Dans le shell, importez les modéles
+>from coursapp.models import Personne, Cours
+  
+
+
+
+Création des instances
+🧑🏼‍🏫Créer plusieurs professeurs 
+prof_dupont = Personne.objects.create(nom="Dupont")
+prof_durand = Personne.objects.create(nom="Durand")
+prof_martin = Personne.objects.create(nom="Martin")
+
+
+👩🏼‍🎓Créer des étudiants
+
+
+etudiant_alice = Personne.objects.create(nom="Alice")
+etudiant_bob = Personne.objects.create(nom="Bob")
+etudiant_charlie = Personne.objects.create(nom="Charlie")
+etudiant_diane = Personne.objects.create(nom="Diane")
+etudiant_eva = Personne.objects.create(nom="Eva")
+
+
+📜Création des cours
+cours_maths = Cours.objects.create(
+    titre="Maths",
+    professeur=prof_dupont
+)
+
+
+cours_physique = Cours.objects.create(
+    titre="Physique",
+    professeur=prof_durand
+)
+
+
+cours_info = Cours.objects.create(
+    titre="Informatique",
+    professeur=prof_dupont
+)
+
+
+cours_biologie = Cours.objects.create(
+    titre="Biologie",
+    professeur=prof_martin
+)
+
+
+Ajoutez des étudiants à des cours
+cours_maths.etudiants.add(etudiant_alice, etudiant_bob, etudiant_charlie)
+cours_physique.etudiants.add(etudiant_bob, etudiant_diane)
+cours_info.etudiants.add(etudiant_alice,etudiant_bob, etudiant_eva)
+cours_biologie.etudiants.add(etudiant_charlie,etudiant_bob, etudiant_diane, etudiant_eva)
+
+
+🛟Vérifications utiles
+Afficher les cours d’un 🧑🏼‍🏫professeur
+prof_dupont.cours_enseignes.all()
+
+
+Afficher les cours suivis par un 👩🏼‍🎓étudiant 
+etudiant_bob.cours_suivis.all()
+
+
+Afficher les étudiants d’un📜 cours
+cours_info.etudiants.all()
+
+
+🚀 Tester le __str__
+print(cours_maths)
+print(cours_physique)
+print(cours_info)
+print(cours_biologie)
+
+
+Les filtres
+📜Tous les cours d'un🧑🏼‍🏫 professeur
+ Cours.objects.filter(professeur=prof_dupont)
+<QuerySet [<Cours: Maths (Prof : Dupont, Étudiants : Alice, Bob, Charlie)>, <Cours: Informatique (Prof : Dupont, Étudiants : Alice, Bob, Eva)>]>
+
+
+📜Tous les cours d'un 👩🏼‍🎓 étudiant
+Cours.objects.filter(etudiants=etudiant_alice)
+<QuerySet [<Cours: Maths (Prof : Dupont, Étudiants : Alice, Bob, Charlie)>, <Cours: Informatique (Prof : Dupont, Étudiants : Alice, Bob, Eva)>]>
+
+
+👩🏼‍🎓Tous les étudiants inscrits en 🧬BIO
+cours_biologie.etudiants.all()
+<QuerySet [<Personne: Bob>, <Personne: Charlie>, <Personne: Diane>, <Personne: Eva>]>
+
+
+👩🏼‍🎓Les étudiants qui suivent 🧮Math et 👨🏼‍🔬Physique 
+1. set_maths = set(cours_maths.etudiants.all())
+2. set_physique = set(cours_physique.etudiants.all())
+3. 4. intersection = set_maths & set_physique[1]
+5. 6. for e in intersection:
+7.     print(e.nom)
+
+
+Remarque
+Mais ici, Q n'apporte rien. 
+Personne.objects.filter(
+    Q(cours_suivis__titre="Maths") &
+    Q(cours_suivis__titre="Physique")
+)
+ne fonctionne pas comme on pourrait l'imaginer avec une relation ManyToMany. En effet, Django cherche ici une même ligne de relation qui aurait :
+titre = "Maths" ET titre = "Physique" 
+Mais un cours ne peut évidemment pas avoir les deux titres en même temps.
+Il faut donc effectuer deux recherches sur la relation.
+Bonus hors examen
+Trouvez l'étudiant qui suit le plus de cours
+1. from django.db.models import Count
+2. from coursapp.models import Personne
+3. 4. etudiant_max = (
+5.     Personne.objects
+6.     .annotate(nb_cours=Count("cours_suivis"))
+7.     .order_by("-nb_cours")
+8.     .first()
+9. )
+10. 11. print(etudiant_max, etudiant_max.nb_cours)
+
+
+Lig. 5 : Ajoute un champ calculé nb_cours à chaque étudiant
+Lig. 7 :  Trie du plus grand au plus petit
+Lig. 8 : Récupère le premier = celui qui a le plus de cours
+
+
+Autre code
+1. from django.db.models import Count
+2. 3. qs = Personne.objects.annotate(
+4.     nb_cours=Count("cours_suivis")
+5. )
+6. 7. for etu in qs:
+8.     print(etu.nom, etu.nb_cours)
+9. 10. etu_max = qs.order_by("-nb_cours").first()
+11. print("Étudiant avec le plus de cours :", etu_max.nom, etu_max.nb_cours)
+
+
+Bonus hors examen
+Il existe les annotations mais aussi les agrégations. Voici le code pour trouver les ex aequos.
+
+
+1. from django.db.models import Count, Max
+2. 3. qs = Personne.objects.annotate(nb_cours=Count("cours_suivis"))
+4. max_value = qs.aggregate(Max("nb_cours"))["nb_cours__max"]
+5. 6. etu_max_list = qs.filter(nb_cours=max_value)
+7. 8. for etu in etu_max_list:
+9.     print(etu.nom, etu.nb_cours)
+
+
+Admin
+Nous n'avons pas besoin du shell Django pour remplir cette base.
+Django possède une interface admin. 🚀parC'est une interface que l'on peut réellement configurer.
+Il faut pour cela 
+1. Créer un compte administrateur
+2. Enregistrer les modèles dans admin.py
+
+
+Créer un compte administrateur
+Voici la commande à lancer dans le terminal : 
+>python manage.py createsuperuser
+
+
+Il faut répondre aux questions.
+Enregistrer les modèles dans admin.py
+Dans le fichier   university\coursapp\admin.py ajoutez le code à minima
+1. from django.contrib import admin
+2. from .models import Personne, Cours
+3. 4. admin.site.register(Personne)
+5. admin.site.register(Cours)
+6. Lancez le serveur avec
+> python manage.py runserver
+et allez à http://127.0.0.1:8000/admin/
+Et connectez-vous ! 
+  
+
+
+
+💥Que dire de Django : We love it ! 
+Remarquez que les noms des modèles sont au pluriel ! 
+  
+
+Je vous laisse découvrir les interfaces disponibles
+  
+
+Nous allons voir quelques codes pour mieux administrer le site.
+contrôle des colonnes affichées dans la liste
+Dans le fichier   university\coursapp\admin.py modifier le code 
+1. from django.contrib import admin
+2. from .models import Personne, Cours
+3. 4. 5. @admin.register(Personne)
+6. class PersonneAdmin(admin.ModelAdmin):
+7.     list_display = ("nom",)
+8. 9. 10. @admin.register(Cours)
+11. class CoursAdmin(admin.ModelAdmin):
+12.     list_display = ("titre", "professeur")
+13. 
+
+  
+
+Ajout : Recherche, filtres et édition 
+Dans le fichier   university\coursapp\admin.py modifier le code 
+1. from django.contrib import admin
+2. from .models import Personne, Cours
+3. 4. 5. @admin.register(Personne)
+6. class PersonneAdmin(admin.ModelAdmin):
+7.     list_display = ("nom",)
+8.     search_fields = ("nom",)
+9. 10. 11. @admin.register(Cours)
+12. class CoursAdmin(admin.ModelAdmin):
+13.     list_display = ("titre", "professeur", "liste_etudiants")
+14.     search_fields = ("titre", "professeur__nom")
+15.     list_filter = ("professeur",)
+16.     filter_horizontal = ("etudiants",)
+17. 18.     @admin.display(description="Étudiants")
+19.     def liste_etudiants(self, obj):
+20.         return ", ".join(
+21.             etudiant.nom
+22.             for etudiant in obj.etudiants.all()
+23.         )
+
+
+Cela apporte plusieurs choses intéressantes :
+- list_display → choix des colonnes
+- search_fields → ajouté une recherche
+- list_filter → ajoute un filtre à droite
+- filter_horizontal → rend la sélection des étudiants beaucoup plus agréable
+- @admin.display → permet d'afficher une information calculée dans la liste
+
+
+  
+
+Et surtout, pour le ManyToManyField, filter_horizontal = ("etudiants",) donne une interface beaucoup plus confortable pour sélectionner les étudiants.  
+
+
+Remarque
+🫤Avez vous remarqué que lorsque l'on nomme une personne comme professeur, il reste disponible comme choix d'étudiants
+  🛟C'est un problème de modélisation ! 
+Un 🧑🏼‍🏫professeur et un 👩🏼‍🎓étudiant sont exactement le même type d'objet : Personne. 
+Il existe au moins deux solutions pour distinguer un professeur  d'un étudiant.
+
+
+Distinguer professeur et étudiant 
+Professeur et un étudiant sont deux modèles différents.
+Dans   university\coursapp\models.py modifier le code des modèles
+1. class Professeur(models.Model):
+2.     nom = models.CharField(max_length=50)
+3. 4.     def __str__(self):
+5.         return self.nom
+6. 7. 8. class Etudiant(models.Model):
+9.     nom = models.CharField(max_length=50)
+10. 11.     def __str__(self):
+12.         return self.nom
+13. 14. 15. class Cours(models.Model):
+16.     titre = models.CharField(max_length=100)
+17. 18.     professeur = models.ForeignKey(
+19.         Professeur,
+20.         on_delete=models.CASCADE,
+21.         related_name="cours_enseignes"
+22.     )
+23. 24.     etudiants = models.ManyToManyField(
+25.         Etudiant,
+26.         related_name="cours_suivis"
+27.     )
+28. 29.     def __str__(self):
+30.         return self.titre
+
+
+Dans le fichier   university\coursapp\admin.py modifier le code pour prendre en compte les nouveaux modèles.
+1. from django.contrib import admin
+2. from .models import Professeur, Etudiant, Cours
+3. 4. 5. @admin.register(Professeur)
+6. class ProfesseurAdmin(admin.ModelAdmin):
+7.     list_display = ("nom",)
+8.     search_fields = ("nom",)
+9. 10. 11. @admin.register(Etudiant)
+12. class EtudiantAdmin(admin.ModelAdmin):
+13.     list_display = ("nom",)
+14.     search_fields = ("nom",)
+15. 16. 17. @admin.register(Cours)
+18. class CoursAdmin(admin.ModelAdmin):
+19.     list_display = ("titre", "professeur")
+20.     search_fields = ("titre", "professeur__nom")
+21.     list_filter = ("professeur",)
+22.     filter_horizontal = ("etudiants",)
+
+
+Sans oublier de faire  les migrations
+Dans le terminal lancez les deux commandes : 
+python manage.py makemigrations
+python manage.py migrate
+________________
+Python affiche une question auquelle on repond N ! 
+ Was the model coursapp.Personne renamed to Etudiant? [y/N]
+
+
+Ensuite, Django essaie de transformer Personne en Professeur/Etudiant. Aie ! Donc la migration échoue.
+
+
+Repartons proprement (hélas pour les variables)
+1. Supprimez la base SQLite
+Dans le projet, supprimez : 📁db.sqlite3
+
+
+2. Supprimez la migration 0002
+Dans 📁coursapp/migrations/ supprimer le fichier
+  
+0002_etudiant_professeur_remove_cours_etudiants_and_more.py
+
+
+Mais gardez __init__.py et ta migration 0001_initial.py.
+Refaire la migration qui va prendre les nouveau modèles
+> python manage.py makemigrations
+Was the model coursapp.Personne renamed to Etudiant? [y/N] N
+Was the model coursapp.Personne renamed to Professeur? [y/N] N
+Migrations for 'coursapp':
+  coursapp\migrations\0002_etudiant_professeur_remove_cours_etudiants_and_more.py
+    + Create model Etudiant
+    + Create model Professeur
+    - Remove field etudiants from cours
+    ~ Alter field professeur on cours
+    + Add field etudiants to cours
+    - Delete model Personne
+
+
+Puis lancez la commande
+> python manage.py migrate
+
+
+4. Recréez le compte admin
+Comme nous avons supprimé db.sqlite3, le superuser a également disparu :
+>python manage.py createsuperuser
+Et enfin, relancer le serveur 
+> python manage.py runserver
+Remarque
+Si on indique un problème de CSRF/session dans le navigateur, le problème vient probablement des cookies de localhost / 127.0.0.1. 
+Test :  stoppez puis relancez le serveur. Dans le navigateur, ouvre une fenêtre de navigation privée. et allez directement sur : http://127.0.0.1:8000/admin/
+  
+
+Si cela marche, dans le navigateur normal, supprimez les données du site pour : 127.0.0.1 et éventuellement localhost.
+
+
+Avancé
+Pour modifier le modèle on peut également donner des rôles.
+Dans   university\coursapp\models.py modifier le code des modèles
+1. from django.db import models
+2. 3. 4. class Personne(models.Model):
+5.     ROLE_CHOICES = [
+6.         ("professeur", "Professeur"),
+7.         ("etudiant", "Étudiant"),
+8.     ]
+9. 10.     nom = models.CharField(max_length=50)
+11. 12.     role = models.CharField(
+13.         max_length=20,
+14.         choices=ROLE_CHOICES
+15.     )
+16. 17.     def __str__(self):
+18.         return f"{self.nom} ({self.get_role_display()})"
+19. 20. 21. class Cours(models.Model):
+22.     titre = models.CharField(max_length=100)
+23. 24.     professeur = models.ForeignKey(
+25.         Personne,
+26.         on_delete=models.CASCADE,
+27.         related_name="cours_enseignes",
+28.         limit_choices_to={"role": "professeur"}
+29.     )
+30. 31.     etudiants = models.ManyToManyField(
+32.         Personne,
+33.         related_name="cours_suivis",
+34.         limit_choices_to={"role": "etudiant"}
+35.     )
+36. 37.     def __str__(self):
+38.         return self.titre
+39. 
+
+Lig. 28,34 Notez la présence de limit_choices_to={"role": ""}
+Dans le fichier   university\coursapp\admin.py modifier le code pour prendre en compte les nouveaux modèles.
+1. from django.contrib import admin
+2. from .models import Personne, Cours
+3. 4. 5. @admin.register(Personne)
+6. class PersonneAdmin(admin.ModelAdmin):
+7.     list_display = ("nom", "role")
+8.     list_filter = ("role",)
+9.     search_fields = ("nom",)
+10. 11. 12. @admin.register(Cours)
+13. class CoursAdmin(admin.ModelAdmin):
+14.     list_display = ("titre", "professeur")
+15.     list_filter = ("professeur",)
+16.     search_fields = ("titre", "professeur__nom")
+17.     filter_horizontal = ("etudiants",)
+
+
+🪛Supprimer db.sqlite3 et les migrations de coursapp précédentes (gardez seulement __init__.py)
+Puis faire les classique
+>python manage.py makemigrations
+>python manage.py migrate
+>python manage.py createsuperuser
+>python manage.py runserver
+
+
+Si vous oubliez de supprimer la base, ou une migration, vous aurez des messages
+ It is impossible to add a non-nullable field 'role' to personne without specifying a default. This is because the database needs something to populate existing rows.
+Please select a fix:
+ 1) Provide a one-off default now (will be set on all existing rows with a null value for this column)
+ 2) Quit and manually define a default value in models.py.
+Select an option: 
+Allez dans l'admin et vous aurez sur la droite le rôle de chaque personne ! 
+  
+
+
+
+Repo : https://github.com/dupontdenis/preparationDS-L3.git
+________________
+Annexes
+Voici un script pour remplir la base.
+  
+university\script\remplir_base.py
+1. # -----------------------------
+2. # pour exécuter lancez
+3. # python manage.py shell < scripts/remplir_base.py
+4. # -----------------------------
+5. from coursapp.models import Personne, Cours
+6. 7. # -----------------------------
+8. # Création des professeurs
+9. # -----------------------------
+10. prof_dupont = Personne.objects.create(nom="Dupont")
+11. prof_durand = Personne.objects.create(nom="Durand")
+12. prof_martin = Personne.objects.create(nom="Martin")
+13. 14. # -----------------------------
+15. # Création des étudiants
+16. # -----------------------------
+17. etudiant_alice = Personne.objects.create(nom="Alice")
+18. etudiant_bob = Personne.objects.create(nom="Bob")
+19. etudiant_charlie = Personne.objects.create(nom="Charlie")
+20. etudiant_diane = Personne.objects.create(nom="Diane")
+21. etudiant_eva = Personne.objects.create(nom="Eva")
+22. 23. # -----------------------------
+24. # Création des cours
+25. # -----------------------------
+26. cours_maths = Cours.objects.create(
+27.     titre="Maths",
+28.     professeur=prof_dupont
+29. )
+30. 31. cours_physique = Cours.objects.create(
+32.     titre="Physique",
+33.     professeur=prof_durand
+34. )
+35. 36. cours_info = Cours.objects.create(
+37.     titre="Informatique",
+38.     professeur=prof_dupont
+39. )
+40. 41. cours_biologie = Cours.objects.create(
+42.     titre="Biologie",
+43.     professeur=prof_martin
+44. )
+45. 46. # -----------------------------
+47. # Inscription des étudiants
+48. # -----------------------------
+49. cours_maths.etudiants.add(etudiant_alice, etudiant_bob, etudiant_charlie)
+50. cours_physique.etudiants.add(etudiant_bob, etudiant_diane)
+51. cours_info.etudiants.add(etudiant_alice, etudiant_bob, etudiant_eva)
+52. cours_biologie.etudiants.add(etudiant_charlie, etudiant_bob, etudiant_diane, etudiant_eva)
+53. 54. # -----------------------------
+55. # Vérifications affichées
+56. # -----------------------------
+57. print("Cours enseignés par Dupont :", prof_dupont.cours_enseignes.all())
+58. print("Cours suivis par Bob :", etudiant_bob.cours_suivis.all())
+59. print("Étudiants en Informatique :", cours_info.etudiants.all())
+60. 61. print(cours_maths)
+62. print(cours_physique)
+63. print(cours_info)
+64. print(cours_biologie)
+
+
+________________
+[1] je vous laisse tester intersection = set_maths | set_physique

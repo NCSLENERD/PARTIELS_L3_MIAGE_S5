@@ -1,0 +1,479 @@
+﻿API Modèles p.
+API Django REST Framework — Gérer des pizzas et leurs ingrédients
+Cours pratique à la suite de : API django
+Objectifs
+À la fin de ce cours, vous saurez :
+* Créer deux modèles Django liés par une relation ManyToManyField.
+* Comprendre les tables créées par Django.
+* Gérer les pizzas et les ingrédients dans l’administration Django.
+* Exposer les données sous forme de JSON avec Django REST Framework.
+* Filtrer les pizzas par ingrédient.
+* Afficher les pizzas et leurs ingrédients dans un client JavaScript.
+Nous partons directement des bons modèles. Nous ne traiterons pas la conversion d'un ancien JSONField vers ManyToManyField, car cette opération est plus complexe et n'est pas nécessaire pour découvrir cette relation. voir …
+1. Créer les modèles
+Une pizza peut contenir plusieurs ingrédients. Un même ingrédient peut être utilisé dans plusieurs pizzas.
+Cette relation plusieurs-à-plusieurs se représente avec ManyToManyField.
+Dans   pizzas/models.py, écrivez :
+  
+models.py
+1. from django.db import models
+2. 3. 4. class Ingredient(models.Model):
+5.     name = models.CharField(max_length=50, unique=True)
+6.     price = models.DecimalField(max_digits=5, decimal_places=2)
+7.     calories = models.IntegerField()
+8. 9.     def __str__(self):
+10.         return self.name
+11. 12. 13. class Pizza(models.Model):
+14.     name = models.CharField(max_length=50, unique=True)
+15.     ingredients = models.ManyToManyField(
+16.         Ingredient,
+17.         related_name="pizzas",
+18.         related_query_name="pizza",
+19.         blank=True
+20.     )
+21. 22.     def __str__(self):
+23.         return self.name
+
+
+Nous avons choisi deux options supplémentaires :
+* related_name="pizzas" pour accéder aux pizzas depuis un ingrédient.
+* related_query_name="pizza" pour effectuer des recherches ORM à travers cette relation.
+Nous les étudierons plus loin.
+Créer les tables dans la base de données
+Dans le terminal, exécutez :
+python manage.py makemigrations
+python manage.py migrate
+Django crée les tables nécessaires.
+Avec une relation ManyToManyField, trois tables sont utilisées par défaut :
+* pizzas_pizza : les informations des pizzas, notamment leur identifiant et leur nom ;
+* pizzas_ingredient : les informations des ingrédients ;
+* pizzas_pizza_ingredients : les associations entre les pizzas et les ingrédients.
+La table intermédiaire est gérée automatiquement par Django. Nous n'avons pas besoin de créer nous-mêmes un modèle pour elle.
+2. Comprendre related_name et related_query_name
+Ces deux options facilitent l'utilisation des relations dans Django. Elles ont cependant des rôles différents.
+Accéder aux pizzas depuis un ingrédient
+Imaginons que nous ayons déjà un ingrédient nommé Tomate.
+1. tomate = Ingredient.objects.get(name="Tomate")
+2. tomate.pizzas.all()
+Grâce à related_name="pizzas", nous pouvons écrire tomate.pizzas.all().
+Sans cette option, Django utilise par défaut :
+tomate.pizza_set.all()
+related_name définit donc le nom utilisé pour accéder aux objets liés depuis l'autre côté de la relation.
+Effectuer une recherche ORM
+Nous voulons trouver les ingrédients utilisés dans la pizza Queen :
+Ingredient.objects.filter(pizza__name="Queen")
+Grâce à related_query_name="pizza", nous pouvons utiliser pizza__name dans cette recherche.
+À retenir :
+* related_name sert à naviguer entre les objets Python.
+* related_query_name sert à écrire des recherches ORM.
+3. Tester les modèles dans le shell Django
+Lancez le shell :
+python manage.py shell
+Importez les modèles :
+⋙from pizzas.models import Pizza, Ingredient
+Créons deux ingrédients :
+⋙tomate, _[1] = Ingredient.objects.get_or_create(    name="Tomate",    defaults={"price": 0.50, "calories": 20})
+⋙mozza, _[2] = Ingredient.objects.get_or_create(    name="Mozza",    defaults={"price": 1.20, "calories": 80})
+get_or_create() recherche d'abord l'objet. S'il n'existe pas, Django le crée.
+La méthode renvoie deux valeurs :
+* tomate ou mozza : l'objet Ingredient ;
+* _ : un booléen indiquant si l'objet a été créé (True) ou s'il existait déjà (False).
+Nous utilisons _ parce que nous n'avons pas besoin de cette seconde valeur.
+Créons maintenant une pizza et associons-lui les ingrédients :
+⋙p, _ = Pizza.objects.get_or_create(name="Margherita")
+⋙p.ingredients.add(tomate, mozza)
+Affichons les ingrédients de cette pizza p :
+⋙print(p.ingredients.all())
+Le résultat ressemble à ceci :
+<QuerySet [<Ingredient: Tomate>, <Ingredient: Mozza>]>
+L'affichage exact dépend de la méthode __str__() du modèle Ingredient.
+Nous pouvons aussi retrouver la pizza et consulter ses ingrédients :
+⋙p = Pizza.objects.get(name="Margherita")
+⋙print(p.ingredients.all())
+4. Gérer les modèles dans l'administration Django
+Nous allons maintenant utiliser l'interface d'administration de Django pour créer et modifier nos pizzas et nos ingrédients sans passer par le shell.
+Créer un superutilisateur
+Dans le terminal :
+python manage.py createsuperuser
+Suivez les instructions pour créer votre compte administrateur.
+Enregistrer les modèles
+Dans   pizzas/admin.py, écrivez :
+1. from django.contrib import admin
+2. from .models import Pizza, Ingredient
+3. 4. admin.site.register(Pizza)
+5. admin.site.register(Ingredient)
+Lancez le serveur :
+python manage.py runserver
+Ouvrez ensuite :
+http://localhost:8000/admin/
+Connectez-vous avec votre compte superutilisateur.
+Vous devez voir les rubriques Pizza et Ingredient.
+Commencez par créer quelques ingrédients, par exemple :
+Nom
+	Prix
+	Calories
+	Tomate
+	0,50 €
+	20
+	Mozza
+	1,20 €
+	80
+	Jambon
+	1,50 €
+	100
+	Champignon
+	0,80 €
+	30
+	Créez ensuite une pizza et sélectionnez ses ingrédients.
+5. Améliorer l'affichage dans l'administration
+La version précédente fonctionne, mais nous pouvons améliorer la présentation.
+Nous voulons afficher les ingrédients directement dans la liste des pizzas.
+Remplacez le contenu de   pizzas/admin.py par :
+1. from django.contrib import admin
+2. from .models import Pizza, Ingredient
+3. 4. 5. @admin.register(Pizza)
+6. class PizzaAdmin(admin.ModelAdmin):
+7.     list_display = ("name", "get_ingredients")
+8. 9.     @admin.display(description="Ingrédients")
+10.     def get_ingredients(self, obj):
+11.         return ", ".join(
+12.             ingredient.name
+13.             for ingredient in obj.ingredients.all()
+14.         )
+15. 16. 17. @admin.register(Ingredient)
+18. class IngredientAdmin(admin.ModelAdmin):
+19.     list_display = ("name", "price", "calories")
+
+
+Retournez dans l'administration et consultez la liste des pizzas.
+Vous obtenez désormais une colonne supplémentaire contenant les ingrédients de chaque pizza.
+Défi : ajoutez une recherche par nom de pizza et améliorez la présentation de l'administration.
+6. Une administration plus complète
+Nous allons maintenant aller plus loin.
+Nous souhaitons :
+* afficher les ingrédients ;
+* calculer le prix total de chaque pizza ;
+* calculer le nombre total de calories ;
+* rechercher une pizza par son nom ou par un ingrédient ;
+* filtrer les pizzas par ingrédient ;
+* modifier les associations entre pizzas et ingrédients directement dans la page d'une pizza.
+Remplacez le contenu de   pizzas/admin.py par :
+1. from django.contrib import admin
+2. from .models import Pizza, Ingredient
+3. 4. 5. class IngredientInline(admin.TabularInline):
+6.     model = Pizza.ingredients.through
+7.     extra = 1
+8.     verbose_name = "Ingrédient"
+9.     verbose_name_plural = "Ingrédients"
+10. 11. 12. @admin.register(Pizza)
+13. class PizzaAdmin(admin.ModelAdmin):
+14.     list_display = (
+15.         "name",
+16.         "get_ingredients",
+17.         "get_total_price",
+18.         "get_total_calories",
+19.     )
+20. 21.     search_fields = ("name", "ingredients__name")
+22.     list_filter = ("ingredients__name",)
+23.     inlines = [IngredientInline]
+24. 25.     @admin.display(description="Ingrédients")
+26.     def get_ingredients(self, obj):
+27.         return ", ".join(
+28.             ingredient.name
+29.             for ingredient in obj.ingredients.all()
+30.         )
+31. 32.     @admin.display(description="Prix total")
+33.     def get_total_price(self, obj):
+34.         total = sum(
+35.             ingredient.price
+36.             for ingredient in obj.ingredients.all()
+37.         )
+38.         return f"{total:.2f} €"
+39. 40.     @admin.display(description="Calories totales")
+41.     def get_total_calories(self, obj):
+42.         return sum(
+43.             ingredient.calories
+44.             for ingredient in obj.ingredients.all()
+45.         )
+46. 47. 48. @admin.register(Ingredient)
+49. class IngredientAdmin(admin.ModelAdmin):
+50.     list_display = ("name", "price", "calories")
+51.     search_fields = ("name",)
+52.     list_filter = ("price", "calories")
+L'option IngredientInline permet de gérer les associations entre les pizzas et les ingrédients dans la page d'une pizza.
+Les méthodes get_total_price() et get_total_calories() parcourent les ingrédients associés à une pizza et calculent leurs totaux.
+Remarquez que le prix total est calculé à partir des prix des ingrédients. Il s'agit ici d'un exemple pédagogique, pas d'un calcul de prix de vente complet.
+7. Retour à notre API Django REST Framework
+Nous savons maintenant créer des pizzas et gérer leurs ingrédients.
+Nous allons exposer ces informations dans notre API.
+Filtrer les pizzas par ingrédient
+Nous voulons pouvoir appeler une URL comme :
+http://localhost:8000/api/pizzas/filter/?ingredients=Tomate
+Nous pouvons également demander plusieurs ingrédients :
+http://localhost:8000/api/pizzas/filter/?ingredients=Tomate,Mozza
+Dans   pizzas/views.py, ajoutez ou adaptez cette vue :
+1. from rest_framework.views import APIView
+2. from rest_framework.response import Response
+3. 4. from pizzas.models import Pizza
+5. from pizzas.serializers import PizzaSerializer
+6. 7. 8. class PizzaByIngredientsApi(APIView):
+9.     def get(self, request):
+10.         ingredients = request.GET.get("ingredients")
+11. 12.         if not ingredients:
+13.             return Response(
+14.                 {"error": "missing ingredients"},
+15.                 status=400
+16.             )
+17. 18.         ing_list = [
+19.             name.strip()
+20.             for name in ingredients.split(",")
+21.             if name.strip()
+22.         ]
+23. 24.         pizzas = Pizza.objects.filter(
+25.             ingredients__name__in=ing_list
+26.         ).distinct()
+27. 28.         serializer = PizzaSerializer(pizzas, many=True)
+29.         return Response(serializer.data)
+
+
+Comprendre la requête
+
+
+pizzas = Pizza.objects.filter(   
+ ingredients__name__in=ing_list
+).distinct()
+
+
+ingredients__name__in=ing_list recherche les pizzas dont au moins un ingrédient figure dans la liste.
+Par exemple, si l'on recherche Tomate,Mozza, une pizza contenant uniquement Tomate peut aussi être renvoyée.
+La méthode distinct() évite qu'une même pizza apparaisse plusieurs fois lorsqu'elle correspond à plusieurs ingrédients recherchés.
+8. Pourquoi l'API ne renvoie-t-elle que les identifiants ?
+Notre serializer initial peut ressembler à ceci :
+1. class PizzaSerializer(serializers.ModelSerializer):
+2.     class Meta:
+3.         model = Pizza
+4.         fields = ["id", "name", "ingredients"]
+5. Avec un ManyToManyField, Django REST Framework représente par défaut les ingrédients par leurs identifiants.
+Pour obtenir davantage d'informations, nous allons créer un serializer dédié aux ingrédients.
+Dans   pizzas/serializers.py, écrivez :
+1. from rest_framework import serializers
+2. from .models import Pizza, Ingredient
+3. 4. 5. class IngredientSerializer(serializers.ModelSerializer):
+6.     class Meta:
+7.         model = Ingredient
+8.         fields = ["id", "name", "price", "calories"]
+9. 10. 11. class PizzaSerializer(serializers.ModelSerializer):
+12.     ingredients = IngredientSerializer(
+13.         many=True,
+14.         read_only=True
+15.     )
+16. 17.     class Meta:
+18.         model = Pizza
+19.         fields = ["id", "name", "ingredients"]
+
+
+IngredientSerializer décrit les informations que nous souhaitons renvoyer pour chaque ingrédient.
+many=True indique qu'une pizza peut avoir plusieurs ingrédients.
+read_only=True précise que cette déclaration sert ici à afficher les ingrédients dans la réponse JSON. Elle ne permet pas, à elle seule, de créer ou de modifier les ingrédients lors de l'écriture d'une pizza.
+Testez à nouveau :
+http://localhost:8000/api/pizzas/filter/?ingredients=Tomate
+La réponse contient désormais les détails des ingrédients :
+JSON
+{
+  "id": 1,
+  "name": "Margherita",
+  "ingredients": [
+    {
+      "id": 1,
+      "name": "Tomate",
+      "price": "0.50",
+      "calories": 20
+    },
+    {
+      "id": 2,
+      "name": "Mozza",
+      "price": "1.20",
+      "calories": 80
+    }
+  ]
+}
+Les valeurs de cet exemple illustrent le format attendu ; les identifiants et les données dépendront de votre base.
+9. Corriger l'ordre des routes
+Dans   urls.py, nous avons plusieurs routes :
+
+
+1. urlpatterns = [
+2.     path("pizzas/", PizzaListApi.as_view()),
+3.     path("pizzas/filter/", PizzaByIngredientsApi.as_view()),
+4.     path("pizzas/<str:name>/", PizzaDetailByNameApi.as_view()),
+5.     path(
+6.         "pizzas/ingredient/<str:ingredient>/",
+7.         PizzaByIngredientApi.as_view()
+8.     ),
+9. ]
+
+
+Il y a un problème : la route générique pizzas/<str:name>/ peut capturer le mot ingredient. Django ne parviendra alors pas à atteindre la route plus spécifique.
+Placez donc les routes spécifiques avant la route générique :
+1. urlpatterns = [
+2.     path("pizzas/", PizzaListApi.as_view()),
+3.     path("pizzas/filter/", PizzaByIngredientsApi.as_view()),
+4.     path(
+5.         "pizzas/ingredient/<str:ingredient>/",
+6.         PizzaByIngredientApi.as_view()
+7.     ),
+8.     path("pizzas/<str:name>/", PizzaDetailByNameApi.as_view()),
+9. ]
+L'ordre des routes est important : Django les examine dans l'ordre où elles sont déclarées.
+10. Comprendre ManyRelatedManager
+Lors du passage d'une liste Python à une relation ManyToManyField, certaines opérations changent.
+Avec une liste, on peut écrire :
+1. for ingredient in ingredients:
+2.     print(ingredient)
+
+
+Mais p.ingredients n'est pas une liste Python. C'est un gestionnaire Django qui permet de manipuler la relation.
+Nous ne pouvons donc pas écrire :
+1. for ingredient in p.ingredients:
+2.     print(ingredient)
+3. 4. len(p.ingredients)
+
+
+Nous utilisons plutôt :
+1. p.ingredients.all()
+2. p.ingredients.filter(name="Tomate")
+3. p.ingredients.values_list("name", flat=True)
+4. p.ingredients.count()
+
+
+Dans une vue, nous pouvons aussi laisser l'ORM effectuer directement la recherche :
+1. class PizzaByIngredientApi(APIView):
+2.     def get(self, request, ingredient):
+3.         pizzas = Pizza.objects.filter(
+4.             ingredients__name__iexact=ingredient
+5.         ).distinct()
+6. 7.         serializer = PizzaSerializer(pizzas, many=True)
+8.         return Response(serializer.data)
+
+
+Cette requête recherche les pizzas qui contiennent un ingrédient dont le nom correspond, sans tenir compte des majuscules et des minuscules.
+11. Le client JavaScript
+Nous allons maintenant utiliser l'API depuis une page HTML.
+L'objectif est simple :
+1. Charger la liste des pizzas.
+2. Afficher chaque pizza.
+3. Au clic sur une pizza, récupérer ses détails.
+4. Afficher les ingrédients et calculer le prix total.
+HTML
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.   <meta charset="UTF-8">
+5.   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+6.   <title>Pizzas API</title>
+7.   <link rel="stylesheet" href="style.css">
+8.   <script src="app.mjs" type="module"></script>
+9. </head>
+10. 11. <body>
+12.   <h1>🍕 Pizzas disponibles</h1>
+13.   <div id="pizza-list" class="pizza-list"></div>
+14. 15.   <h2>🧾 Détails de la pizza</h2>
+16.   <div id="pizza-details" class="pizza-details"></div>
+17. </body>
+18. </html>
+CSS
+1. body {
+2.   font-family: Arial, sans-serif;
+3.   margin: 40px;
+4.   background: #fafafa;
+5.   color: #333;
+6. }
+7. 8. h1,
+9. h2 {
+10.   color: #d35400;
+11. }
+12. 13. .pizza-list {
+14.   display: flex;
+15.   flex-wrap: wrap;
+16.   gap: 12px;
+17. }
+18. 19. .pizza-item {
+20.   padding: 10px 15px;
+21.   background: white;
+22.   border-radius: 6px;
+23.   border: 1px solid #ddd;
+24.   cursor: pointer;
+25.   transition: 0.2s;
+26. }
+27. 28. .pizza-item:hover {
+29.   background: #ffe6cc;
+30. }
+31. 32. .pizza-details {
+33.   margin-top: 20px;
+34.   padding: 15px;
+35.   background: white;
+36.   border-radius: 6px;
+37.   border: 1px solid #ddd;
+38. }
+39. 40. ul {
+41.   padding-left: 20px;
+42. }
+JavaScript — app.mjs
+1. const API_BASE = "http://localhost:8000/api/pizzas";
+2. 3. 4. async function loadPizzas() {
+5.   const response = await fetch(`${API_BASE}/`);
+6.   const pizzas = await response.json();
+7. 8.   const list = document.getElementById("pizza-list");
+9.   list.innerHTML = "";
+10. 11.   pizzas.forEach((p) => {
+12.     const div = document.createElement("div");
+13.     div.className = "pizza-item";
+14.     div.textContent = p.name;
+15. 16.     div.addEventListener("click", () => loadPizzaDetails(p.name));
+17. 18.     list.appendChild(div);
+19.   });
+20. }
+21. 22. 23. async function loadPizzaDetails(name) {
+24.   const response = await fetch(
+25.     `${API_BASE}/{pizza.name}</h3>
+26.     <p><strong>Prix total :</strong> ${totalPrice} €</p>
+27. 28.     <h4>Ingrédients :</h4>
+29.     <ul>
+30.       ${pizza.ingredients
+31.         .map((i) => `<li>${i.name} — ${i.price} €</li>`)
+32.         .join("")}
+33.     </ul>
+34.   `;
+35. }
+36. 37. 38. loadPizzas();
+Ce client suppose que les routes de liste et de détail renvoient le JSON attendu et que le détail d'une pizza contient le serializer imbriqué des ingrédients.
+12. Récupérer le projet de démonstration
+Projet Django REST Framework :
+https://github.com/dupontdenis/pizzaAPIDJANGOREST.git
+Client JavaScript :
+https://github.com/dupontdenis/clientpizzaAPIDJANGO.git
+Sous Windows, dans un terminal bash :
+python -m venv .venv
+.\.venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py runserver
+À retenir
+   * ManyToManyField représente une relation entre plusieurs pizzas et plusieurs ingrédients.
+   * Django gère automatiquement la table intermédiaire.
+   * related_name facilite l'accès aux objets liés ; related_query_name facilite les recherches ORM.
+   * Un serializer imbriqué permet de renvoyer les détails des ingrédients dans le JSON.
+   * Le client JavaScript utilise fetch() pour appeler l'API et afficher les résultats.
+
+
+________________
+[1] # Si la tomate vient d'être créée :
+tomate, created = Ingredient.objects.get_or_create(...)
+print(created)  # True
+
+
+# Si la tomate existait déjà :
+tomate, created = Ingredient.objects.get_or_create(...)
+print(created)  # False
+
+
+[2] mozza = Ingredient.objects.get_or_create(...)[0]

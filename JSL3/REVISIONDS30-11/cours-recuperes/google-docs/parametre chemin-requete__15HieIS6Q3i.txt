@@ -1,0 +1,82 @@
+﻿La différence fondamentale entre les deux URL
+/api/pizzas/1/ ⇆ /api/pizzas/?id=1
+1. Les URLs
+A. /api/pizzas/1/ : Paramètre de chemin
+Le 1  dans /api/pizzas/1/ fait partie du chemin de l'URL. On l'utilise généralement pour désigner une pizza précise, identifiée par sa clé primaire.
+La route Django :
+path("pizzas/<int:pk>/", PizzaDetailApi.as_view())
+Dans la vue : 
+DRF récupère la valeur de pk à partir de l'URL et l'utilise pour rechercher la pizza. Avec une vue basée sur une classe, cette valeur est accessible dans self.kwargs["pk"].
+🚀Il n'est pas nécessaire d'écrire cette recherche soi-même avec RetrieveAPIView : DRF s'en charge.
+B. /api/pizzas/?id=1 : Paramètre de requête
+Le paramètre id=1 se trouve après le ? Il transmet un critère de recherche, ici l'identifiant égal à 1.
+Route Django :
+path("pizzas/", PizzaListApi.as_view())
+Dans la vue, on récupère id avec 
+request.query_params.get("id").
+
+
+👩🏽‍🎓La différence importante : le premier format désigne habituellement une ressource unique ; le second transmet un critère qui peut servir à filtrer une collection. Ce n'est pas une obligation imposée par HTTP, mais une convention courante de conception des API.
+Pour récupérer une pizza précise par son identifiant, la solution A est préférable.
+Requête : GET /api/pizzas/1/
+✅Pour récupérer une pizza précise par son identifiant, la solution A est préférable.
+GET /api/pizzas/1/
+
+
+2. Les deux solutions en code
+Solution A — récupérer une pizza par son identifiant
+urls.py 
+path("pizzas/<int:pk>/", PizzaDetailApi.as_view())
+views.py
+class PizzaDetailApi(RetrieveAPIView):    
+queryset = Pizza.objects.all()    
+serializer_class = PizzaSerializer
+
+
+DRF récupère automatiquement la pizza correspondant à pk. Par défaut, lookup_field vaut "pk".
+Si la pizza n'existe pas, DRF renvoie une réponse 404.
+La réponse contient un seul objet JSON, et non une liste.
+
+
+Solution B — filtrer une collection par identifiant
+urls.py
+path("pizzas/", PizzaListApi.as_view())
+views.py
+class PizzaListApi(ListAPIView):
+    serializer_class = PizzaSerializer
+    def get_queryset(self):
+        id = self.request.query_params.get("id")
+        return Pizza.objects.filter(pk=id)
+
+
+Ici, request.query_params permet de lire les paramètres situés après le ?.
+
+
+Pour /api/pizzas/?id=1, le résultat est une liste, même si elle ne contient qu'une pizza.
+Si aucune pizza ne correspond, la réponse est une liste vide. Si le paramètre id est absent, cette version renvoie également une liste vide.
+Cette solution peut être intéressante si l'on souhaite ensuite ajouter d'autres critères de filtrage.
+3. Le bilan général
+Besoin
+	URL
+	Vue adaptée
+	Toutes les pizzas
+	/api/pizzas/
+	ListAPIView
+	Une pizza par identifiant
+	/api/pizzas/1/
+	RetrieveAPIView
+	Pizzas filtrées par identifiant
+	/api/pizzas/?id=1
+	ListAPIView
+	Pizzas dont le nom est reine
+	/api/pizzas/?name=
+reine
+	ListAPIView avec filtrage
+	Pizzas dont le prix calculé est inférieur à 10 €
+	/api/pizzas/?price_lt=10
+	ListAPIView avec filtrage et éventuellement annotate()
+	Pour les recherches par nom et par prix, on peut utiliser la même vue de liste et adapter get_queryset() selon les paramètres reçus. Ces filtres doivent être programmés : DRF ne les ajoute pas automatiquement.
+👩🏽‍🎓Bilan
+* RetrieveAPIView : DRF recherche un objet précis et le sérialise.
+* ListAPIView : DRF récupère une collection ; get_queryset() permet de définir ou de filtrer les objets renvoyés.
+* APIView : on dispose d'une classe de base plus générale, dans laquelle on écrit explicitement la logique de traitement de la requête.

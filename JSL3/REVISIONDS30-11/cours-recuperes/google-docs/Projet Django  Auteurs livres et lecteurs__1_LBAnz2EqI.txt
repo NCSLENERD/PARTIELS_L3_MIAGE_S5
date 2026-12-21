@@ -1,0 +1,71 @@
+﻿Projet Django — Auteurs, livres et lecteurs
+Source : https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/Django
+source : https://github.com/dupontdenis/airline-passagers-create.git
+
+
+Objectif
+Développer une application web Django permettant de gérer des auteurs, des livres et des lecteurs.
+L'application doit permettre de consulter les données, de créer de nouveaux objets et d'associer des lecteurs aux livres qu'ils ont lus.
+L'interface sera réalisée avec des templates Django et Bootstrap.
+1. Modèles
+Créer les trois modèles suivants.
+👴🏻Auteur (Author)
+Un auteur possède un nom et un prénom.
+📚Livre (Book)
+Un livre possède un titre, une année de publication et un auteur.
+Chaque livre est associé à un auteur. Un auteur peut avoir écrit plusieurs livres.
+🙆🏻Lecteur (Reader)
+Un lecteur possède un nom.
+Un lecteur peut avoir lu plusieurs livres. Un même livre peut avoir été lu par plusieurs lecteurs.
+Les relations entre les modèles doivent être définies à l'aide de ForeignKey et de ManyToManyField.
+Ajouter une méthode __str__ à chaque modèle afin de faciliter leur identification dans l'administration Django et dans les formulaires.
+2. Pages de l'application
+2.1. Liste des livres
+Créer la page d'accueil de l'application.
+Elle affiche, dans un tableau :
+* le titre du livre ;
+* son auteur ;
+* son année de publication ;
+* les lecteurs associés à ce livre.
+Si aucun livre n'est enregistré, afficher un message explicatif.
+2.2. Liste des auteurs
+Créer une page affichant la liste des auteurs enregistrés.
+Pour chaque auteur, afficher son nom et son prénom.
+Prévoir un message lorsque la liste est vide.
+2.3. Liste des lecteurs
+Créer une page affichant la liste des lecteurs.
+Pour chaque lecteur, afficher son nom ainsi que les titres des livres qu'il a lus.
+Si un lecteur n'est associé à aucun livre, afficher un message explicatif.
+3. Création des objets
+Créer un formulaire permettant d'ajouter chacun des trois types d'objets.
+Créer un auteur
+Le formulaire permet de saisir son nom et son prénom. Après validation, l'utilisateur est redirigé vers la liste des auteurs.
+Créer un livre
+Le formulaire permet de saisir le titre, l'année de publication et de sélectionner un auteur parmi les auteurs enregistrés. Après validation, l'utilisateur est redirigé vers la liste des livres.
+Créer un lecteur
+Le formulaire permet de saisir le nom du lecteur et de sélectionner les livres qu'il a lus. Plusieurs livres peuvent être sélectionnés. Après validation, l'utilisateur est redirigé vers la liste des lecteurs.
+Les formulaires seront construits à partir de ModelForm. Ils devront être soumis en méthode POST et comporter la protection CSRF.
+4. Organisation du projet
+Organiser le code selon les conventions Django :
+* models.py : définition des modèles ;
+* forms.py : définition des formulaires ;
+* views.py : affichage des listes et traitement des créations ;
+* urls.py : définition des URLs de l'application ;
+* admin.py : enregistrement des modèles dans l'administration ;
+* templates/ : pages HTML de l'application.
+Créer un template commun layout.html contenant la navigation entre les différentes pages et les liens permettant de créer les auteurs, les livres et les lecteurs.
+Les autres templates devront hériter de ce template commun.
+Utiliser Bootstrap pour la présentation des formulaires et de la navigation.
+5. Administration Django
+Enregistrer les trois modèles dans l'administration Django afin de pouvoir gérer les auteurs, les livres et les lecteurs depuis /admin/.
+6. Fonctionnement attendu
+L'application doit permettre de suivre le parcours suivant :
+1. Créer des auteurs.
+2. Créer des livres en associant chaque livre à un auteur.
+3. Créer des lecteurs et leur associer des livres.
+4. Consulter les listes des livres, des auteurs et des lecteurs.
+5. Vérifier que les associations entre les objets sont correctement affichées.
+L'application devra fonctionner avec la base de données SQLite et les migrations Django.
+7. Livrables
+Le projet doit pouvoir être installé et exécuté localement à partir des fichiers fournis.
+  Vous donnerez l'adresse d'un dépôt. Aucun déploiement payant n'est demandé.

@@ -1,0 +1,16 @@
+# Parallélisme dans fetch ! 
+2026-11-13 ['https://dupontl3.blogspot.com/2026/11/parallelisme-dans-fetch.html']
+
+
+     usersPromise = (async () => {
+      const pages = await Promise.all([
+        fetchAPI("/users?page=1"),
+        fetchAPI("/users?page=2"),
+      ]);
+
+Cours : fetch
+
+ 🥇 fetch / divers
+
+LINKS:
+https://docs.google.com/document/d/1LMk5z34YGpnl-XwStzJghFxl5KdNZbX1dWG_APDxvfs/edit?usp=sharing

@@ -1,0 +1,211 @@
+﻿TD API DRF p.
+TD — Développer une API avec Django REST Framework
+
+
+code de départ : https://github.com/dupontdenis/simplePizzaAPIDRF
+Objectif
+Compléter progressivement le code d'une API REST développée avec Django REST Framework.
+Le TD porte exclusivement sur la partie serveur : modèles, sérialiseurs, vues et routes. La réalisation du client JavaScript fera l'objet d'un autre TD.
+Exercice 1 — Comprendre les routes
+À partir des fichiers   pizzaproject/urls.py et   pizzas/urls.py, retrouver les vues associées aux URL suivantes.
+URL
+	Vue appelée
+	Résultat attendu
+	/api/pizzas/
+	À compléter
+	À compléter
+	/api/ingredients/
+	À compléter
+	À compléter
+	/api/pizzas/Reine/
+	À compléter
+	À compléter
+	Questions
+1. Quel est le rôle de include() dans le fichier principal des URL ?
+2. Pourquoi utilise-t-on as_view() pour relier une vue basée sur une classe à une URL ?
+3. Dans /api/pizzas/Reine/, quelle valeur est transmise au paramètre name ?
+4. Quelle est la différence entre un paramètre de chemin et un paramètre de requête ?
+Exercice 2 — Compléter les sérialiseurs
+Un sérialiseur transforme des objets Django en données pouvant être renvoyées par l'API, notamment au format JSON.
+Dans   pizzas/serializers.py, compléter les parties manquantes.
+from rest_framework import serializers
+from .models import Pizza, Ingredient
+
+
+class IngredientSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = —🪛—
+        fields = ["id", "name", "price"]
+
+
+class PizzaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pizza
+        fields = [—🪛—]
+Questions
+1. Quel est le rôle de ModelSerializer ?
+2. Pourquoi utilise-t-on fields ?
+3. Comment le champ ingredients d'une pizza est-il représenté par défaut ?
+4. Que se passe-t-il si on retire price de la liste fields du sérialiseur des ingrédients ?
+Exercice 3 — Compléter les vues génériques
+Dans   pizzas/views.py, compléter les vues permettant de récupérer une pizza par son nom, la liste des pizzas et la liste des ingrédients.
+from rest_framework.generics import ListAPIView, RetrieveAPIView
+from .serializers import PizzaSerializer, IngredientSerializer
+from .models import Pizza, Ingredient
+
+
+class PizzaDetailByNameApi(RetrieveAPIView):
+    queryset = —🪛—
+    serializer_class = —🪛—
+    lookup_field = —🪛—
+
+
+class PizzaListApi(ListAPIView):
+    queryset = Pizza.objects.all()
+    serializer_class = —🪛—
+
+
+class IngredientListApi(ListAPIView):
+    queryset = —🪛—
+    serializer_class = IngredientSerializer
+Questions
+1. Que fournit automatiquement ListAPIView ?
+2. Que fournit automatiquement RetrieveAPIView ?
+3. Pourquoi utilise-t-on lookup_field = "name" pour récupérer une pizza par son nom ?
+4. Pourquoi n'est-il pas nécessaire de programmer soi-même une méthode get() dans ces trois vues ?
+Exercice 4 — Ajouter un filtre par ingrédient
+On souhaite pouvoir filtrer les pizzas à partir d'un paramètre de requête.
+🛟Exemple :
+/api/pizzas/?ingredient=tomate
+Cette URL doit renvoyer uniquement les pizzas contenant un ingrédient dont le nom est « tomate ».
+Sans paramètre ingredient, toutes les pizzas doivent être renvoyées.
+Compléter la méthode get_queryset() de PizzaListApi.
+class PizzaListApi(ListAPIView):
+    serializer_class = PizzaSerializer
+
+
+    def get_queryset(self):
+        pizzas = Pizza.objects.all()
+
+
+        ingredient = self.request.query_params.get(
+            —🪛—
+        )
+
+
+        if ingredient:
+            pizzas = pizzas.filter(
+                ingredients__name__iexact=—🪛—
+            ).distinct()
+
+
+        return pizzas
+Exercice 4 — Ajouter un filtre par ingrédient
+On souhaite pouvoir filtrer les pizzas à partir d'un paramètre de requête.
+🛟Exemple :
+/api/pizzas/?ingredient=tomate
+Cette URL doit renvoyer uniquement les pizzas contenant un ingrédient dont le nom est « tomate ».
+Sans paramètre ingredient, toutes les pizzas doivent être renvoyées.
+Compléter la méthode get_queryset() de PizzaListApi.
+class PizzaListApi(ListAPIView):
+    serializer_class = PizzaSerializer
+
+
+    def get_queryset(self):
+        pizzas = Pizza.objects.all()
+        ingredient = self.request.query_params.get(
+            —🪛—
+        )
+        if ingredient:
+            pizzas = pizzas.filter(
+                ingredients__name__iexact=—🪛—
+            ).distinct()
+return pizzas
+Questions
+1. Quel est le rôle de request.query_params ?
+2. Que renvoie get("ingredient") si le paramètre est absent ?
+3. Expliquer la signification de ingredients__name__iexact.
+4. Pourquoi utilise-t-on distinct() ?
+5. Quelle différence y a-t-il entre /api/pizzas/Reine/ et /api/pizzas/?ingredient=tomate ?
+Exercice 5 — Tester l'API
+Lancer le serveur Django et vérifier les URL suivantes :
+* /api/pizzas/
+* /api/ingredients/
+* /api/pizzas/Reine/
+* /api/pizzas/?ingredient=tomate
+Réaliser les tests suivants :
+1. Vérifier que la liste des pizzas est accessible.
+2. Vérifier que la liste des ingrédients est accessible.
+3. Vérifier qu'une pizza existante peut être récupérée par son nom.
+4. Vérifier le comportement lorsqu'une pizza demandée n'existe pas.
+5. Vérifier que le filtre renvoie uniquement les pizzas concernées.
+6. Vérifier que toutes les pizzas sont renvoyées lorsque le paramètre ingredient est absent.
+
+
+have fun 
+  
+
+Ajoutez des images
+Modifiez le modèle
+1. class Pizza(models.Model):
+2.     name = models.CharField(max_length=100)
+3.     ingredients = models.ManyToManyField(
+4.         Ingredient,
+5.         related_name="pizzas"
+6.     )
+7.     img = models.ImageField(
+8.         upload_to="pizzas/",
+9.         null=True,
+10.         blank=True
+11.     )
+12.     def __str__(self):
+13.         return self.name
+
+
+Installez Pillow, si nécessaire :
+python -m pip install Pillow
+
+B. Créer la migration
+Vous ne recommencez pas le projet : vous ajoutez simplement une migration pour modifier le modèle.
+python manage.py makemigrations
+python manage.py migrate
+Les pizzas déjà enregistrées sont conservées. Comme le champ est facultatif, elles peuvent ne pas avoir d'image.
+  
+
+C. Configurer les fichiers médias
+Dans   settings.py :
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
+Dans le fichier principal urls.py, pour le développement uniquement :
+from django.contrib import admin
+from django.urls import path, include
+
+
+from django.conf import settings
+from django.conf.urls.static import static
+
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('api/', include('pizzas.urls')),
+]
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT,
+    )
+D. Ajouter l'image au sérialiseur
+Si vous souhaitez que votre API fournisse également l'image, ajoutez img aux champs du PizzaSerializer :
+class PizzaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pizza
+        fields = ["id", "name", "ingredients", "img"]
+L'API renverra alors une URL d'image, que votre client JavaScript pourra utiliser dans une balise <img>.
+
+
+  
+
+
+
+Code solution
+https://github.com/dupontdenis/SOLsimplePizzaAPIDRF.git

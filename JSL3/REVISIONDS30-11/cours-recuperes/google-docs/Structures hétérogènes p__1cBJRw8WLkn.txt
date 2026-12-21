@@ -1,0 +1,314 @@
+﻿Structures hétérogènes p.
+Déduire les en-têtes d’un tableau à partir des objets
+👑Objectif
+🪛Afficher automatiquement les en-têtes d’un tableau HTML à partir des propriétés présentes dans un tableau d’objets JavaScript.
+
+
+Nous allons commencer par un cas simple, où tous les objets ont les mêmes clés, puis étudier un cas plus général dans lequel les objets peuvent avoir des structures différentes.
+
+
+Étude préalable : une structure homogène
+Commençons par une situation simple : chaque étudiant possède les mêmes propriétés. On dit que les objets ont une structure homogène.
+1. const students = [
+2.   {
+3.     name: "Alice",
+4.     marks: [15, 5],
+5.     img: "https://randomuser.me/api/portraits/women/1.jpg"
+6.   },
+7.   {
+8.     name: "Mohamed",
+9.     marks: [12, 16],
+10.     img: "https://randomuser.me/api/portraits/men/1.jpg"
+11.   }
+12. ];
+Chaque objet possède les mêmes clés name, marks et img. Nous souhaitons utiliser ces clés pour construire les en-têtes du tableau HTML.
+
+
+🪛 Mission :
+ La structure des objets nous est au départ inconnue. Nous devons trouver les clés à l'aide d'un algorithme. Nous partons du principe que la structure est commune à tous les objets.
+🛟Analyse
+🥷🏼Puisque tous les objets possèdent les mêmes propriétés, il suffit de prendre un objet représentatif, par exemple le premier : students[0]. Nous pouvons ensuite récupérer ses clés.
+1. console.log(Object.keys(students[0]));
+2. // ["name", "marks", "img"]
+🚀Cette solution est simple, mais elle repose sur une hypothèse : le premier objet représente bien la structure de tous les autres. Cette hypothèse ne sera plus valable dans le cas hétérogène.
+Découvrir Object.keys()
+La méthode Object.keys() renvoie un tableau contenant les noms des propriétés propres et énumérables d’un objet. Dans notre exemple, elle renvoie les clés de l’objet étudiant.
+1. const student = {
+2.   name: "Alice",
+3.   marks: [15, 5],
+4.   img: "https://randomuser.me/api/portraits/women/1.jpg"
+5. };
+6.  
+7. const keys = Object.keys(student);
+8. console.log(keys);
+9. // ["name", "marks", "img"]
+🪛Nous pouvons ensuite parcourir le tableau des clés.
+1. for (const key of keys) {
+2.   console.log(key);
+3. }
+🪛On peut aussi transformer les clés, par exemple pour mettre leur première lettre en majuscule.
+1. const labels = keys.map(
+2.   key => key.charAt(0).toUpperCase() + key.slice(1)[1]
+3. );
+4.  
+5. console.log(labels);
+6. // ["Name", "Marks", "Img"]
+🚀Nous reviendrons à ces clés à la fin du cours pour produire les éléments HTML <th> du tableau.
+🥷🏼Le cas des structures hétérogènes
+Dans une structure hétérogène, les objets ne possèdent pas nécessairement les mêmes propriétés. C’est le cas dans l’exemple suivant.
+1. const students = [
+2.   {
+3.     name: "Alice",
+4.     cohort: "DDI"
+5.   },
+6.   {
+7.     name: "Mohamed",
+8.     marks: [15, 5],
+9.     img: "https://randomuser.me/api/portraits/men/1.jpg"
+10.   },
+11.   {
+12.     name: "Bob"
+13.   }
+14. ];
+Analyse 
+La seule clé commune aux trois objets est name. Pourtant, nous voulons faire apparaître toutes les colonnes nécessaires : name, cohort, marks et img.
+
+
+Mission : 
+Obtenir toutes les clés présentes dans au moins un objet, sans répétition.
+Pourquoi le premier objet ne suffit-il plus ?
+1. console.log(Object.keys(students[0]));
+2. // ["name", "cohort"]
+3.  
+4. console.log(Object.keys(students[1]));
+5. // ["name", "marks", "img"]
+6.  
+7. console.log(Object.keys(students[2]));
+8. // ["name"]
+Si nous utilisons uniquement Object.keys(students[0]), nous oublions les clés marks et img. Il faut donc examiner chaque objet et rassembler les clés trouvées.
+🛟Première solution : collecter les clés avec Set
+Un Set est une collection qui ne conserve qu’une seule occurrence de chaque valeur. Il est donc adapté à notre problème : plusieurs objets peuvent posséder la même clé, mais nous ne voulons afficher cette clé qu’une seule fois.
+🪛La méthode add() permet d’ajouter une valeur à un Set.
+1. const allKeys = new Set();
+2.  
+3. students.forEach(student => {
+4.   Object.keys(student).forEach(key => {
+5.     allKeys.add(key);
+6.   });
+7. });
+8.  
+9. console.log(Array.from(allKeys));
+10. // ["name", "cohort", "marks", "img"]
+
+
+Comprendre le code
+1. students.forEach(...) parcourt tous les objets étudiants.
+2. Object.keys(student) récupère les clés de l’étudiant courant.
+3. Le second forEach parcourt ces clés une par une.
+4. allKeys.add(key) ajoute chaque clé au Set → Les doublons sont automatiquement ignorés.
+5. Array.from(allKeys) transforme le Set en tableau, que nous pouvons ensuite utiliser pour construire les en-têtes.
+Le Set conserve l’ordre de première apparition des clés. Dans cet exemple, name apparaît d’abord, puis cohort, marks et img.
+
+
+🚀Une fonction réutilisable
+Nous pouvons regrouper cette logique dans une fonction afin de la réutiliser avec différents tableaux d’objets.
+1. function getAllKeys(arr) {
+2.   const keys = new Set();
+3.  
+4.   arr.forEach(obj => {
+5.     Object.keys(obj).forEach(key => {
+6.           keys.add(key);
+7.     });
+8.   });
+9.  
+10.   return Array.from(keys);
+11. }
+12.  
+13. console.log(getAllKeys(students));
+14. // ["name", "cohort", "marks", "img"]
+🗝️La fonction reçoit un tableau d’objets et renvoie un tableau contenant toutes les clés uniques rencontrées.
+Autre approche : map(), flat() et Set
+🚀Il existe une autre manière de résoudre le problème. Nous allons d’abord récupérer les clés de chaque objet, puis rassembler les tableaux obtenus.
+Étape 1 — Utiliser map()
+1. const keysByStudent = students.map(student => Object.keys(student));
+2.  
+3. console.log(keysByStudent);
+4. // [          ← un tableau
+5. //   ["name", "cohort"],          ← de tableaux
+6. //   ["name", "marks", "img"],
+7. //   ["name"]
+8. // ]
+👩🏼‍🎓map() transforme chaque objet étudiant en un tableau de clés. Le résultat est donc un tableau contenant plusieurs tableaux.
+Étape 2 — Aplatir avec flat()
+1. const allKeys = keysByStudent.flat();
+2.  
+3. console.log(allKeys);
+4. // ["name", "cohort", "name", "marks", "img", "name"]
+flat() rassemble les éléments des tableaux imbriqués dans un seul tableau. À ce stade, les doublons sont encore présents.
+Étape 3 — Supprimer les doublons avec Set
+1. const uniqueKeys = Array.from(new Set(allKeys));
+2.  
+3. console.log(uniqueKeys);
+4. // ["name", "cohort", "marks", "img"]
+
+
+Cette solution sépare clairement les trois opérations : 
+1. transformer les objets en tableaux de clés, 
+2. aplatir les tableaux, 
+3. puis supprimer les doublons.
+Une version plus concise avec flatMap()
+flatMap() combine une transformation avec un aplatissement d’un niveau. Nous pouvons donc remplacer map() suivi de flat() par flatMap().
+1. const allKeys = students.flatMap(student => Object.keys(student));
+2.  
+3. const headers = Array.from(new Set(allKeys));
+4.  
+5. console.log(headers);
+6. // ["name", "cohort", "marks", "img"]
+La première instruction récupère toutes les clés dans un tableau unique. La seconde élimine les doublons.
+Attention : flatMap() ne supprime pas les doublons. C’est toujours Set qui garantit l’unicité.
+Version regroupée
+1. const headers = Array.from(
+2.   new Set(students.flatMap(student => Object.keys(student)))
+3. );
+Cette écriture est concise. 
+🛟Pour apprendre, il est néanmoins préférable de comprendre d’abord les étapes séparément, puis de les regrouper.
+Une autre variante avec reduce()
+reduce() permet également d’accumuler les clés de tous les objets. Ici, l’accumulateur est un Set.
+1. const headers = Array.from(
+2.   students.reduce((keys, student) => {
+3.     Object.keys(student).forEach(key => keys.add(key));
+4.     return keys;
+5.   }, new Set())
+6. );
+7.  
+8. console.log(headers);
+9. // ["name", "cohort", "marks", "img"]
+Le Set est créé au départ, puis chaque clé rencontrée est ajoutée à cet accumulateur. À la fin, Array.from() transforme le Set en tableau.
+
+
+👩🏼‍🎓Cette variante est intéressante à connaître, mais elle n’est pas indispensable pour résoudre le problème. Les solutions avec Set et flatMap() suffisent pour l’objectif principal du cours.
+Nous arrivons enfin à la partie qui nous intéresse à savoir la génération du code HTML.
+👑Générer les en-têtes du tableau HTML
+Rapells
+Rappel : structure d’un tableau HTML
+Un tableau HTML utilise plusieurs balises pour organiser les données :
+* <table> : définit le tableau.
+   * <thead> : contient les en-têtes.
+      * <tr> : définit une ligne.
+         * <th> : définit une cellule d’en-tête.
+   * <tbody> : contient les lignes de données.
+      * <tr> : définit une ligne.
+         * <td> : définit une cellule de données.
+
+
+🚀 Exemple d'un tableau à trois colonnes  
+1. <table>
+2.   <thead>
+3.     <tr> <th>Nom</th> <th>Âge</th> <th>Ville</th> </tr>
+4.   </thead>
+5.   <tbody>
+6.     <tr> <td>Alice</td> <td>22</td> <td>Paris</td> </tr>
+7.   </tbody>
+8. </table>
+
+
+Nous disposons maintenant d’un tableau headers contenant toutes les clés uniques. Nous pouvons parcourir ce tableau pour produire une balise <th> pour chaque en-tête.
+Comprendre la construction de headerHTML
+L’idée essentielle est simple : on écrit directement le HTML que l’on connaît, et on utilise ${...} pour insérer le résultat d’un calcul JavaScript lorsque le contenu dépend des données.
+À retenir :
+Les backticks délimitent une chaîne de caractères qui peut contenir du HTML et des expressions JavaScript. ${...} permet d'insérer le résultat d'une expression dans cette chaîne.
+
+
+1. const headerHTML = `
+2.   <thead>
+3.     <tr>
+4.           ${headers.map(header => `<th>${header}</th>`).join("")}
+5.     </tr>
+6.   </thead>
+7. `;
+Explication :
+1. Le HTML fixe : les balises <thead>, <tr> et leurs fermetures sont écrites directement dans le template littéral, car la structure du tableau est connue.
+2. Le contenu dynamique : ${...} permet d'insérer le résultat d'une expression JavaScript. Ici, le nombre et le texte des en-têtes dépendent du tableau headers.
+3. La génération des cellules : headers.map(header =>  ) crée une balise <th> pour chaque élément de headers.
+4. La réunion des résultats : .join("") rassemble toutes les chaînes obtenues en une seule chaîne, sans virgules.
+Le rôle des différentes parties est résumé : 
+* headers.map(...) transforme chaque clé en une chaîne contenant une balise <th>.
+* join("") rassemble toutes les chaînes sans ajouter de séparateur.
+* Les balises <thead> et <tr> structurent la ligne d’en-tête du tableau.
+Le fragment obtenu peut ensuite être inséré dans un élément <table> de la page.
+🥷🏼Attention aux propriétés absentes
+Déterminer les en-têtes ne suffit pas à construire toutes les lignes. Dans une structure hétérogène, un étudiant peut ne pas posséder la propriété correspondant à une colonne.
+Par exemple, Bob ne possède pas de propriété marks. Si nous construisons les cellules, nous devons décider quoi afficher lorsque la valeur est absente. Une solution simple consiste à afficher une cellule vide.
+1. const value = student[header] ?? "";
+L’opérateur ?? renvoie une chaîne vide lorsque la valeur de student[header] est null ou undefined. Il ne remplace pas les valeurs comme 0 ou une chaîne vide.
+La construction complète du corps du tableau demande donc une étape supplémentaire : pour chaque étudiant, parcourir tous les en-têtes et créer une cellule correspondante.
+Bilan
+Nous avons résolu un problème en partant de la structure des données, avant de choisir les outils JavaScript adaptés.
+À retenir
+·        Object.keys(obj) renvoie les clés d’un objet.
+·        Dans une structure homogène, les clés du premier objet peuvent représenter la structure commune, si le tableau n’est pas vide.
+·        Dans une structure hétérogène, il faut examiner tous les objets.
+·        Set permet de conserver une seule occurrence de chaque clé.
+·        flat() aplatit un tableau imbriqué d’un niveau.
+·        flatMap() combine une transformation et un aplatissement d’un niveau.
+·        reduce() peut accumuler les clés, mais n’est pas nécessaire pour la solution de base.
+·        map(), flat() et flatMap() ne suppriment pas les doublons : Set s’en charge.
+·        Une fois les clés réunies dans un tableau, map() et join() permettent de générer les en-têtes HTML.
+La solution à retenir
+1. const headers = Array.from(
+2.   new Set(students.flatMap(student => Object.keys(student)))
+3. );
+Cette solution renvoie toutes les clés rencontrées dans le tableau students, sans doublon et dans l’ordre de leur première apparition. Elle constitue une bonne version de référence une fois les étapes précédentes comprises.
+À vous de jouer
+🚀Testez la fonction avec les données suivantes, puis vérifiez le résultat obtenu.
+1. const students = [
+2.   { name: "Alice", cohort: "DDI" },
+3.   { name: "Mohamed", marks: [15, 5], img: "photo.jpg" },
+4.   { name: "Bob" },
+5.   { name: "Leïla", cohort: "DDI", email: "leila@example.com" }
+6. ];
+🪛 Questions :
+1. Quel tableau de clés obtenez-vous ?
+2. Dans quel ordre les clés apparaissent-elles ?
+3. Que se passe-t-il si deux étudiants possèdent la même clé ?
+4. Que se passe-t-il si le tableau students est vide ?
+5. Quelle différence faites-vous entre flatMap() et Set ?
+________________
+
+
+Annexes
+👩🏼‍🎓Array.from
+Arrêtons-nous un instant sur Array.from 
+À retenir : 
+Array.from() permet de créer un tableau à partir d'un objet itérable, comme un Set ou une chaîne de caractères.
+Exemple 1 : transformer un Set en tableau 
+1. const fruits = new Set(["pomme", "poire", "banane"]);
+2. 3. const tableau = Array.from(fruits);
+4. 5. console.log(tableau);
+6. // ["pomme", "poire", "banane"]
+Exemple 2 : Créer un tableau de nombres aléatoires avec Array.from()
+1. const numbers = Array.from(
+2.   { length: 5 },
+3.   () => Math.floor(Math.random() * 100) + 1
+4. );
+5. 6. console.log(numbers);
+7. // Exemple : [42, 7, 89, 13, 56]
+Array.from() crée un tableau de 5 éléments vide puis une fonction utilisée par un map donne une valeur aléatoire.
+🚀Chaque exécution produit un tableau différent.
+FlatMap
+1. Transformer chaque nombre en deux nombres
+1. const numbers = [1, 2, 3];
+2. 3. const result = numbers.flatMap(n => [n, n * 10]);
+4. 5. console.log(result);
+6. // [1, 10, 2, 20, 3, 30]
+flatMap() applique une transformation à chaque élément, puis rassemble les tableaux obtenus en un seul tableau.
+2. Séparer des phrases en mots
+1. const sentences = ["Bonjour tout le monde", "Salut les étudiants"];
+2. 3. const words = sentences.flatMap(sentence => sentence.split(" "));
+4. 5. console.log(words);
+6. // ["Bonjour", "tout", "le", "monde", "Salut", "les", "étudiants"]
+Ici, flatMap() transforme chaque phrase en tableau de mots, puis rassemble tous les mots dans un seul tableau.
+
+
+________________
+[1]Récupérer la chaîne de caractères à partir de l’indice 1 jusqu’à la fin.

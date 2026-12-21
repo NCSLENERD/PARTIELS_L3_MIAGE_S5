@@ -1,0 +1,22 @@
+﻿django commandes p . 
+mkdir django-server
+cd django-server
+code .
+
+
+création virtuel
+python -m venv .venv 
+commandes
+	powershell
+	git bash
+	activation
+	.venv\Scripts\Activate.ps1
+	source .venv/Scripts/activate
+	charger django
+py -m pip install Django
+Création projet
+django-admin startproject myAPI . (attention au point)
+Serveur
+py manage.py runserver
+Création d'une application
+py manage.py startapp myapp

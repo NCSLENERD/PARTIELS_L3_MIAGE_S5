@@ -1,0 +1,800 @@
+﻿Django Model p.
+Un site de réservation de vols !
+  Objectifs   
+Découvrir Django et les interactions avec une base de données.
+
+
+Créer le projet Django et afficher une première page 
+Environnement virtuel
+Un environnement virtuel est un environnement isolé qui vous permet de gérer les dépendances de votre projet Python séparément des autres projets. Cela permet d'éviter les conflits entre les dépendances des différents projets.
+
+
+🪛Il est donc préférable de créer un environnement virtuel et de l'activer !
+
+
+Installez Django
+Après avoir créé votre environnement virtuel dans un répertoire. Lancez dans un terminal.
+$ py -m pip install Django
+
+
+✈️ Créer un nouveau projet Django :
+$ django-admin startproject airline
+$ cd airline
+
+
+Mise en place de l'application
+$ python manage.py startapp flights
+Lancez visual studio avec la commande
+$ code .
+  
+
+
+
+Nous devrions avoir l'environnement suivant
+  
+
+Ajoutez l'application 🛩️flights
+Dans le fichier    C:\Users\DD\airline\airline\settings.py ajouter flights à la liste INSTALLED_APPS
+1. INSTALLED_APPS = [
+2.     'flights', # ou 'flights.apps.FlightsConfig'
+3.     'django.contrib.admin',
+4.     'django.contrib.auth',
+5.     'django.contrib.contenttypes',
+6.     'django.contrib.sessions',
+7.     'django.contrib.messages',
+8.     'django.contrib.staticfiles',
+9. ]
+
+
+Ajoutez la route dans le fichier    airline\urls.py
+  
+ airline\urls.py
+1. from django.contrib import admin
+2. from django.urls import include, path
+3. 4. urlpatterns = [
+5.     path('admin/', admin.site.urls),
+6.     path("flights/", include("flights.urls")),
+7. ]
+
+
+Dans le répertoire  flights, créer un fichier   airline\flights\urls.py
+
+
+  
+urls.py 
+1. from . import views
+2. from django.urls import path
+3. 4. app_name = "flights"
+5. urlpatterns = [
+6.     path("", views.index, name="index"),
+7. ]
+
+
+  
+
+
+
+Nous pouvons mettre en place un test. Créons une vue dans   airline\flights\views.py
+  
+views.py
+1. from django.http import HttpResponse
+2. 3. 4. # Create your views here.
+5. def index(request):
+6.     return HttpResponse("Flights")
+
+
+Test : Exécuter le serveur de développement :
+$ py manage.py runserver
+
+
+Verifiez l'adresse : http://127.0.0.1:8000/flights/
+
+
+  
+
+Créer le modèle Airport et comprendre les migrations 
+Les models   
+L'idée est géniale ! (Elle ne date pas d'aujourd'hui ! )
+👑Déclarons notre base comme nous le ferions pour une classe. 
+Nous allons créer un modèle dans le fichier   models.py. 
+Nous décrivons les données que nous voulons stocker dans notre application. Ensuite, Django déterminera la syntaxe SQL nécessaire pour stocker les informations pour notre modèle.
+
+
+Ouvrez le fichier   airline\flights\models.py
+  
+
+Ajoutez les lignes de code suivantes 🛫 :
+  
+models.py
+1. from django.db import models
+2. 3. # Create your models here.
+4. class Flight(models.Model):
+5.     origin = models.CharField(max_length=64)
+6.     destination = models.CharField(max_length=64)
+7.     duration = models.IntegerField()
+
+
+Lig. 4 : On étend la classe de modèle de Django.
+Lig. 5-7 : Les champs origin et destination sont de type Char (CharField) , c'est-à-dire qu'ils stockent des chaînes de caractères. Nous spécifions des longueurs maximales de 64 pour les deux champs de caractères. Le troisième champ duration  est un champ de type Integer (IntegerField). 
+
+
+💥That's all !
+
+
+Et oui, à partir de ce modèle, Django va faire le gros du travail pour nous ! 
+Nous devons lancer simplement une migration.
+Cela se passe en deux temps : 
+* migration 1 :  Créer le fichier de migration
+* migrations 2 : Appliquer la migration
+
+
+Migration 1
+Cette phase consiste à générer un fichier de migration qui contient les commandes nécessaires pour appliquer les modifications au schéma de la base de données. Cette opération s'effectue à l'aide de la commande makemigrations.
+
+
+Exécutez la commande :
+$ python manage.py makemigrations
+  
+
+Cette commande crée un fichier flights\migrations\0001_initial.py. 
+Naviguez dans le répertoire migrations, vous remarquerez qu'un nouveau fichier a été créé pour vou
+s.
+  
+
+On peut voir que Django a automatiquement  généré du code permettant la création de notre modèle.  
+On peut retrouver les différents champs que nous avions spécifié (plus simplement) dans notre modèle. Notez qu'un champ id a été ajouté automatiquement. 
+1. migrations.CreateModel(
+2.             name='Flight',
+3.             fields=[
+4.                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
+5.                 ('origin', models.CharField(max_length=64)),
+6.                 ('destination', models.CharField(max_length=64)),
+7.                 ('duration', models.IntegerField()),
+8.             ],
+9.         ),
+
+
+Il reste à exécuter ce code pour mettre en place la base.
+
+
+Migration 2
+Cette phase consiste à exécuter les commandes du fichier de migration pour appliquer les modifications à la base de données. 
+Pour appliquer ces migrations à la base de données, exécutez la commande
+$ python manage.py migrate
+
+
+Un grand nombre de migrations ont lieu et en particulier flights.0001.
+  
+
+
+
+Extension
+Mettez l'extension SQLite.
+  
+
+
+
+Un fichier db.sqlite3 apparaît. Vous pouvez observer la structure de la base de données mise en place grâce à la migration.
+  
+
+On retrouve la structure que nous avions spécifiée dans notre modèle avec un champ supplémentaire géré par la base de donnée  "id".
+  
+
+Créer et consulter des objets avec le shell Django 
+Commandes
+Nous allons utiliser quelques commandes de base. Pour cela nous lançons un shell avec la commande
+$ py manage.py shell
+  
+
+Nous devons importer notre modèle puis créer un vol ! 
+>>> from flights.models import Flight
+>>> #create a flight
+>>> f = Flight(origin = "New York", destination ="London", duration=410)
+>>> #insert the flight to the db
+>>> f.save()
+
+
+Dans l'interface, utilisez le bouton refresh pour mettre à jour les données.
+  
+
+
+
+Nous pouvons vérifier les valeurs enregistrées dans la base du vol New-York/London.
+  
+
+Pour retrouver l'ensemble des vols, nous exécutons la commande Flight.objects.all()
+1. >>> Flight.objects.all()
+2. <QuerySet [<Flight: Flight object (1)>]>
+
+
+Nous avons bien un objet dans la base.
+Objects
+🚨objects est le manager d’un modèle Django.  
+C’est lui qui permet de créer, chercher, filtrer, compter, supprimer les instances dans la base de données.
+* Le modèle = la structure[1]  
+* Le manager = l’outil pour manipuler les données
+Django ajoute automatiquement Flight.objects
+Le manager permet de très nombreuses opérations
+Élément
+	Rôle
+	Model
+	représente une table
+	objects
+	manager qui manipule les lignes
+	objects.all()
+	SELECT *
+	objects.filter()
+	SELECT WHERE
+	objects.create()
+	INSERT
+	objects.get()
+	SELECT 1 ligne
+	
+
+Le manager ne fournit pas directement la méthode delete() de cette façon.
+Les formes usuelles sont : flight.delete()
+ou :
+Flight.objects.filter(duration=410).delete()
+Le second exemple supprime tous les vols correspondant au filtre : il faut donc choisir soigneusement la condition.
+
+
+Note
+On peut remplacer un manager par un manager personnalisé pour ajouter des méthodes métier. 
+
+
+Amélioration de l'affichage.
+Pour rendre visible les informations des vols, nous allons modifier le modèle directement[2].
+
+
+Modifiez le fichier   airline\flights\models.py en écrivant la fonction __str__[3].
+  
+models.py
+1. from django.db import models
+2. 3. # Create your models here.
+4. class Flight(models.Model):
+5.     origin = models.CharField(max_length=64)
+6.     destination = models.CharField(max_length=64)
+7.     duration = models.IntegerField()
+8. 9.     def __str__(self):
+10.         return f"{self.id}: {self.origin} to {self.destination}"
+
+
+L'exécution dans le shell des commandes d'affichage seront plus lisibles. 
+
+
+Relancez le shell avec $ py manage.py shell
+🪛Puis exécutez les commandes.
+>>> from flights.models import Flight
+>>> flights = Flight.objects.all()
+>>> flight = flights.first()           
+>>> flight.destination
+'London'    
+
+
+Vérifiez le code 
+>>> flight
+<Flight: 1: New York to London>
+🚀L'affichage est bien plus lisible que précédemment <QuerySet [<Flight: Flight object (1)>]>.
+
+
+On peut effacer l'enregistrement[4] avec : 
+>>> flight.delete() 
+
+
+🪛Vous allez modifier le modèle Flight en remplaçant deux champs CharField par des ForeignKey vers Airport.
+
+
+Repartir de zéro avec la base de données
+Nous allons maintenant faire évoluer le modèle Flight : les champs origin et destination, initialement des CharField, vont devenir des ForeignKey vers le modèle Airport.
+Pour simplifier cette transition dans notre exercice, nous allons repartir de zéro. Cette procédure supprime les données existantes et les anciennes migrations de l'application flights. Elle est réservée à cet exercice.
+Étape 1 — Modifier les modèles
+Modifiez le fichier flights/models.py pour obtenir les modèles définitifs Airport et Flight, avec les deux relations ForeignKey. Le code sera présenté dans la section suivante, « Relier les modèles Airport et Flight avec ForeignKey ».
+Étape 2 — Supprimer la base et les anciennes migrations
+* Supprimez le fichier db.sqlite3 à la racine du projet.
+* Dans le dossier flights/migrations/, supprimez les fichiers de migration générés, par exemple 0001_initial.py.
+* Conservez impérativement le fichier __init__.py.
+Étape 3 — Créer et appliquer les nouvelles migrations
+Dans un terminal, exécutez :
+>python manage.py makemigrations
+>python manage.py migrate
+Django va générer les migrations à partir des modèles actuels, puis créer les tables correspondantes dans la nouvelle base de données.
+Vous pourrez ensuite créer les aéroports et les vols dans le shell Django.
+À retenir : dans un projet réel, on conserve généralement les migrations existantes et on crée de nouvelles migrations pour faire évoluer la structure de la base de données.
+
+
+Relier les modèles Airport et Flight avec ForeignKey 
+
+
+🥷🏼 Analyse 🥷🏿
+Nous ne voudrions pas stocker pour chaque vol les villes destination/origine. 🚀Nous allons faire évoluer notre modèle.
+L'utilisation d'une clé étrangère[5] est appropriée lorsque vous souhaitez créer une relation entre deux modèles. Dans le contexte du modèle Flight, si l'origine et la destination sont des références à d'autres entités (par exemple, des aéroports ou des villes), il est préférable d'utiliser des champs ForeignKey pour établir ces relations.
+
+
+Modifions le code du modèle
+En enregistrant directement "New York" comme origine d'un vol, nous risquons de répéter la même information dans plusieurs vols et de saisir des noms différents pour désigner la même ville.
+Nous créons donc une classe Airport pour définir les informations d'un aéroport, notamment son code et sa ville. Chaque aéroport enregistré correspond à un objet de cette classe.
+Grâce à ForeignKey, le modèle Flight peut alors faire référence à un objet Airport pour son origine et à un autre objet Airport pour sa destination.
+Nous allons introduire les clés étrangères.
+
+
+Modifiez le fichier   airline\flights\models.py pour introduire la classe Airport
+
+
+  
+models.py
+1. from django.db import models
+2. 3. 4. class Airport(models.Model):
+5.     code = models.CharField(max_length=3)[6]
+6.     city = models.CharField(max_length=64)
+7. 8.     def __str__(self):
+9.         return f"{self.city} ({self.code})"
+10. 11. class Flight(models.Model):
+12.     origin = models.ForeignKey(Airport, on_delete=models.CASCADE, related_name="departures")
+13.     destination = models.ForeignKey(Airport, on_delete=models.CASCADE, related_name="arrivals")
+14.     duration = models.IntegerField()
+15. 16.     def __str__(self):
+17.         return f"{self.id}: {self.origin} to {self.destination}"
+
+
+Plus en détail
+ origin = models.ForeignKey(Airport, on_delete=models.CASCADE, related_name="departures")
+En saisissant Airport comme premier argument, nous spécifions le type d'objet auquel ce champ se réfère.
+L'argument suivant, on_delete=models.CASCADE, donne des instructions sur ce qui doit se passer si un aéroport est supprimé. Dans ce cas, nous spécifions que lorsqu'un aéroport est supprimé, tous les vols qui lui sont associés doivent également être supprimés. 
+Nous fournissons un nom apparenté, qui nous permet de rechercher tous les vols dont l'origine ou la destination est un aéroport donné.  L'attribut related_name rend cette recherche inversée intuitive et lisible.
+
+
+En détail : related_name
+Prenons l'exemple d'un ouvrage et de son auteur !  Voici l'écriture du modèle.
+1. class Author(models.Model):
+2.     name = models.CharField(max_length=100)
+3. 4. class Book(models.Model):
+5.     title = models.CharField(max_length=200)
+6.     author = models.ForeignKey(Author, on_delete=models.CASCADE, related_name="books")
+
+
+Lig. 6 : L'attribut related_name=« books[7] » dans le champ author du modèle Book spécifie que la relation inverse entre Author et Book doit être nommée books.
+Avec cette configuration, vous pouvez accéder à tous les livres écrits par un auteur spécifique en utilisant l'attribut books sur une instance d'auteur. 
+
+
+Voici un exemple :
+1. # Assuming you have an Author instance
+2. author = Author.objects.get(name="J.K. Rowling")
+3. 4. # Access all books written by this author
+5. books_by_author = author.books.all()
+
+
+author.books.all() renvoie une liste de toutes les instances de livres liées à l'instance d'auteur author.
+
+
+
+
+En ce qui concerne nos vols et related_name= "departures":
+Cela signifie qu'à partir d'une instance d'aéroport, vous pouvez accéder à toutes les instances de vol dont cet aéroport est l'origine en utilisant l'attribut departures.
+L'attribut related_name offre un moyen pratique d'accéder aux objets vol apparentés à partir d'un objet aéroport. Il rend le code plus lisible et plus intuitif en donnant des noms significatifs aux relations inverses.
+
+
+Schéma
+Airport → departures → Flight
+Airport → arrivals → Flight
+Ces noms servent à naviguer depuis un aéroport vers les vols associés, et non à définir de nouveaux champs dans la table.
+
+
+# Get an airport instance
+airport = Airport.objects.get(code="JFK")
+
+
+# Access all flights departing from this airport
+departing_flights = airport.departures.all()
+
+
+Migrations
+Avant la migration, assurez-vous d'avoir supprimer le vol.
+# 1) Create New Migrations
+python manage.py makemigrations
+
+
+Apparaît une seconde migration dans le répertoire migrations !
+  
+
+
+
+# 2) Migrate
+python manage.py migrate
+En cas de problème, vérifiez bien que vous avez effacé le contenu de la base avant la migration.
+
+
+Shell
+Lancez le shell pour pouvoir ajouter quelques vols.
+$ python manage.py shell
+
+
+Il nous faut insérer les models
+>>> from flights.models import *
+
+
+Insérez quelques aéroports
+>>> jfk = Airport(code="JFK", city="New York")
+>>>jfk.save()
+
+
+Retrouvez avec filter ! (retrouve toutes les occurrences)
+>>>Airport.objects.filter(city="New York")
+<QuerySet [<Airport: New York (JFK)>]>
+
+
+ou avec get[8]
+>>>Airport.objects.get(city="New York")
+
+
+
+
+>>>lhr = Airport(code="LHR", city="London")[9] 
+>>> lhr.save()
+
+
+>>> cdg = Airport(code="CDG", city="Paris")
+>>> cdg.save()
+
+
+
+
+>>> nrt = Airport(code="NRT", city="Tokyo")[10]
+>>> nrt.save()
+
+
+On peut constater la présence des quatres aéroports.
+  
+
+
+
+On peut ajouter un vol entre New-York/London et  New-York/Paris en indiquant le code des aéroports.
+>>>from flights.models import Airport, Flight
+>>>jfk = Airport.objects.get(code="JFK")
+>>>lhr = Airport.objects.get(code="LHR")
+
+
+>>> f = Flight(origin=jfk, destination=lhr, duration=410) 
+>>> f.save()   
+
+
+>>> f = Flight(origin=jfk, destination=cdg, duration=440)   
+>>> f.save()
+On se retrouve avec deux vols.
+  
+
+
+
+🪛Quelques commandes
+>>>Flight.objects.get(origin="jfk")
+L'erreur se produit parce que vous essayez de filtrer les objets Vol en utilisant une valeur de chaîne pour le champ Origine, qui est une clé étrangère du modèle Aéroport. 
+
+
+Vous devez filtrer en utilisant l'instance d'aéroport associée ou sa clé primaire.
+Voici comment procéder correctement :
+>>> jfk = Airport.objects.get(code="JFK")
+# Get the Flight instance using the Airport instance
+>>>flight = Flight.objects.get(origin=jfk) #sans les ""
+
+
+Cela permettra de récupérer correctement l'instance de vol dont l'origine est JFK. Cette instruction provoque une erreur MultipleObjectsReturned, puisque plusieurs vols correspondent au critère.
+Pour récupérer tous les vols au départ de JFK, utilisez :
+>>>Flight.objects.filter(origin=jfk)
+
+
+Pour retrouver les vols au départ d'un aéroport identifié par son code, vous pouvez aussi écrire :
+>>>Flight.objects.filter(origin__code="JFK")
+origin désigne le champ ForeignKey du modèle Flight.
+__code[11] indique le champ code du modèle Airport associé à ce vol.
+Le double underscore permet donc de traverser une relation entre modèles pour filtrer sur un champ du modèle lié.
+La syntaxe générale de filter
+Modele.objects.filter(relation__champ=valeur)
+🚀Elle permet de filtrer les objets à partir d'un champ du modèle associé.
+
+
+A la différence de get() qui attend un résultat unique, filter() peut en renvoyer plusieurs.
+
+
+🚀🚀la relation inverse 
+Pour avoir tous les départs de New-York, il nous suffit de rechercher les départs ! 
+>>>jfk = Airport.objects.get(code="JFK")   
+>>>jfk.departures.all()
+<QuerySet [<Flight: 2: New York (JFK) to London (LHR)>, <Flight: 3: New York (JFK) to Paris (CDG)>]>
+
+
+>>> jfk.arrivals.all()     
+<QuerySet []>
+
+
+🥷Remarque
+Nous verrons comment Django permet de faciliter la saisie avec une interface administrateur.
+
+
+Les vues
+Dans le fichier   C:\Users\DD\airline\flights\urls.py verifiez le code
+  
+urls.py
+1. from django.urls import path
+2. 3. from . import views
+4. 5. app_name = "flights"
+6. urlpatterns = [
+7.     path("", views.index, name="index"),
+8. ]
+
+
+Dans le fichier   airline\flights\views.py ajoutez le code suivant 
+  
+views.py
+1. from django.shortcuts import render
+2. from .models import Flight
+3. 4. # Create your views here.
+5. 6. def index(request):
+7.     return render(request, "flights/index.html", {
+8.         "flights": Flight.objects.all()
+9.     })
+
+
+  
+
+Afficher les vols dans une page HTML 
+Templates
+Créez la structure C:\Users\DD\airline\flights\templates\flights
+  
+
+
+
+Ajoutez le fichier   layout.html
+  
+layout.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3. 4. <head>
+5.     <meta charset="UTF-8">
+6.     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+7.     <title>Flights</title>
+8. </head>
+9. 10. <body>
+11.     {% block body %}
+12.     {% endblock %}
+13. </body>
+14. 15. </html>
+16. 
+
+Ajoutez le fichier    index.html qui étend son layout.
+  
+index.html
+1. {% extends "flights/layout.html" %}
+2. 3. {% block body %}
+4. <h1>Flights:</h1>
+5. <ul>
+6.     {% for flight in flights %}
+7.     <li>Flight {{ flight.id }}: {{ flight.origin }} to {{ flight.destination }}</li>
+8.     {% endfor %}
+9. </ul>
+10. {% endblock %}
+11. 
+
+Lancez le serveur
+$ python manage.py runserver
+
+
+et rendez-vous sur http://localhost:8000/flights/
+
+
+  
+
+Suite à la destruction du premier vol et à la migration, notez que le premier vol a pour id=2.
+Remarque : la base de données ayant été recréée à partir des modèles définitifs, vous pouvez maintenant ouvrir le shell Django pour créer les aéroports et les vols.
+>python manage.py shell
+🪛Voici les commandes de création à mettre dans le shell.
+* from flights.models import Airport, Flight
+* * # Create Airport instances
+* jfk = Airport.objects.create(code="JFK", city="New York")
+* lax = Airport.objects.create(code="LAX", city="Los Angeles")
+* * # Create a Flight instance using the new Airport instances
+* flight = Flight.objects.create(origin=jfk, destination=lax, duration=300)
+* print(flight)
+
+
+  
+
+Remarque : 
+DB Browser for SQLite permet à tout moment de consulter les tables !
+  
+
+🪛Test
+Nous allons ajouter un vol entre New-York et Paris.
+
+
+Lancez le shell pour pouvoir ajouter quelques vols.
+$ python manage.py shell
+
+
+Il nous faut insérer les modèles dans le shell
+>>> from flights.models import *
+
+
+La liste des aéroports est donnée par 
+>>> Airport.objects.all()
+<QuerySet [<Airport: New York (JFK)>, <Airport: Los Angeles (LAX)>]>
+Récupérons l'aéroport JFK
+>>> jfk = Airport.objects.get[12](city="New York") 
+>>> jfk
+<Airport: New York (JFK)>
+
+
+Il nous faut créer l'aéroport de Paris !
+>>> cdg = Airport[13](code="cdg",city="Paris")
+>>> cdg.save()
+>>> Airport.objects.all()
+<QuerySet [<Airport: New York (JFK)>, <Airport: Los Angeles (LAX)>, <Airport: Paris (cdg)>]>
+
+
+Nous pouvons maintenant ajouter un vol entre les deux villes.
+>>> f = Flight(origin=jfk, destination=cdg, duration=440)
+>>> f.save()   
+  
+
+
+
+Nous avons un second vol
+  
+
+Update
+🪛Nous avons fait une erreur de saisie pour l'aéroport de Paris que nous voudrions corriger !
+
+
+Nous pouvons récupérer l'aéroport de Paris de plusieurs manière
+>>> ParisAirport = Airport.objects.get(city="Paris")
+>>> ParisAirport
+<Airport: Paris (cdg)>
+
+
+👿Remarquez que le code de l'aéroport de Paris (cdg) est en minuscule ! Nous allons faire un update en CDG ! 
+
+
+Le code JFK permet de retrouver l'aéroport
+>>> Airport.objects.get(code="JFK")      
+<Airport: New York (JFK)>
+🔨Mais pas CDG
+>>> Airport.objects.get(code="CDG")     
+🚀Il faut en effet passer en minuscule ! 
+>>> Airport.objects.get(code="cdg")     
+<Airport: Paris (cdg)>
+
+
+🛟Nous allons mettre à jour ce champ avec la commande Update
+Lancez le shell, si besoin et exécutez le code suivant : 
+* from flights.models import Airport
+* * # Find the airport with the incorrect code
+* paris_airport = Airport.objects.get(code="cdg")
+* * # Update the code to uppercase
+* paris_airport.code = "CDG"
+* paris_airport.save()
+* * print(f"Updated airport: {paris_airport}")
+Le code devrait être mis à jour dans votre navigateur.
+Vérification
+Relancez si besoin le serveur avec la commande :
+$py manage.py runserver
+
+
+  
+
+Delete
+🚀Nous allons vérifier la puissance de Django lors de la suppression d'un aéroport et de ses vols associés. 
+
+
+🪛Amusons-nous à créer un nouvel aéroport et de nouvelles destinations ! 
+* from flights.models import Airport, Flight
+* * # Create Airport instance
+* nrt = Airport.objects.create(code="NRT", city="Tokyo")
+* * # Get Airport instances
+* cdg = Airport.objects.get(code="CDG")
+* jfk = Airport.objects.get(code="JFK")
+* * # Create Flight instances
+* flight1 = Flight.objects.create(origin=cdg, destination=nrt, duration=820)
+* flight2 = Flight.objects.create(origin=nrt, destination=jfk, duration=960)
+* * print(f"Created flights: {flight1}, {flight2}")
+
+
+Le code devrait être mis à jour dans votre navigateur.
+
+
+Vérification
+Relancez si besoin le serveur avec la commande :
+$py manage.py runserver
+  
+
+🪛Nous allons supprimer la destination JFK ! 
+
+
+* # Delete the JFK airport
+* from flights.models import Airport, Flight
+* * jfk = Airport.objects.get(code="JFK")
+* jfk.delete()
+* * # Check if the related flights are deleted
+* remaining_flights = Flight.objects.all()
+* print(f"Remaining flights: {remaining_flights}")
+
+
+Un aéroport peut être utilisé comme origine ou destination : les deux relations peuvent donc être concernées.
+Nous vérifions que tous les vols à destination et au départ de New York sont impactés ! 
+
+
+🚀Il est temps de faire un BOND en avant avec django admin ! 
+Gérer les aéroports et les vols avec Django Admin 
+Django admin
+Django est conscient de la nécessité de la mise en place d'une interface pour l'administration des bases de données.
+  
+ Fini le shell[14] !
+
+
+Tout est prêt ou presque pour gérer l'administration.
+Visitez le fichier   C:\Users\DD\airline\airline\urls.py
+  
+urls.py
+1. from django.contrib import admin
+2. from django.urls import include, path
+3. 4. urlpatterns = [
+5.     path('admin/', admin.site.urls),
+6.     path("flights/", include("flights.urls")),
+7. ]
+Django a déjà écrit la gestion en ligne 5 !
+  
+
+Mise en place
+Django doit prendre connaissance des modèles auxquels nous souhaitons avoir accès dans l'application d'administration.
+Vous devez ajouter les modèles à l'application d'administration dans le fichier   admin.py de l'application
+
+
+🪛Allez dans le fichier   airline\flights\admin.py pour enregistrer les modèles. Ecrivez le code : 
+  
+admin.py
+1. from django.contrib import admin
+2. from .models import Flight, Airport
+3. 4. # Register your models here.
+5. admin.site.register(Flight)
+6. admin.site.register(Airport)
+
+
+  
+
+Création d'un administrateur
+Dans un terminal, exécutez la commande de création d'un super user ! 
+$ python manage.py createsuperuser
+🪛Il vous suffit de compléter les questions (Username …).
+  
+
+Lancez de nouveau le serveur et allez à l'adresse http://127.0.0.1:8000/admin
+
+
+🪄Et hop ! Nous voilà dans http://127.0.0.1:8000/admin/login/?next=/admin/
+
+
+  
+
+
+
+🛩️Nous continuerons sous forme de projet la mise en place de notre site ! 
+En effet, il vous reste à ajouter des passagers à vos vols.
+
+
+________________
+[1] Le modèle décrit les champs et le comportement des objets ; Django utilise ce modèle pour gérer les données dans la base. La table est la représentation correspondante dans la base de données. 
+[2] Cette modification change la représentation textuelle de l'objet, pas la structure de la base de données. Il n'est donc pas nécessaire d'exécuter makemigrations ou migrate.
+[3] c'est une surcharge de la méthode par défaut __str__ fournie par la classe d'objets de base de Python. 
+[4] On peut supprimer la base $ rm db.sqlite3. Il n'est généralement pas nécessaire de supprimer les fichiers de migration. 
+[5] L'utilisation de champs ForeignKey permet de maintenir l'intégrité des données et de tirer parti de l'ORM de Django pour des requêtes et des relations plus complexes.
+[6] Il serait pertinent d'ajouter unique=True si chaque code d'aéroport doit identifier un seul aéroport. Avec le modèle actuel, Django autorise plusieurs aéroports portant le même code. 
+[7] notez le s à books
+[8] get() attend exactement un résultat ; zéro ou plusieurs résultats déclenchent une exception.
+[9] Heathrow
+
+
+[10] Narita
+[11] Dans origin__code="JFK", le double underscore permet de traverser la relation entre Flight et Airport : Django recherche les vols dont l'aéroport d'origine possède le code "JFK".
+La syntaxe générale est :
+Modele.objects.filter(relation__champ=valeur)
+Elle permet de filtrer les objets à partir d'un champ du modèle associé.
+[12] ou Airport.objects.filter(city="New York").first(). Notez qu' un filtre renvoie un ensemble ! 
+[13] équivalent à Airport.objects.create
+[14] ou presque !

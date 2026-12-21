@@ -1,0 +1,38 @@
+# Dernier cours :✈️
+2026-11-27 ['https://dupontl3.blogspot.com/2026/11/dernier-cours.html']
+
+
+  
+Site de réservation de vols.
+
+✈️Document 1 — Mise en place et modèle simple
+Créer le projet airline, l'application flights, un modèle Flight avec trois champs, puis découvrir les migrations, le shell Django et les premières requêtes ORM.
+🚀Objectif : comprendre le lien entre modèle, table et objets.
+→ TD 1 : Flight Django
+
+🛬Document 2 — Première relation avec ForeignKey
+Créer un nouveau projet, introduire Airport, relier Flight à deux aéroports et étudier les relations dans les deux sens, avec departures, arrivals et les filtres ORM.
+🚀Objectif : comprendre les clés étrangères et la navigation entre modèles.
+TD 2 : Flight Django   
+
+🧑🏼‍✈️Document 3 — Relations ManyToManyField
+Créer un nouveau projet pour introduire les passagers et les vols, puis représenter le fait qu'un passager peut prendre plusieurs vols et qu'un vol peut accueillir plusieurs passagers.
+🚀Objectif : comprendre les relations plusieurs-à-plusieurs et leurs requêtes ORM.
+TD 3 : Flight Django 
+
+Pour finir un projet avec création des objets avec bootstrap 5.
+TD 4 : flight Django
+
+CRUD avec genericView : 
+
+https://github.com/dupontdenis/airlineCRUD.git
+
+LINKS:
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjCD_icH4ljKWysn-LNp48BDnnQlcuy-NNej3PS40NsVZS_hi_B9P6inqFmBM6l0ACuKoLOq6y4Ug4NoRAzuFcaZbGEdXTqkOF-nkg_HYmnUtMq_DrQJOufL1ZP1Ib05hWPzVDzs9cgtihgbwkmISjP-3vEFfCaIQG25tf4pUzfsFSazhTQg-tMSmsbockl/s1600/image.jpeg
+https://docs.google.com/document/d/15qzKfSaavYBnDOjANtFN4WS-ysCtID9V7guCpRBu3qM/edit?usp=sharing
+https://docs.google.com/document/d/1RkP-BBPuJZPgul-n4mxoRIUKZ0mKfhyN-pGU8_QuC_c/edit?usp=sharing
+https://docs.google.com/document/d/1NYb_J9cUj5zYGj31QqKU3KTdi2Mo_-c-0AycieJ9kx8/edit?usp=sharing
+https://docs.google.com/document/d/1SsxTWGIaezL_2q070U-f9Za1ZJ2LOs6Mgnqi1zRo1JM/edit?usp=sharing
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg7hCFXmqR1SE9qYUBZhyiVpjlzzxzwYfBzxvSu5jkCBy9SHbQ7YODkNnM5Tu2mggvi230zeWS81cbwN6IgKWRqYfJAbhwGj9tUqG8T6vZP7TZrG3dDE1E7k_Hl4BgK6jUweus-xCeTpDD6x1doZL8Ha9DSoJA56Mjc7vOEXa_FFusBonbl2igvKnU9apfR/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj5KdW0j5S4JXexMIOxNbPsikoDP41x7S_hj28g_9hbJbcH_bMNlWSyI2YymLTKrjFZcluTp6OlCZPl97y_21MomtcSLg7Kf3ak0lJP7aXNCmovsl1uddp9uxyZIl3Sch3hJ1fWXeVG2WfrL2A-fRbbWy-62_i5KqLjK_WDqoMqP6XIeIGpvOBeubkCc2Bf/s1710/crud.gif
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj5KdW0j5S4JXexMIOxNbPsikoDP41x7S_hj28g_9hbJbcH_bMNlWSyI2YymLTKrjFZcluTp6OlCZPl97y_21MomtcSLg7Kf3ak0lJP7aXNCmovsl1uddp9uxyZIl3Sch3hJ1fWXeVG2WfrL2A-fRbbWy-62_i5KqLjK_WDqoMqP6XIeIGpvOBeubkCc2Bf/s1600/crud.gif

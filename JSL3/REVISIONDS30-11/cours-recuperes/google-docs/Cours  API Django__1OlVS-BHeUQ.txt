@@ -1,0 +1,188 @@
+﻿Cours : API Django                                                                  API P-1 : Objectif p.
+Introduction aux API web avec Django REST Framework 
+Cours : API Django  
+Partie 1
+1. Objectifs du cours
+👑Dans ce cours, nous allons apprendre à construire une API web avec Django REST Framework, puis à utiliser cette API depuis une page HTML contenant du JavaScript.
+Nous allons travailler sur un exemple concret : une application qui permet de consulter une liste 🍕de pizzas et leurs 🍅, 🍄‍🟫 ingrédients.
+À la fin du cours, vous devrez être capables de :
+* expliquer le rôle d'une API dans une application web ;
+* comprendre les échanges entre un client et un serveur ;
+* reconnaître les principales méthodes HTTP ;
+* comprendre la représentation des données au format JSON ;
+* créer un modèle Django et une API en lecture seule ;
+* récupérer des données avec fetch() ;
+* afficher les données reçues dans une page HTML ;
+* comprendre pourquoi une requête peut échouer à cause de CORS ;
+* distinguer l'affichage sécurisé de texte de l'interprétation de code HTML.
+Nous commencerons par comprendre le fonctionnement général d'une API avant de programmer.
+________________
+
+
+2. Comprendre le rôle d'une API
+2.1. Qu'est-ce qu'une API ?  
+Une API (Application Programming Interface) est une interface qui permet à un programme d'utiliser les données ou les fonctionnalités proposées par un autre programme.
+Dans une application web, nous pouvons distinguer deux éléments :
+* Le serveur : il reçoit les demandes, exécute le code nécessaire et renvoie une réponse.
+* Le client : il envoie les demandes et exploite les réponses reçues.
+Le client peut être un navigateur web🖥️, une application mobile🤳🏼 ou un programme JavaScript  .
+Par exemple, une application de réservation de vols peut demander au serveur la liste des vols disponibles. Le serveur recherche les données et renvoie les résultats.
+🚀L'API définit la manière dont cette communication doit s'effectuer.
+2.2. Exemple : une application de 🍕pizzas
+Nous allons construire une application comportant deux parties.
+* La première partie est un serveur Django qui conserve les données des pizzas et fournit une API.
+* La seconde partie consiste à développer un client web, servi par Live Server, qui interroge cette API et affiche les résultats. Deux serveurs fonctionnent donc en parallèle : le serveur Django pour l'API et le serveur Live Server pour le client web.
+🪛Le fonctionnement est le suivant :
+La page HTML demande la liste des pizzas →.
+1. Le serveur Django reçoit la requête.
+2. Django récupère les pizzas dans la base de données.
+3. Django prépare une réponse au format JSON.
+4. Le navigateur reçoit cette réponse ←.
+5. Le JavaScript transforme les données reçues en éléments HTML.
+  
+
+🚀Le navigateur ne consulte donc pas directement la base de données. Il passe par l'API.
+Nous allons définir un certain nombre de mots clés.
+2.3. Le protocole HTTP
+Les échanges entre le navigateur et le serveur utilisent généralement le protocole HTTP (HyperText Transfer Protocol).
+Une requête HTTP contient notamment une méthode et une URL.
+La méthode indique le type d'opération demandé. L'URL indique la ressource concernée.
+Voici les principales méthodes HTTP que nous rencontrerons :
+Méthode
+	Rôle habituel
+	Exemple
+	GET
+	Lire des données
+	Récupérer les pizzas
+	POST
+	Créer une ressource
+	Ajouter une pizza
+	PUT
+	Remplacer une ressource
+	Remplacer une pizza
+	PATCH
+	Modifier certains champs
+	Changer le nom
+	DELETE
+	Supprimer une ressource
+	Supprimer une pizza
+	🛟Dans ce premier exemple, nous allons nous limiter à la lecture des données avec GET.
+GET
+	Lire des données
+	Récupérer les pizzas
+	
+
+Nous verrons les autres opérations lorsque nous étudierons plus tard la création et la modification des ressources.
+2.4. Les URL et les endpoints
+Une URL permet d'identifier une ressource ou un point d'accès à un service.
+Par exemple : http://localhost:8000[1]/api/pizzas/
+Avec : 
+* http://127.0.0.1:8000 désigne le serveur Django exécuté sur un ordinateur, sur le port 8000.
+* /api/pizzas/ désigne la route qui permet d'obtenir la liste des pizzas.
+
+
+Dans notre 🍕 API, nous utiliserons les adresses suivantes :
+* /api/pizzas/ : pour obtenir la liste des pizzas ;
+* /api/pizzas/queen/ : pour obtenir les informations d'une pizza nommée queen.
+👨🏿‍🎓Un point d'accès précis de l'API est appelé un endpoint.
+Une API peut donc proposer plusieurs endpoints, chacun correspondant à une opération ou à une ressource.
+🛠️ Tester une API avec curl
+Avant de programmer un client JavaScript, nous pouvons interroger une API directement depuis un terminal.
+curl est un outil en ligne de commande qui permet notamment d'envoyer des requêtes HTTP et d'afficher les réponses du serveur.
+Nous allons utiliser l'API du Studio Ghibli, qui donne accès à des informations sur les films, les personnages et les lieux de cet univers.
+Documentation : https://ghibliapi.dev/
+1. Récupérer la liste des films
+Dans un terminal, exécutez la commande suivante :
+curl.exe https://ghibliapi.dev/films
+Le serveur renvoie une réponse au format JSON contenant une liste de films, avec notamment leur titre, leur réalisateur et leur année de sortie.
+2. Récupérer les informations d'un film
+Nous pouvons également demander une ressource précise en utilisant son identifiant :
+curl.exe https://ghibliapi.dev/films/58611129-2dbc-4a81-a72f-77ddfc1b1b49
+Cette requête renvoie les informations du film Mon voisin Totoro.
+3. Que faut-il retenir ?
+* curl.exe envoie une requête HTTP au serveur.
+* L'URL désigne l'endpoint interrogé.
+* La requête utilise ici la méthode GET.
+* Le serveur renvoie des données au format JSON.
+* Nous pouvons tester l'API sans écrire de programme JavaScript.
+👩🏽‍🎓À retenir : curl permet de tester une API indépendamment du client web. Nous utiliserons ensuite JavaScript et fetch() pour effectuer des requêtes similaires depuis notre page HTML.
+
+
+2.5. REST
+🚀C'est un peu technique, mais bon ! 
+REST (Representational State Transfer) est un style d'architecture utilisé pour concevoir des API web.
+Une API REST utilise notamment :
+* des URL pour identifier les ressources ;
+* HTTP pour communiquer ;
+* des méthodes HTTP pour préciser les opérations ;
+* des représentations des ressources, souvent au format    JSON.
+Dans une API REST, les requêtes sont généralement conçues pour contenir les informations nécessaires à leur traitement, sans dépendre d'un état de session conservé par le serveur.
+🛟Remarque : Il n'est pas nécessaire de connaître tous les principes de REST pour commencer à construire notre API. Nous allons surtout apprendre à reconnaître ses éléments essentiels.
+2.6. Le format   JSON
+JSON signifie JavaScript Object Notation. C'est un format de représentation des données utilisé par de nombreuses API.
+Voici un exemple de réponse   JSON :
+
+
+[
+  {
+    "id": 1,
+    "name": "queen",
+    "ingredients": ["🍅", "🧀", "🐷", "🍄"]
+  },
+  {
+    "id": 2,
+    "name": "cheese",
+    "ingredients": ["🍅", "🧀"]
+  }
+]
+
+La réponse contient un tableau de pizzas. Chaque pizza est représentée par un objet possédant trois propriétés : id, name et ingredients.
+  
+JSON ressemble aux objets et aux tableaux JavaScript, mais il s'agit d'un format d'échange de données.
+En   JSON :
+   * les noms des propriétés (ex : "name") sont entourés de guillemets doubles ;
+   * les chaînes de caractères utilisent des guillemets doubles (ex:  "cheese") ;
+JSON ne contient pas directement de fonctions JavaScript ou d'objets Python.
+________________
+
+
+suite →
+API Django : Partie 2
+
+
+3. Glossaire
+API — Application Programming Interface
+Interface qui permet à un programme d'utiliser les données ou les fonctionnalités d'un autre programme.
+Client
+Programme qui envoie une requête à un serveur : navigateur, application mobile ou script JavaScript.
+Serveur
+Programme qui reçoit des requêtes, exécute un traitement et renvoie des réponses.
+HTTP — HyperText Transfer Protocol
+Protocole utilisé pour les échanges entre les clients et les serveurs web.
+URL — Uniform Resource Locator
+Adresse qui permet d'identifier une ressource ou un point d'accès.
+Endpoint
+Point d'accès précis d'une API, associé à une URL et à un comportement.
+REST
+Style d'architecture pour organiser des API web autour de ressources et de méthodes HTTP.
+JSON — JavaScript Object Notation
+Format d'échange de données utilisé par de nombreuses API.
+Serializer
+Composant de Django REST Framework qui convertit des objets et des données en représentations adaptées à l'API et qui peut aussi participer à la validation des données reçues.
+fetch()
+Fonction JavaScript qui permet d'effectuer une requête réseau, notamment vers une API.
+CORS — Cross-Origin Resource Sharing
+Mécanisme qui permet au serveur d'indiquer quelles origines sont autorisées à accéder aux réponses depuis un navigateur.
+CRUD — Create, Read, Update, Delete
+Les quatre opérations fondamentales de gestion d'une ressource :
+   * Create : créer, généralement avec POST ;
+   * Read : lire, généralement avec GET ;
+   * Update : modifier, généralement avec PUT ou PATCH ;
+   * Delete : supprimer, généralement avec DELETE.
+XSS — Cross-Site Scripting
+Famille de vulnérabilités dans lesquelles du contenu contrôlé par un utilisateur ou une source non fiable peut être interprété comme du code actif dans une page web.
+Pour limiter ce risque lors de l'affichage de texte, textContent est généralement préférable à innerHTML.
+
+
+________________
+[1] Remarque : ces adresses fonctionnent en local lorsque le serveur Django est lancé. Elles seront différentes lorsque l'API sera mise en ligne.

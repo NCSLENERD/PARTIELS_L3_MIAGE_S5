@@ -1,0 +1,14 @@
+# API 
+2026-11-23 ['https://dupontl3.blogspot.com/2026/11/api_01056417283.html']
+
+
+  Je viens d'ajouter des aides aux cours API Django 
+
+🛟 API Django : APIView aux vues génériques 
+
+💓Faire le point Django REST Framework
+
+LINKS:
+https://docs.google.com/document/d/1p2M8CcMO5qoEZG-VCUQcLLYuenXdvckUnFMYZzbM2vw/edit?usp=sharing
+https://docs.google.com/document/d/1qOVxI5dIHXHJPgbHYv7JqsitoH-NZoq5nLvp-NRs2Tg/edit?usp=sharing
+https://docs.google.com/document/d/1xok4-uc9PqxltsbSn8vSHxEMFnPnR3zNL2wE4RI22zM/edit?usp=sharing

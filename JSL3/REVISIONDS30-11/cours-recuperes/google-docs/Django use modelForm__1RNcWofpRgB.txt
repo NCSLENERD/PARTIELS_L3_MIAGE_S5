@@ -1,0 +1,281 @@
+﻿Django formulaire p.
+Découvrir modelForm
+Les formulaires sont au cœur de l'interaction avec les clients. Django facilite la gestion des formulaires. Nous allons découvrir cette facilité de création.
+
+
+Nous redonnons la définition du modèle et des routes
+Contexte
+Imaginons, une structure classique d'un projet simpleForm avec une application form. Nous allons ajouter un fichier    forms.py qui permet de faciliter la gestion du code.   
+🛟Pour rappel, nous redonnons le code de quelques fichiers
+Le modèle
+  
+ models.py
+1. from django.db import models
+2. 3. class Name(models.Model):
+4.     first_name = models.CharField(max_length=100)
+5.     last_name = models.CharField(max_length=100)
+6. 7.     def __str__(self):
+8.         return f"{self.first_name} {self.last_name}"
+Les routes
+les chemins sont définis dans  fichier    urls.py :
+  
+ urls.py
+1. from django.urls import path
+2. from . import views
+3. 4. urlpatterns = [
+5.     path('add-name/', views.add_name, name='add_name'),
+6.     path('success/<int:name_id>/', views.success, name='success'),
+7. ]
+Les vues
+Le fichier  views.py, permet la gestion des deux champs first_name et last_name dans la fonction add_name.
+  
+views.py
+1. from django.shortcuts import render, redirect
+2. from .models import Name  # Assuming you have a Name model
+3. 4. def add_name(request):
+5.     if request.method == 'POST':
+6.         first_name = request.POST.get('first_name')
+7.         last_name = request.POST.get('last_name')
+8.         if first_name and last_name:
+9.             name = Name.objects.create(first_name=first_name, last_name=last_name)
+10.             return redirect('success', name_id=name.id)
+11.     return render(request, 'form/add_name.html')
+12. 13. 14. def success(request, name_id):
+15.     name = Name.objects.get(id=name_id)
+16.     return render(request, 'form/success.html', {'name': name})
+
+
+Lig.6-7 : On récupère les valeurs saisies par l'utilisateur.
+Lig. 9 : On ajoute les valeurs dans la base de données
+Lig. 10 : On quitte le formulaire pour afficher l'ensemble des saisies.
+
+
+Template add_name
+Considérons le fichier   add_name.html avec les deux champs first_name et last_name:
+  
+add_name.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3.   <head>
+4.     <meta charset="UTF-8" />
+5.     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6.     <title>Add a name</title>
+7.   </head>
+8.   <body>
+9.     <h1>Add a name</h1>
+10.     <form action="{% url 'add_name' %}" method="post">
+11.       {% csrf_token %}
+12.       <div>
+13.         <label for="first_name">First Name:</label>
+14.         <input type="text" id="first_name" name="first_name" required>
+15.       </div>
+16.       <div>
+17.         <label for="last_name">Last Name:</label>
+18.         <input type="text" id="last_name" name="last_name" required>
+19.       </div>
+20.       <input type="submit" value="Add">
+21.     </form>
+22.   </body>
+23. </html>
+Lig.13-17 : Mise en place de deux inputs pour la saisie du nom et prénom.
+
+
+Template success
+Considérons le fichier   success.html
+  
+success.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3.   <head>
+4.     <meta charset="UTF-8" />
+5.     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6.     <title>Success</title>
+7.   </head>
+8.   <body>
+9.     <h1>Success</h1>
+10.     <p>Your name is added</p>
+11. 12.     <h1>Name</h1>
+13.     <ul>
+14.       <li>{{ name.first_name }} {{ name.last_name }}</li>
+15.     </ul>
+16.   </body>
+17. </html>
+Test
+A  l'adresse : http://127.0.0.1:8000/form/add-name/
+  
+
+A l'adresse  http://127.0.0.1:8000/form/success
+  
+
+
+
+Nous allons tenter d'utiliser une des facilités offerte par Django.
+🥷Améliorations
+
+
+Forms
+
+
+🚀L'idée est de simplifier la gestion des champs d'un formulaire !
+En effet, imaginez que le formulaires disposent d'un grand nombre de champs.⚡ Il faut pour le moment récupérer chaque entrée une à une !
+
+
+🛟Django, considère que la gestion d'un formulaire doit être facilité ! 
+
+
+🪛Créez un fichier    forms.py avec le code suivant : 
+  
+ forms.py
+1. from django import forms
+2. from .models import Name
+3. 4. class NameForm(forms.ModelForm):
+5.     class Meta:
+6.         model = Name
+7.         fields = ['first_name', 'last_name']
+
+
+Lig. 4 : La classe NameForm est un ModelForm de Django qui permet de créer un formulaire basé sur un modèle de Django. Ce formulaire inclura automatiquement les champs correspondant à ceux du modèle.
+
+
+Lig. 5 : La classe Meta est utilisée pour spécifier les métadonnées[1] du formulaire.
+* model = Name indique à Django que ce formulaire est associé au modèle Name.
+* fields = ['first_name', 'last_name'] spécifie les champs du modèle Name qui doivent être inclus dans le formulaire.
+
+
+Nous trouverons dans le tableau suivant les méthodes essentielles d’un Form Django 
+Catégorie
+	Méthodes / attributs
+	Validation
+	is_valid(), full_clean(), clean(), errors, non_field_errors()
+	Données
+	cleaned_data, fields, initial
+	Changements
+	has_changed(), changed_data
+	Rendu HTML
+	as_p(), as_table(), as_ul(), __getitem__()
+	État
+	is_bound
+	Erreurs manuelles
+	add_error()
+	
+
+Pour les modelForm, nous avons en plus les méthodes suivante : 
+Méthode
+	Rôle
+	Détails
+	save(commit=True)
+	Crée ou met à jour un objet modèle
+	Retourne l’instance du modèle. Si commit=False, ne sauvegarde pas en base.
+	save_m2m()
+	Sauvegarde les relations ManyToMany
+	Nécessaire uniquement si commit=False.
+	instance (attribut)
+	L’objet modèle lié au formulaire
+	Avant validation : instance vide ou existante. Après validation : instance remplie.
+	_meta.model
+	Le modèle associé
+	Permet introspection du modèle.
+	Remarque : en gras les méthodes utilisées dans la suite du code
+
+
+Nous allons dans la vue utiliser un grand nombre de ces méthodes et attributs.
+Nous modifions   views.py pour importer NameForm.
+  
+views.py
+1. from django.shortcuts import render, redirect
+2. from .forms import NameForm
+3. from .models import Name
+4. 5. # Create your views here.
+6. def add_name(request):
+7.     if request.method == 'POST':
+8.         form = NameForm(request.POST)
+9.         if form.is_valid():
+10.             form.save()
+11.             return redirect('success')
+12.     else:
+13.         form = NameForm()
+14.     
+15.     return render(request, 'form/add_name.html', {'form': form})
+16. 17. def success(request):
+18.     # Assuming you have a model named 'Name' to store the names
+19.     names = Name.objects.all()
+20.     return render(request, 'form/success.html', {'names': names})
+
+
+Lig.8 : On crée une instance de la classe NameForm, en lui transmettant les données du formulaire soumis (request.POST). Cela permet de remplir le formulaire avec les données soumises par l'utilisateur.
+Lig.9 : Le formulaire peut ensuite être validé à l'aide de form.is_valid(), qui vérifie si les données soumises répondent aux critères de validation du formulaire.
+Lig.10 : Le formulaire est valide, les données peuvent être enregistrées dans la base de données. Dans un ModelForm, il est généralement inutil d’utiliser cleaned_data dans la vue, parce que form.save() crée ou met à jour l’objet du modèle avec les données validées.
+
+
+Template
+L'écriture du template   add_name.html se trouve également simplifiée
+  
+add_name.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3.   <head>
+4.     <meta charset="UTF-8" />
+5.     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6.     <title>Document</title>
+7.   </head>
+8.   <body>
+9.     <h1>Add a name</h1>
+10.     <form method="post">
+11.       {% csrf_token %}
+12.       <ul>
+13.         {{ form.as_ul }}
+14.       </ul>
+15.       <input type="submit" value="Add" />
+16.     </form>
+17.   </body>
+18. </html>
+
+
+Lig. 11 : La balise de gabarit {% csrf_token %} est utilisée dans Django pour inclure un jeton CSRF (Cross-Site Request Forgery) dans vos formulaires. Ce jeton est une mesure de sécurité pour empêcher les attaques CSRF, qui sont des tentatives d'effectuer des actions non autorisées au nom d'un utilisateur à son insu.
+Lorsque vous incluez {% csrf_token %} dans votre formulaire, Django génère un jeton unique pour ce formulaire. Ce jeton doit être inclus dans la soumission du formulaire pour que Django accepte la demande. Si le jeton est manquant ou incorrect, Django rejettera la demande.
+Lig. 12-14 : On peut également rendre les champs sous forme de paragraphes avec   {{ form.as_p }}. La balise de gabarit {{ form.as_p }} de Django est utilisée pour rendre les champs d'un formulaire sous la forme d'une série d'éléments <p> (paragraphe). Il s'agit d'un raccourci fourni par l'API de formulaire de Django pour rendre rapidement et facilement tous les champs d'un formulaire dans un format simple et lisible. Cela inclut l'étiquette, le champ de saisie et toute erreur de validation associée au champ.
+
+
+L'écriture du template   success.html est modifié pour afficher l'ensemble des noms.
+  
+success.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3.   <head>
+4.     <meta charset="UTF-8" />
+5.     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+6.     <title>Document</title>
+7.   </head>
+8.   <body>
+9.     <h1>Success</h1>
+10.     <p>Your name is added</p>
+11. 12.     <h1>Names</h1>
+13.     <ul>
+14.       {% for name in names %}
+15.       <li>{{ name }}</li>
+16.       {% endfor %}
+17.   </body>
+18. </html>
+
+
+URLS
+On ne passe plus un numéro à "success". Il reste à modifier le fichier    urls.py ainsi
+  
+ urls.py
+1. from django.urls import path
+2. 3. from . import views
+4. 5. 6. urlpatterns = [
+7.     path('add-name/', views.add_name, name='add_name'),
+8.     path('success/', views.success, name='success'),
+9. ]
+
+
+Lancez à nouveau votre serveur, si besoin.
+🚀http://127.0.0.1:8000/form/add-name/  
+Ajoutez encore un nom !
+  
+
+  
+
+________________
+[1] des informations sur la classe, qui ne sont ni son contenu ni sa logique, mais sa description, son contexte, ses propriétés.

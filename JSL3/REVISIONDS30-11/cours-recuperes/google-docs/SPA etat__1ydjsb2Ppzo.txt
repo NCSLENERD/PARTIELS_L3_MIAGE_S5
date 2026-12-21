@@ -1,0 +1,47 @@
+﻿SPA : State 4-p.
+Ma banque en ligne ! 
+  * API
+1. Template
+2. Route
+3. form
+4. fetch
+5. Etat
+State + localstorage
+La gestion des états consiste à trouver une approche pour résoudre un problème majeur : "Comment faire en sorte que les données d'état soient toujours synchronisées avec l'interface utilisateur ?"
+La programmation réactive est un vaste sujet. 
+De nombreuses approches ont vu le jour pour résoudre la cohérence des données, mais une solution simple consiste à centraliser les données et les moyens de les modifier.
+
+
+L'idée est de centraliser toutes les données de notre application dans un seul objet state. Pour éviter que des modifications soient apportées à l'objet d'état, il est également judicieux de le considérer comme immuable. 
+En JS, cela peut se traduire ainsi : 
+1. function updateState(property, newData) {
+2.   state = Object.freeze({
+3.     ...state,
+4.     [property]: newData
+5.   });
+6. }
+En action
+
+
+
+
+Persistance de l'état
+La plupart des applications Web ont besoin de faire persister les données pour pouvoir fonctionner correctement. Hormis les données critiques, il est intéressant de faire persister certaines données dans l'application cliente qui s'exécute dans votre navigateur. Ceci améliore le confort à l'utilisation.
+
+
+Pour stocker de l'information, une option consiste à utiliser l'une des nombreuses API. Une d'entre elles est particulièrement intéressantes :
+localStorage : un magasin de clés/valeurs permettant de faire persister des données spécifiques au site web actuel à travers différentes sessions. Les données qui y sont enregistrées n'expirent jamais.
+🚀Notez que cette API permet uniquement de stocker des chaînes de caractères. Si vous souhaitez stocker des objets complexes, vous devrez les sérialiser au format JSON à l'aide de JSON.stringify().
+
+
+Code
+1. function init() {
+2.   const savedAccount = localStorage.getItem(storageKey);
+3.   if (savedAccount) {
+4.     updateState('account', JSON.parse(savedAccount));
+5.   }
+6. 7.   updateRoute();
+8. }
+
+
+EOF

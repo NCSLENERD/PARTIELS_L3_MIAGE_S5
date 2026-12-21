@@ -1,0 +1,444 @@
+﻿Formulaire Manuel p. 
+   
+Django — CRUD : Lire et créer des données
+Code du cours : https://github.com/dupontdenis/Django-etape-1.git
+  
+
+
+
+Rappels
+Voici le cheminement d'une adresse http depuis un navigateur vers le navigateur.
+🛟Le cheminement est le suivant :
+  
+ Navigateur →   URL →   Vue → Modèle →   Base de données →    Template
+   ←    Navigateur
+
+
+
+
+  
+
+
+
+
+
+1. Objectif
+Nous allons développer une application web permettant de gérer une liste de personnes.
+Chaque personne possède un prénom et un nom. Les données sont enregistrées dans une base de données 🛢️SQLite.
+Dans cette première étape, nous réalisons deux opérations du CRUD :
+* Read : afficher la liste des personnes enregistrées.
+* Create : ajouter une nouvelle personne à la base de données.
+L'objectif est de comprendre comment Django relie une URL, une vue Python, un modèle et un template HTML.
+2. Préparer l'environnement
+🪛Créer un environnement virtuel
+Depuis le terminal PowerShell, placez-vous dans le dossier du projet.
+python -m venv .venv 
+Activer l'environnement virtuel :
+.venv\Scripts\Activate.ps1
+L'environnement virtuel permet d'isoler les dépendances Python du projet.
+Installer Django
+py -m pip install Django
+Créer le projet
+django-admin startproject etape1 .
+💥Attention au point final : il indique que le projet doit être créé dans le dossier courant.
+Créer l'application
+py manage.py startapp myapp
+Un projet Django peut contenir plusieurs applications. Ici, myapp contiendra notre modèle, nos vues, nos routes et nos templates.
+Lancer le serveur
+py manage.py runserver
+Ouvrez l'adresse indiquée dans le terminal, généralement http://127.0.0.1:8000/.
+Arrêtez le serveur avec Ctrl+c avant de poursuivre si nécessaire.
+
+
+Nous allons déclarer l’application myapp dans le projet ! 
+3. Déclarer l'application
+Dans etape1/settings.py, recherchez INSTALLED_APPS et ajoutez l'application myapp.apps.MyappConfig.
+Dans un projet Django, on déclare les applications dans INSTALLED_APPS.
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+       # Déclaration correcte de l'application
+    'myapp.apps.MyappConfig',
+
+
+]
+Django doit connaître notre application pour prendre en compte ses modèles et ses autres composants.
+4.   Définir les URL du projet
+
+
+urls.py du PROJET
+Le fichier   etape1/urls.py définit les routes principales du site.
+Nous souhaitons que la liste des personnes soit accessible directement à la racine du site, sans préfixe /myapp/.
+
+
+  
+etape1/urls.py
+1. from django.contrib import admin
+2. from django.urls import path, include
+3. 4. urlpatterns = [
+5.     path('admin/', admin.site.urls),
+6.     # Inclusion des URLs de l'application
+7.     path('', include('myapp.urls')),
+8. ]
+L'instruction include() délègue à l'application myapp la gestion des URL correspondantes.
+
+
+Définir les URL de l'application
+Créer le fichier    \myapp\urls.py
+
+
+  
+urls.py
+1. from django.urls import path
+2. from . import views
+3. 4. urlpatterns = [
+5.     path('', views.person_list, name='person_list'),
+6.     path('create/', views.person_create, name='person_create'),
+7. ]
+Nous définissons deux routes :
+URL
+	Vue appelée
+	Opération
+	/
+	person_list
+	Lire les personnes
+	/create/
+	person_create
+	Créer une personne
+	
+
+Les noms person_list et person_create permettront de retrouver ces URL dans les templates avec {% url %}.
+À ce stade, les routes désignent des vues qui seront définies dans myapp/views.py.
+5.   Définir le modèle
+Le modèle décrit la structure des données enregistrées dans la base.
+Dans myapp/models.py :
+
+
+  
+myapp\models.py
+1. from django.db import models
+2. 3. class Person(models.Model):
+4.     first_name = models.CharField(max_length=100)
+5.     last_name = models.CharField(max_length=100)
+6. 7.     def __str__(self):
+8.         return f"{self.first_name} {self.last_name}"
+Le modèle Person comporte deux champs :
+
+
+* first_name : le prénom, limité à 100 caractères ;
+* last_name : le nom, limité à 100 caractères.
+
+
+Django ajoute automatiquement un identifiant id à chaque personne.
+La méthode __str__() définit la représentation textuelle d'une personne, par exemple Alice Dupont.
+6. Créer la base de données
+Depuis le dossier contenant manage.py, exécutez :
+Les migrations
+Depuis la racine du projet lancez les deux commandes
+> python manage.py makemigrations myapp
+> python manage.py migrate
+makemigrations crée un fichier de migration décrivant les modifications du modèle.
+migrate applique les migrations à la base de données.
+
+
+À retenir : après une modification du modèle, il faut généralement exécuter à nouveau ces deux commandes. Les données sont concervées ?
+
+
+
+
+
+
+7.   Première opération : lire les personnes (Read)
+Écrire les vues dans   myapp\views.py
+Les vues 
+  
+myapp\views.py
+1. from django.shortcuts import render, redirect
+2. from .models import Person
+3. 4. def person_list(request):
+5.     persons = Person.objects.all()
+6.     return render(request, "myapp/person_list.html", {"persons": persons})
+
+
+🛟Décomposons cette vue.
+1. Person.objects.all() récupère l'ensemble des personnes enregistrées.
+2. render() demande à Django de produire une réponse HTML à partir d'un template.
+3. {"persons": persons} transmet les données au template sous le nom persons.
+Le dictionnaire transmis à render() constitue le contexte du template.
+
+
+  Créer le template
+Créez l'arborescence suivante :
+
+
+  
+myapp/templates/myapp/person_list.html
+Le double niveau templates/myapp/ permet d'organiser les templates de l'application.
+Dans   person_list.html :
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <title>Liste des personnes</title>
+6. </head>
+7. <body>
+8.     <h1>Liste des personnes</h1>
+9. 10.     {% if persons %}
+11.         <ul>
+12.             {% for p in persons %}
+13.                 <li>{{ p.first_name }} {{ p.last_name }}</li>
+14.             {% endfor %}
+15.         </ul>
+16.     {% else %}
+17.         <p>Aucune personne enregistrée.</p>
+18.     {% endif %}
+19. 20.     <p>
+21.         <a href="{% url 'person_create' %}">
+22.             Créer une nouvelle personne »
+23.         </a>
+24.     </p>
+25. </body>
+26. </html>
+
+
+Trois éléments du langage de template Django sont utilisés :
+1. {% if persons %} teste si la liste contient des personnes.
+2. {% for p in persons %} parcourt les personnes une par une.
+3. {{ p.first_name }} affiche le prénom de la personne courante.
+
+
+🥷🏼Le lien {% url 'person_create' %} génère l'URL associée au nom person_create.
+
+
+Tester la lecture
+Lancez le serveur :
+py manage.py runserver
+
+
+Ouvrez http://127.0.0.1:8000/
+🛟La liste est vide, puisque nous n'avons pas encore ajouté de personne.
+
+
+8. Deuxième opération : créer une 🧔🏾personne (Create)
+
+
+🚀Comprendre le fonctionnement d'un formulaire
+
+
+Un formulaire HTML permet à l'utilisateur de saisir des données et de les envoyer au serveur.
+Dans notre exemple, le formulaire envoie deux valeurs :
+* first_name ;
+* last_name.
+Nous utilisons la méthode HTTP POST pour envoyer les données à Django.
+
+
+  Écrire la vue de création
+Complétez   myapp/views.py avec la vue suivante :
+
+
+1. from django.shortcuts import render, redirect
+2. from .models import Person
+3. 4. def person_list(request):
+5.     persons = Person.objects.all()
+6.     return render(request, "myapp/person_list.html", {"persons": persons})
+7. 8. def person_create(request):
+9.     if request.method == "POST":
+10.         first = request.POST.get("first_name")
+11.         last = request.POST.get("last_name")
+12. 13.         Person.objects.create(
+14.             first_name=first,
+15.             last_name=last
+16.         )
+17. 18.         return redirect("person_list")
+19. 20.     return render(request, "myapp/person_create.html")
+
+
+🛟Cette vue distingue deux cas.
+
+
+Cas 1 : la requête est un GET←
+L'utilisateur demande à afficher le formulaire. Django renvoie le template person_create.html.
+
+
+Cas 2 : la requête est un POST→
+L'utilisateur soumet le formulaire. 
+1. Django récupère les valeurs, 
+2. crée une nouvelle personne dans la base de données, 
+3. puis redirige le navigateur vers la liste.
+La méthode Person.objects.create() crée et enregistre directement un nouvel objet.
+🥷🏼La fonction redirect("person_list") utilise le nom de la route plutôt que de coder en dur l'adresse /.
+
+
+  Créer le template du form
+Les templates
+Dans l'arborescence myapp\templates\myapp\ créez le fichier person_create.html    
+
+
+  
+myapp\templates\myapp\person_create.html
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <title>Créez une personne</title>
+6. </head>
+7. <body>
+8. 9.     <h1>Créer une personne</h1>
+10. 11.     <form method="post">
+12.         {% csrf_token %}
+13.         <p>
+14.             <label>Prénom :</label><br>
+15.             <input name="first_name" placeholder="Prénom">
+16.         </p>
+17. 18.         <p>
+19.             <label>Nom :</label><br>
+20.             <input name="last_name" placeholder="Nom">
+21.         </p>
+22. 23.         <button type="submit">Créer</button>
+24.     </form>
+25. 26.     <p>
+27.         <a href="{% url 'person_list' %}">&laquo; Retour à la liste</a>
+28.     </p>
+29. 30. </body>
+31. </html>
+
+
+Notez que : 
+* method="post" indique que le formulaire envoie une requête POST.
+* name="first_name" et name="last_name" définissent les clés utilisées par request.POST.
+* {% csrf_token %} ajoute le jeton de protection contre certaines attaques CSRF. Il doit être présent dans les formulaires internes qui envoient des données par POST.
+* type="submit" déclenche l'envoi du formulaire.
+
+
+🛟Pourquoi n'avons-nous pas défini d'attribut action ?
+Lorsqu'il est absent, le formulaire est envoyé à l'URL de la page courante. La même vue peut donc afficher le formulaire lors d'une requête GET et traiter son envoi lors d'une requête POST.
+
+
+Tester la création
+
+
+🚀Ouvrez http://127.0.0.1:8000/.
+  
+
+Cliquez sur Créer une nouvelle personne
+
+
+  
+
+Cliquez sur créer
+Améliorations
+  
+
+9. Amélioration : valider les données avant l'enregistrement
+Notre première version fonctionne, mais elle présente une faiblesse : un utilisateur peut soumettre des champs vides.
+L'attribut HTML required permet au navigateur de signaler certains champs manquants. Cependant, cette vérification peut être contournée. La validation doit donc également être effectuée côté serveur.
+  Modifier la vue
+Remplacez la fonction person_create() par 
+  
+myapp\views.py
+1. def person_create(request):
+2.     error = None
+3. 4.     if request.method == "POST":
+5.         first = request.POST.get("first_name", "").strip()
+6.         last = request.POST.get("last_name", "").strip()
+7. 8.         if not first or not last:
+9.             error = "Les deux champs sont obligatoires."
+10.         else:
+11.             Person.objects.create(first_name=first, last_name=last)
+12.             return redirect("person_list")
+13. 14.     return render(request, "myapp/person_create.html", {"error": error})
+Lig.5 : strip élimine les espaces au début et à la fin, et refuse les chaînes vides. L’attribut HTML required améliore l’expérience utilisateur, mais ne remplace pas la validation côté serveur. 
+
+
+🛟La nouvelle version introduit trois notions.
+1. La valeur par défaut
+request.POST.get("first_name", "")
+Si la clé first_name n'est pas présente, la méthode get() renvoie une chaîne vide au lieu de None.
+2. Le nettoyage des espaces
+.strip()
+Cette méthode supprime les espaces au début et à la fin de la chaîne. Ainsi, une saisie composée uniquement d'espaces est considérée comme vide.
+3. La validation
+if not first or not last:
+Si le prénom ou le nom est vide, Django prépare un message d'erreur et ne crée pas la personne.
+Dans le cas contraire, l'enregistrement est effectué, puis l'utilisateur est redirigé vers la liste.
+
+
+  Modifier le template
+Dans   person_cre
+ate.html, ajoutez l'affichage du message d'erreur et l'attribut required aux champs.
+
+
+  
+myapp\templates\myapp\person_create.html
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <title>Créez une personne</title>
+6. </head>
+7. <body>
+8. 9.     <h1>Créer une personne</h1>
+10. 11.     {% if error %}
+12.         <p style="color:red;">{{ error }}</p>
+13.     {% endif %}
+14. 15.     <form method="post">
+16.         {% csrf_token %}
+17. 18. <p>
+19.     <label for="first_name">Prénom :</label><br>
+20.     <input
+21.         type="text"
+22.         id="first_name"
+23.         name="first_name"
+24.         placeholder="Prénom"
+25.         required
+26.     >
+27. </p>
+28. 29. 30. <p>
+31.     <label for="last_name">Nom :</label><br>
+32.     <input
+33.         type="text"
+34.         id="last_name"
+35.         name="last_name"
+36.         placeholder="Nom"
+37.         required
+38.     >
+39. </p>
+40. 41.         <button type="submit">Créer</button>
+42.     </form>
+43. 44.     <p>
+45.         <a href="{% url 'person_list' %}">&laquo; Retour à la liste</a>
+46.     </p>
+47. 48. </body>
+49. </html>
+
+
+Lig. 11 : Le test {% if error %} permet d'afficher le message uniquement lorsqu'une erreur est présente.
+Lig. 25,37 : L'attribut required améliore le confort d'utilisation, tandis que la validation dans la vue garantit que les données ne sont pas enregistrées si les deux champs ne sont pas renseignés.
+
+
+👩🏼‍🎓comprendre le cheminement des données
+ Finalement, il est important de comprendre le cheminement d'une adresse ! 
+🛟Lors de l'affichage de la liste, le cheminement est le suivant :
+💻Navigateur → URL → Vue → Modèle → Base de données → Template
+   ← HTML
+
+
+🛟Lors de la création d'une personne :
+💻Formulaire HTML → POST → Vue → Validation → Modèle → Base de données 
+ ← HTML  ← Redirection
+
+
+Nous avons ainsi découvert le rôle des principaux composants d'une application Django :
+* URL : détermine quelle vue doit être appelée.
+* Vue : traite la requête et organise le travail.
+* Modèle : permet d'accéder aux données.
+* Template : génère le HTML affiché dans le navigateur.
+* Base de données : conserve les données entre les requêtes.
+
+
+🚀Dans cette première version, nous avons écrit manuellement les vues et le formulaire pour comprendre leur fonctionnement.
+🥷🏼La prochaine étape consistera à simplifier ce code en utilisant les formulaires Django, puis les vues génériques ListView et CreateView.

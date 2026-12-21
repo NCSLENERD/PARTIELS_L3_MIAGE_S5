@@ -1,0 +1,11 @@
+# Une proposition pour le DS
+2024-10-15 (maj 2024-10-15) https://dupontl3.blogspot.com/2024/10/une-proposition-pour-le-ds.html
+
+Une meilleurs structuration par modules
+Un rendu tableau mieux structuré.
+
+Un ajout de bilan en Footer
+
+LINKS:
+https://github.com/dupontdenis/taux.git
+https://dupontdenis.github.io/taux/

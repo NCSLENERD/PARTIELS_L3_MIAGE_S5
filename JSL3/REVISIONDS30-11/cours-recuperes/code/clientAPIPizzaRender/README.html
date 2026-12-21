@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <title>Client API Pizza</title>
+            <style>
+/* From extension vscode.github */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+.vscode-dark img[src$=\#gh-light-mode-only],
+.vscode-light img[src$=\#gh-dark-mode-only],
+.vscode-high-contrast:not(.vscode-high-contrast-light) img[src$=\#gh-light-mode-only],
+.vscode-high-contrast-light img[src$=\#gh-dark-mode-only] {
+	display: none;
+}
+
+</style>
+            
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/markdown.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/highlight.css">
+<style>
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif;
+                font-size: 16px;
+                line-height: 1.6;
+            }
+        </style>
+        <style>
+.task-list-item {
+    list-style-type: none;
+}
+
+.task-list-item-checkbox {
+    margin-left: -20px;
+    vertical-align: middle;
+    pointer-events: none;
+}
+</style>
+<style>
+:root {
+  --color-note: #0969da;
+  --color-tip: #1a7f37;
+  --color-warning: #9a6700;
+  --color-severe: #bc4c00;
+  --color-caution: #d1242f;
+  --color-important: #8250df;
+}
+
+</style>
+<style>
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-note: #2f81f7;
+    --color-tip: #3fb950;
+    --color-warning: #d29922;
+    --color-severe: #db6d28;
+    --color-caution: #f85149;
+    --color-important: #a371f7;
+  }
+}
+
+</style>
+<style>
+.markdown-alert {
+  padding: 0.5rem 1rem;
+  margin-bottom: 16px;
+  color: inherit;
+  border-left: .25em solid #888;
+}
+
+.markdown-alert>:first-child {
+  margin-top: 0
+}
+
+.markdown-alert>:last-child {
+  margin-bottom: 0
+}
+
+.markdown-alert .markdown-alert-title {
+  display: flex;
+  font-weight: 500;
+  align-items: center;
+  line-height: 1
+}
+
+.markdown-alert .markdown-alert-title .octicon {
+  margin-right: 0.5rem;
+  display: inline-block;
+  overflow: visible !important;
+  vertical-align: text-bottom;
+  fill: currentColor;
+}
+
+.markdown-alert.markdown-alert-note {
+  border-left-color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-note .markdown-alert-title {
+  color: var(--color-note);
+}
+
+.markdown-alert.markdown-alert-important {
+  border-left-color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-important .markdown-alert-title {
+  color: var(--color-important);
+}
+
+.markdown-alert.markdown-alert-warning {
+  border-left-color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-warning .markdown-alert-title {
+  color: var(--color-warning);
+}
+
+.markdown-alert.markdown-alert-tip {
+  border-left-color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-tip .markdown-alert-title {
+  color: var(--color-tip);
+}
+
+.markdown-alert.markdown-alert-caution {
+  border-left-color: var(--color-caution);
+}
+
+.markdown-alert.markdown-alert-caution .markdown-alert-title {
+  color: var(--color-caution);
+}
+
+</style>
+        
+        </head>
+        <body class="vscode-body vscode-light">
+            <span id="markdown-mermaid" aria-hidden="true" data-config="{&quot;darkModeTheme&quot;:&quot;vscode&quot;,&quot;lightModeTheme&quot;:&quot;vscode&quot;,&quot;maxTextSize&quot;:50000,&quot;clickDrag&quot;:&quot;alt&quot;,&quot;showControls&quot;:&quot;onHoverOrFocus&quot;,&quot;resizable&quot;:true,&quot;maxHeight&quot;:&quot;&quot;}"></span>
+				<h1 id="client-api-pizza">Client API Pizza</h1>
+<p>Cette application affiche et filtre les pizzas en interrogeant une API distante depuis le navigateur. L'URL de l'API est définie dans <code>app.mjs</code> : <code>https://pizzaapi-2.onrender.com/api/pizzas/</code>.</p>
+<h2 id="lancer-le-client-avec-live-server">Lancer le client avec Live Server</h2>
+<ol>
+<li>Ouvrez le dossier du projet dans Visual Studio Code.</li>
+<li>Installez l'extension <strong>Live Server</strong> si elle n'est pas déjà présente.</li>
+<li>Ouvrez <code>index.html</code>, puis cliquez sur <strong>Go Live</strong> dans la barre d'état (ou faites un clic droit sur le fichier et choisissez <strong>Open with Live Server</strong>).</li>
+<li>La page s'ouvre dans le navigateur. La liste des pizzas est chargée depuis l'API distante ; cliquez sur une pizza pour afficher son détail ou utilisez le formulaire pour filtrer.</li>
+</ol>
+<p>Live Server sert uniquement les fichiers du client en local. Il ne lance pas l'API : une connexion Internet est nécessaire pour accéder à l'API distante.</p>
+<h2 id="tester-lapi-sans-client">Tester l'API sans client</h2>
+<p>Il est aussi possible d'appeler directement l'API, sans lancer l'application ni installer de client. Ouvrez simplement une URL dans un navigateur : la réponse est renvoyée au format JSON.</p>
+<ul>
+<li>Recherche avec 🐷 ou 🍅 : <a href="https://pizzaapi-2.onrender.com/api/pizzas/?ingredients=%F0%9F%90%B7,%F0%9F%8D%85&amp;mode=or">https://pizzaapi-2.onrender.com/api/pizzas/?ingredients=🐷,🍅&amp;mode=or</a></li>
+<li>Recherche avec 🐷 et 🍅 : <a href="https://pizzaapi-2.onrender.com/api/pizzas/?ingredients=%F0%9F%90%B7,%F0%9F%8D%85&amp;mode=and">https://pizzaapi-2.onrender.com/api/pizzas/?ingredients=🐷,🍅&amp;mode=and</a></li>
+</ul>
+<p>Le paramètre <code>ingredients</code> accepte plusieurs noms séparés par des virgules. En mode <code>or</code>, une pizza est retenue si elle contient au moins l'un des ingrédients demandés. En mode <code>and</code>, elle doit contenir tous les ingrédients demandés. Sans paramètre <code>mode</code>, l'API utilise <code>or</code> par défaut. Les emojis peuvent être saisis directement dans l'URL ; le navigateur les encode lors de l'envoi.</p>
+<p>La même requête peut être faite dans un terminal avec <code>curl</code> :</p>
+<pre><code class="language-bash">curl -G <span class="hljs-string">&#x27;https://pizzaapi-2.onrender.com/api/pizzas/&#x27;</span> \
+	--data-urlencode <span class="hljs-string">&#x27;ingredients=🐷,🍅&#x27;</span> \
+	--data-urlencode <span class="hljs-string">&#x27;mode=or&#x27;</span>
+
+curl -G <span class="hljs-string">&#x27;https://pizzaapi-2.onrender.com/api/pizzas/&#x27;</span> \
+	--data-urlencode <span class="hljs-string">&#x27;ingredients=🐷,🍅&#x27;</span> \
+	--data-urlencode <span class="hljs-string">&#x27;mode=and&#x27;</span>
+</code></pre>
+<h2 id="dépannage">Dépannage</h2>
+<p>Si les données ne s'affichent pas, vérifiez la connexion Internet et consultez la console du navigateur. Si le navigateur signale une erreur CORS, l'API distante doit autoriser les requêtes provenant de l'adresse locale utilisée par Live Server ; ce réglage se fait côté API, pas dans Live Server.</p>
+
+            
+            
+        </body>
+        </html>

@@ -1,0 +1,173 @@
+﻿Snippet : VS code p.
+Objectif 
+Devenir un fainéant. C'est cool !
+  
+ 
+
+
+Contexte
+Vous voulez afficher une valeur dans la console !
+Aucun problème, il vous suffit d'écrire :
+1. const x = 2;
+2. console.log(`x = ${x}`)
+Même chose pour l'écriture d'une boucle, il vous suffit d'écrire le code
+1. for (let index = 0; index < array.length; index++) {
+2.   const element = array[index];
+3. }
+Et si on arrêtait de taper ce code de base 100 fois par heure !
+  SuperDupont à la rescousse !
+Regardez comment SuperDupont arrive à ecrire le code d'une boucle sans jamais taper son code. 
+Il utilise son éditeur préféré VisualStudio Code    et les snippets ! 
+  
+
+Nous allons apprendre à créer des snippets permettant l'auto-complétion ! 
+Voici un exemple, où for puis ↹ (tab) est remplacé par la syntaxe d'une boucle.
+
+
+	auto-complétion
+	for puis ↹ (tab)
+	for (let index = 0; index < array.length; index++) {
+  const element = array[index];
+  
+}
+
+
+	________________
+
+
+Découvrez les snippets
+  
+
+	En quoi VS code peut me simplifier la vie ! Les "snippets" vont me faire gagner un temps fou !
+Allez dans préférence->extraits utilisateur ( user snippet )
+	  
+
+Lisez le code mis en commentaire.
+Création d'un snippet global
+1. "Print to console": {
+2.         "scope": "javascript,typescript",
+3.         "prefix": "cl",
+4.         "body": [
+5.             "console.log(`${2:name} = ${${1:value}}`);",
+6.             "$0"
+7.         ],
+8.         "description": "Log output to console"
+9.     }
+
+
+Comme indiqué dans les commentaire les valeurs 1,2 ... représentent les numéros de Tabulation ↹ .
+  
+
+
+
+Une fois enregistré, votre code vous permet de tapez dans un fichier javascript cl puis ↹ (tab)
+
+
+Voici une simulation de l'utilisation du snippet dans un fichier test.js.
+  
+
+	
+
+	Création d'un raccourcis clavier
+Allez dans préférence-> raccourcis clavier -> ouvrir les raccourcis clavier (en haut à droite)
+  
+
+  
+
+
+
+Tapez une combinaison de touche ctrl+shift+q (par exemple)
+  
+
+	ctrl+shift+q
+	Ecrivez ensuite le code du raccourcis
+1. {
+2.       "key": "ctrl+shift+q",
+3.       "command": "editor.action.insertSnippet",
+4.       "when": "editorTextFocus",
+5.       "args": {
+6.         "name" : "Print to console"
+7.       }
+8.   }
+Lig: 6 : "name" est le nom donné à votre snipper.
+Passons maintenant à l'écriture d'un snippet dont le nom correspond au nom du raccourci clavier : "Print to console".
+1.   "Print to console": {
+2.         "scope": "javascript,typescript",
+3.         "prefix": "cl",
+4.         "body": [
+5.             "console.${2|log,table|}(${TM_SELECTED_TEXT: `${1:value}`})",
+6.            "${0}"
+7.         ],
+8.         "description": "Log output to console"
+9.     }
+Explication du code : ${TM_SELECTED_TEXT: `${1:value}`}
+👉Vous affichez soit :
+la sélection TM_SELECTED_TEXT soit 
+le curseur avec comme placeholder value.
+
+
+Explication du code :${2|log,table,error,dir|}
+👉Vous pourrez ajouter les consoles de error et dir. Ces options apparaîtront lorsque vous utiliserez votre tabulation.
+  
+
+En action
+Sélectionnez le code que vous voulez afficher puis tapez ctrl+shift+q
+  
+
+Notez que vous pouvez toujours sélectionner le code que vous voulez afficher  puis tapez cl !
+Vous pouvez également tapez cl↹ sans sélection !
+Last snippet !
+Ajouter un autre snippet à la suite 
+1. {...}
+2.         "console.time": {
+3.                 "scope": "javascript,typescript",
+4.                 "prefix": "ct",
+5.                 "body": [
+6.                         "console.time('$1')",
+7.                         "${TM_SELECTED_TEXT: $2}",  
+8.                         "console.timeEnd('$1')",
+9.                         "$0",
+10.                 ],
+11.                 "description": "wrap selection with console.time"
+12.         }
+Lig. 6 : Ajoute le code sélectionné TM_SELECTED_TEXT ou le curseur $2.
+Lig. 7 : Vous réutilisez $1 pour placer un second curseur ! 
+En action
+Sélectionnez le code que vous voulez encadrer par console.time et console.timeEnd
+puis tapez ct
+  
+
+Je vous laisse écrire  et tester un dernier "snippet"
+1. "Print to console": {
+2.     "scope": "javascript,typescript",
+3.     "prefix": "cl",
+4.     "body": [
+5.         "console.${3|log,info,error,table|}(`${2:info} = ${${TM_SELECTED_TEXT:${1:value}}}`)",
+"$0"
+6.     ],
+7.     "description": "Log output to console"
+8. }
+Conclusion
+C'est sur ce même principe que vous pourrez installer des extensions pour des langages.
+Voici ce qu'il est proposé par DigitalBrainstem.javascript-ejs-support
+  
+
+Une fois installé, créez un fichier .ejs et tapez ctrl space pour voir les snippets disponibles.
+
+
+  
+
+	ctrl space
+	
+
+
+
+
+
+
+
+
+
+  
+
+	EJS TAG For Loop

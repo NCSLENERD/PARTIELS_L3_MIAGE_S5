@@ -1,0 +1,8 @@
+# Rappels : 
+2026-11-16 ['https://dupontl3.blogspot.com/2026/11/preparation-au-ds.html']
+
+
+ ORM en action : foreignkey 
+
+LINKS:
+https://docs.google.com/document/d/1ew4veR7WVJhwOEm6_nOGLbIERe311xQ56cqprl_Dxhs/edit?usp=sharing

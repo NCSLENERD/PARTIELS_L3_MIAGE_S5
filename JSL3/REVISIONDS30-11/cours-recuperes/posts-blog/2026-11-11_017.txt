@@ -1,0 +1,26 @@
+# client-api-fallback-json
+2026-11-11 ['https://dupontl3.blogspot.com/2026/11/client-api-fallback-json.html']
+
+
+
+✅ code : https://github.com/dupontdenis/client-api-fallback-json.git
+
+👨‍🎓Learn HOW TO
+
+1️⃣ Mise en cache
+
+https://github.com/dupontdenis/client-api-fallback-json/blob/master/api/ingredients.mjs
+
+2️⃣ On essaie d'abord l'API. Si cela échoue un utilse un fichier JSON local ! 
+
+
+
+LINKS:
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh4tOPmIvTDkxE0pCQaN4zw1t__1cWhMwhKI51mWz6lWlz5XuwQ2kOvdot4ikHRur58F98cUH6wAr6F2ViEHsf1Ocho2mYo4yhl4DWZ80cSWzkCCj6LTAhS9z9-ASZC3LvSVMPpTmIlPp-KEx68HlQoSB4nHSGuBxmA7WapQJz3nwZbUn9LlvUs2gUTuYXr/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh4tOPmIvTDkxE0pCQaN4zw1t__1cWhMwhKI51mWz6lWlz5XuwQ2kOvdot4ikHRur58F98cUH6wAr6F2ViEHsf1Ocho2mYo4yhl4DWZ80cSWzkCCj6LTAhS9z9-ASZC3LvSVMPpTmIlPp-KEx68HlQoSB4nHSGuBxmA7WapQJz3nwZbUn9LlvUs2gUTuYXr/s1600/image.png
+https://github.com/dupontdenis/client-api-fallback-json.git
+https://github.com/dupontdenis/client-api-fallback-json/blob/master/api/ingredients.mjs
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgduBs1GaYmol0bCRNz-fTEZnIVCnWDmwvlfHiHRAQFVclxsEJDNMTHFMgkxt1Ub1tP-UnhcLM255cJNv-wdePKpW-BDYjvfqpJXx-AKs27jqnQLRpRBEiEtpi8xS-zILRCIVnsdabKKWNszJVtcB9n8u4i9gniAHFpJOuF-Imf7DMK8G1d9pDmunCjEtd7/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgduBs1GaYmol0bCRNz-fTEZnIVCnWDmwvlfHiHRAQFVclxsEJDNMTHFMgkxt1Ub1tP-UnhcLM255cJNv-wdePKpW-BDYjvfqpJXx-AKs27jqnQLRpRBEiEtpi8xS-zILRCIVnsdabKKWNszJVtcB9n8u4i9gniAHFpJOuF-Imf7DMK8G1d9pDmunCjEtd7/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjbK0W6L3FLsUgI-kCyNvSCHKlFngEbxnwjf_zAI0XRaE4zvLJiSqO5h299AOcyDqxmI8P6vg9CgjWf8BX7z4etUQT0v0F6JHbxfQiAMSzfgZKe0JodYIP9mNJkPzFs3uTJnG9ezTiHYpum6b0alAdc8AOKB96Ui3dirwlqmlugmpc4AwE2XGtfBQtV0DX_/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjbK0W6L3FLsUgI-kCyNvSCHKlFngEbxnwjf_zAI0XRaE4zvLJiSqO5h299AOcyDqxmI8P6vg9CgjWf8BX7z4etUQT0v0F6JHbxfQiAMSzfgZKe0JodYIP9mNJkPzFs3uTJnG9ezTiHYpum6b0alAdc8AOKB96Ui3dirwlqmlugmpc4AwE2XGtfBQtV0DX_/w278-h149/image.png

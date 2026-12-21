@@ -1,0 +1,202 @@
+﻿Les méthodes sur Object
+L'objectif est de comprendre l'utilisation des méthodes Object.* 
+* Object.groupBy
+* Object.entries
+* Object.keys
+* Object.values
+* Object.fromEntries
+
+
+Object.groupBy
+Object.groupBy regroupe un tableau selon un critère.
+Object.groupBy() prend un tableau et le découpe en sous‑groupes selon une fonction.
+
+
+🪛En action
+1. const mots = ["pomme", "poire", "banane", "abricot", "cerise", "café"];
+2. const groupes = Object.groupBy(mots, mot => mot[0].toUpperCase());
+Résultat :
+{
+  P: ["pomme", "poire"],
+  B: ["banane"],
+  A: ["abricot"],
+  C: ["cerise", "café"]
+}
+
+
+Object.entries()
+Object.entries() transforme un objet en tableau de paires [clé, valeur]
+🪛En action
+1. const mots = ["pomme", "poire", "banane", "abricot", "cerise", "café"];
+2. const groupes = Object.groupBy(mots, mot => mot[0]);
+3. for (const [lettre, liste] of Object.entries(groupes)) {
+4.   console.log(`Lettre : ${lettre} → ${liste.length} mots`);
+5. }
+Object.entries(obj) transforme un objet en tableau, l'idée est de boucler sur un objet avec for...of. 
+Lig.3 : { p: ["pomme", "poire"], b: ["banane"], …}.Chaque élément est une paire ["clé", valeur]. [lettre, liste] déstructure la paire : lettre reçoit la clé (ex : "p") et liste reçoit la valeur (ex : ["pomme", "poire"]).
+Résultat :
+Lettre : p → 2 mots
+Lettre : b → 1 mots
+Lettre : a → 1 mots
+Lettre : c → 2 mots
+
+
+Les étapes 
+Voici en étapes le résumé des actions.
+["pomme", "poire", "banane", "abricot", "cerise", "café"];
+	Object.entries(groupes)
+        ↓
+	[
+  ["p", ["pomme", "poire"]],
+  ["b", ["banane"]],
+  ["a", ["abricot"]],
+  ["c", ["cerise", "café"]]
+]
+	Boucle :
+for ([clé, valeur] of entries)
+↓
+	→ clé = "p"
+→ valeur = ["pomme", "poire"]
+…
+	
+
+Object.keys/values
+Object.keys permet de récupérer les clés. et Object.values permet de récupérer les valeurs.
+
+
+🪛En action
+const mots = ["pomme", "poire", "banane", "abricot", "cerise", "café"];
+const groupes = Object.groupBy(mots, mot => mot[0]);
+console.log(Object.keys(groupes));
+ Résultat
+["p", "b", "a", "c"]
+
+
+🪛En action
+const mots = ["pomme", "poire", "banane", "abricot", "cerise", "café"];
+const groupes = Object.groupBy(mots, mot => mot[0].toUpperCase());
+console.log(Object.values(groupes));
+Résultat
+[
+  ["pomme", "poire"],
+  ["banane"],
+  ["abricot"],
+  ["cerise", "café"]
+]
+Les étapes 
+Voici en étapes le résumé des actions.
+groupes =
+{
+  p: ["pomme", "poire"],
+  b: ["banane"],
+  a: ["abricot"],
+  c: ["cerise", "café"]
+}
+	Object.keys(groupes)
+  ↓
+	Object.values(groupes)
+  ↓
+	→ ["p", "b", "a", "c"]
+	→ [
+     ["pomme", "poire"],
+     ["banane"],
+     ["abricot"],
+     ["cerise", "café"]
+   ]
+	
+
+Réflexions
+Pourquoi groupBy, entries, keys, values sont des méthodes de Object et non du tableau (Array).
+groupBy
+Le résultat de groupBy n’est pas un tableau, mais un objet avec des clés dynamiques. Ce n'est pas un tableau
+
+
+ entries, keys, values 
+Elles servent à lire un objet, pas un tableau. Les méthodes qui manipulent  l'objet (keys, values, entries) sont logiquement sur Object.
+
+
+🥷🏿groupBy crée un objet, donc on utilise les méthodes de Object pour le parcourir.
+Les tableaux ont leurs propres méthodes (map, filter, etc.), mais pas keys, values ou entries.
+
+
+En action
+🚀Avec Object.groupBy(), on peut regrouper un tableau selon n’importe quel critère : genre, année, première lettre, longueur… !
+
+
+Analyser le code suivant.
+1. const films = [
+2. 3.   { titre: "Inception", genre: "SF", note: 9, annee: 2010 },
+4.   { titre: "Titanic", genre: "Romance", note: 8, annee: 1997 },
+5.   { titre: "Interstellar", genre: "SF", note: 10, annee: 2014 },
+6.   { titre: "Le Roi Lion", genre: "Animation", note: 9, annee: 1994 },
+7.   { titre: "Avatar", genre: "SF", note: 7, annee: 2009 },
+8.   { titre: "Gladiator", genre: "Action", note: 8, annee: 2000 },
+9.   { titre: "Matrix", genre: "SF", note: 9, annee: 1999 },
+10.   { titre: "Blade Runner 2049", genre: "SF", note: 8, annee: 2017 },
+11.   { titre: "La La Land", genre: "Romance", note: 8, annee: 2016 },
+12.   { titre: "Shrek", genre: "Animation", note: 8, annee: 2001 },
+13.   { titre: "Dune", genre: "SF", note: 8, annee: 2021 },
+14.   { titre: "Forrest Gump", genre: "Romance", note: 10, annee: 1994 },
+15.   { titre: "Mad Max: Fury Road", genre: "Action", note: 9, annee: 2015 },
+16.   { titre: "Seven", genre: "Thriller", note: 9, annee: 1995 },
+17. ];
+18. 19. const categoriser = (rate) => {
+20.   if (rate <= 0.072) return "VeryRare"; // 1 / 15
+21.   if (rate <= 0.15) return "Rare"; // 2 / 15
+22.   if (rate <= 0.25) return "Medium"; // 3–4 / 15
+23.   if (rate <= 0.35) return "Frequent"; // 5 / 15
+24.   return "Dominant"; // 6+ / 15
+25. };
+26. 27. function analyzeByKey(items, key) {
+28.   const total = items.length;
+29. 30.   const occur = Object.groupBy(items, (item) => item[key]);
+31. 32.   const map = new Map();
+33. 34.   for (const [value, list] of Object.entries(occur)) {
+35.     const count = list.length;
+36.     const rate = Number((count / total).toFixed(4));
+37. 38.     map.set(value, {
+39.       value,
+40.       count,
+41.       rate,
+42.       category: categoriser(rate),
+43.       items: list,
+44.     });
+45.   }
+46. 47.   return [...map.values()];
+48. }
+49. 50. const data = analyzeByKey(films, "genre");
+51. console.log(data);
+
+
+Annexe
+Object.entries() → transforme un objet → tableau de paires
+Object.fromEntries() → transforme un tableau de paires → objet
+
+
+🪛En action
+const mots = ["pomme", "poire", "banane", "abricot", "cerise", "café"];
+const groupes = Object.groupBy(mots, mot => mot[0]);
+const entries = Object.entries(groupes);
+const reconstruire = Object.fromEntries(entries);
+résultat
+{
+  p: ["pomme", "poire"],
+  b: ["banane"],
+  a: ["abricot"],
+  c: ["cerise", "café"]
+}
+🥷🏿Ainsi fromEntries est l’inverse exact de entries.
+
+
+🪛En action
+1. const mots = ["pomme", "poire", "banane", "abricot", "cerise", "café"];
+2. 3. // 1. Construire un Map
+4. const map = new Map();
+5. 6. for (const mot of mots) {
+7.   const lettre = mot[0];
+8.   if (!map.has(lettre)) map.set(lettre, []);
+9.   map.get(lettre).push(mot);
+10. }
+11. 12. // 2. Convertir le Map en objet
+13. const obj = Object.fromEntries(map);
+14. 15. console.log(obj);

@@ -1,0 +1,10 @@
+# Révision examen : ORM
+2026-11-14 ['https://dupontl3.blogspot.com/2026/11/rappels-orm.html']
+
+
+ 
+Rappels :
+ORM en action
+
+LINKS:
+https://docs.google.com/document/d/1DvbpF2H8SSp0HgGQBLSe_Jd4qcujLjBPE6rVHY2VMJA/edit?usp=sharing

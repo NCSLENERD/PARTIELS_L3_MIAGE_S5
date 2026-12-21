@@ -1,0 +1,27 @@
+# DS revision : Client-api-fallback-json
+2026-11-16 ['https://dupontl3.blogspot.com/2026/11/ds-revision-client-api-fallback-json.html']
+
+
+
+JS de base
+
+DS JS de base
+
+👨‍🎓En action
+
+Le client API
+
+✅ code : https://github.com/dupontdenis/client-api-fallback-json.git
+
+En action : https://dupontdenis.github.io/client-api-fallback-json/
+
+https://docs.google.com/document/d/1RnKTocdYkHCcllfxArSRv4bnOapvSXhwO0iYuFYtmy0/edit?usp=sharing
+
+LINKS:
+https://docs.google.com/document/d/1RnKTocdYkHCcllfxArSRv4bnOapvSXhwO0iYuFYtmy0/edit?usp=sharing
+https://dupontdenis.github.io/DS-demo/
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjTpjKgKKY8r5E5HXny1h-EyMvaMNdPOHLSn9Xyb_biVZk8LQP-a_8BucnzwZrjExvFwrxoxxgNNlZu7dVtnCxIwsdS06wPz3EzKD9C0nCTk0auKIOL5_ThIjoMqqVJmBzb7CDfu1TyFzqIauMHOZ-7yFLvY5L1mKlkmb8Hks2SYw6Mj4P_umx-ZepQnnI/s1600/image.png
+https://dupontdenis.github.io/client-api-fallback-json/
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh4tOPmIvTDkxE0pCQaN4zw1t__1cWhMwhKI51mWz6lWlz5XuwQ2kOvdot4ikHRur58F98cUH6wAr6F2ViEHsf1Ocho2mYo4yhl4DWZ80cSWzkCCj6LTAhS9z9-ASZC3LvSVMPpTmIlPp-KEx68HlQoSB4nHSGuBxmA7WapQJz3nwZbUn9LlvUs2gUTuYXr/s1600/image.png
+https://github.com/dupontdenis/client-api-fallback-json.git
+https://dupontdenis.github.io/client-api-fallback-json/

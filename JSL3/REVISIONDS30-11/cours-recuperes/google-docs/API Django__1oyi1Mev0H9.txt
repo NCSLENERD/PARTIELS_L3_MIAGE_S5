@@ -1,0 +1,209 @@
+﻿API Django                                                                                            P-3 REST p.
+Introduction aux API web avec Django REST Framework
+
+
+Partie 3
+________________
+
+
+6. Construire l'API avec Django REST Framework
+Pour construire une API en lecture seule, nous allons utiliser quatre éléments.
+1.   Le modèle
+2. Le serializer
+3.   La vue
+4.   La route
+Le modèle définit les données stockées dans la base.
+  
+
+Le modèle est déjà construit  API Django : Partie 2
+Le serializer transforme les objets Django en données adaptées à l'échange, ici au format   JSON.
+  
+
+La vue traite la requête HTTP et prépare la réponse.
+  
+
+La route associe une URL à la vue correspondante.
+  
+
+🛟Revenons pour comprendre où interviennent ces éléments au parcours d'une requête.
+Une requête part du client ⇆ pour revenir au client.
+Client → 4. URL → 3. Vue → 1. Modèle → 2. Serializer → Réponse JSON Client
+Le client (dans notre cas un navigateur) envoie une requête HTTP (par exemple : donnez moi la liste des pizzas)
+→ L'URL va trouver le code Python à exécuter par la vue.
+→ La vue traite la requête et récupère les données stockées dans la base.
+→ Le modèle a pour rôle de récupérer les données
+→ Le sérializer transforme le format des données pour les préparer aux transferts.
+Le client reçoit les données ←
+  
+
+🪛Nous allons construire les éléments de notre API pizza dans cet ordre. Je rappelle que le modèle est déjà défini.
+6.1. Créer le serializer  
+Créez le fichier   pizzas/serializers.py ajoutez le code : 
+from rest_framework import serializers
+from .models import Pizza
+
+
+
+
+class PizzaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pizza
+        fields = ["id", "name", "ingredients"]
+
+
+
+
+
+🥷🏼ModelSerializer permet de construire un serializer à partir d'un modèle Django.
+Dans la classe interne Meta[1] :
+   * model = Pizza indique le modèle concerné ;
+   * fields précise les champs que nous voulons exposer dans l'API.
+Nous choisissons explicitement l'identifiant, le nom et les ingrédients[2].
+👩🏼‍🎓Le serializer ne remplace pas le modèle. Le modèle décrit les données enregistrées en base, tandis que le serializer détermine leur représentation dans l'API.
+
+
+6.2. Créer   la vue qui renvoie toutes les pizzas
+Ouvrez   pizzas/views.py et ajoutez :
+   1. from rest_framework.views import APIView
+   2. from rest_framework.response import Response
+   3.    4. from .models import Pizza
+   5. from .serializers import PizzaSerializer
+   6.    7. class PizzaListApi(APIView):
+   8.     def get(self, request):
+   9.         pizzas = Pizza.objects.all()
+   10.         serializer = PizzaSerializer(pizzas, many=True)
+   11.         return Response(serializer.data)
+
+
+La méthode get() est appelée pour traiter une requête GET.
+🛟Examinons les étapes de la méthode : get()
+pizzas = Pizza.objects.all()
+Cette instruction récupère toutes les pizzas de la base de données.
+serializer = PizzaSerializer(pizzas, many=True)
+Nous demandons au serializer de préparer la représentation des objets.
+L'option many=True est nécessaire parce que nous traitons plusieurs pizzas. Pour un seul objet, nous ne l'utiliserons pas.
+return Response(serializer.data)
+La réponse contient les données préparées par le serializer. Django REST Framework se charge de produire une réponse HTTP adaptée.
+6.3. Créer   la vue qui renvoie une seule pizza
+Nous voulons également pouvoir consulter une pizza à partir de son nom.
+Ajoutez dans le même fichier    pizzas/views.py :
+   1. class PizzaDetailByNameApi(APIView):
+   2.     def get(self, request, name):
+   3.         try:
+   4.             pizza = Pizza.objects.get(name=name)
+   5.         except Pizza.DoesNotExist:
+   6.             return Response(
+   7.                 {"error": "Pizza not found"},
+   8.                 status=404
+   9.             )
+   10.         serializer = PizzaSerializer(pizza)
+   11.         return Response(serializer.data)
+Le paramètre name sera extrait de l'URL.
+La méthode get() recherche la pizza correspondante. Si elle n'existe pas, la vue renvoie une réponse avec le statut HTTP 404, qui signifie que la ressource n'a pas été trouvée.
+Dans le cas contraire, nous sérialisons un seul objet. Il n'est donc pas nécessaire d'utiliser many=True.
+Finalement la vue    pizzas/views.py est définie
+from rest_framework.views import APIView
+from rest_framework.response import Response
+
+
+from .models import Pizza
+from .serializers import PizzaSerializer
+
+
+class PizzaListApi(APIView):
+    def get(self, request):
+        pizzas = Pizza.objects.all()
+        serializer = PizzaSerializer(pizzas, many=True)
+        return Response(serializer.data)
+
+
+
+
+class PizzaDetailByNameApi(APIView):
+    def get(self, request, name):
+        try:
+            pizza = Pizza.objects.get(name=name)
+        except Pizza.DoesNotExist:
+            return Response(
+                {"error": "Pizza not found"},
+                status=404
+            )
+
+
+        serializer = PizzaSerializer(pizza)
+        return Response(serializer.data)
+
+6.4. Déclarer les   routes de l'application
+Créez le fichier   pizzas/urls.py :
+from django.urls import path
+from .views import PizzaListApi, PizzaDetailByNameApi
+
+
+
+
+urlpatterns = [
+    path("pizzas/", PizzaListApi.as_view()),
+    path(
+        "pizzas/<str:name>/",
+        PizzaDetailByNameApi.as_view()
+    ),
+]
+
+La première   route "pizzas/" correspond à la liste des pizzas.
+La seconde   "pizzas/<str:name>/" contient un paramètre dynamique : <str:name>. Django transmettra sa valeur à la méthode get() sous le nom name.
+
+
+🛟Pourquoi utilisons-nous as_view() ?
+PizzaListApi et PizzaDetailByNameApi sont des classes. Django attend une vue qu'il peut appeler pour traiter la requête. La méthode as_view() fournit le mécanisme qui permet d'utiliser ces classes dans les routes Django.
+
+
+6.5. Rattacher les   routes au projet
+Ouvrez   pizzaproject/urls.py :
+from django.contrib import admin
+from django.urls import path, include
+
+
+
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/", include("pizzas.urls")),
+]
+
+La ligne suivante rattache les routes de notre application sous le préfixe /api/ :
+path("api/", include("pizzas.urls"))
+🛟Ainsi, la route pizzas/ définie dans l'application devient accessible à l'adresse /api/pizzas/.
+________________
+
+
+7. Tester l'API dans le navigateur
+Django REST Framework propose une interface de navigation de l'API. Elle permet de visualiser les réponses et de tester les requêtes disponibles.
+👑C'est absolument  génialissime ! 
+Testez l'API
+Lancez le serveur depuis le dossier contenant manage.py :
+>python manage.py runserver
+Ouvrez ensuite les URL suivantes dans votre navigateur.
+🍕Les pizzas
+Liste de toutes les pizzas : http://127.0.0.1:8000/api/pizzas/
+  
+
+🍅,🐷Détails d'une pizza
+Pour la 👑 queen : http://127.0.0.1:8000/api/pizzas/queen/
+  
+
+Détails de la pizza 🧀cheese : http://127.0.0.1:8000/api/pizzas/cheese/
+La racine localhost
+🚀La racine http://127.0.0.1:8000/ n'a pas été définie dans nos routes. Une erreur 404 à cette adresse est donc normale.
+  
+
+Dans notre cas, nous avons construit une API en lecture seule : nous pouvons consulter les pizzas, mais pas encore les créer, les modifier ou les supprimer à travers l'API.
+À retenir : Une API peut être testée directement dans un navigateur lorsqu'elle propose une requête GET. Nous allons maintenant apprendre à utiliser cette même API depuis un programme JavaScript.
+________________
+
+
+
+
+suite → API Django : partie 4
+________________
+[1] Meta est un nom conventionnel utilisé par Django et Django REST Framework pour définir des informations qui décrivent comment une autre classe doit fonctionner.
+[2] Pour inclure tous les champs du modèle Pizza, remplacez la liste des champs par "__all__"

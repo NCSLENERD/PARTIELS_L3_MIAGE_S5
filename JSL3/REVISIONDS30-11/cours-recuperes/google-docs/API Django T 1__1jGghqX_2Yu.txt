@@ -1,0 +1,118 @@
+﻿API Django                                                                                TD P.
+Afficher la liste des pizzas et consulter une fiche détaillée
+Cours : API Django  
+Introduction aux API Web avec Django REST Framework · Partie 6 · 
+
+
+Objectif
+Nous voulons construire une application web qui utilise notre API Django inspirée de https://dupontdenis.github.io/filmsGhibli_Vanilla/index.html
+
+
+🪛À partir de l’API Django REST Framework déjà réalisée, nous voulons créer une interface HTML qui permet :
+* d’afficher toutes les pizzas sous forme de cartes Bootstrap ;
+* de proposer un lien View Details → pour chaque pizza ;
+* d’ouvrir une page dédiée à une pizza ;
+* d’afficher ses ingrédients à partir des données JSON récupérées avec fetch().
+L’exercice permet de mettre en pratique trois opérations :
+1.  récupérer les données,
+2.  les transformer si nécessaire, 
+3. puis les afficher dans le HTML.
+  
+
+1. Vérifier les deux routes de l’API
+L’API doit permettre de récupérer la liste des pizzas et les informations d’une pizza particulière.
+Route
+	Résultat attendu
+	/api/pizzas/
+	Liste des pizzas au format JSON
+	/api/pizzas/1/
+	Détails de la pizza dont la clé primaire est 1
+	Adaptez le numéro 1 si nécessaire.
+2. Créer la page de liste
+Créer un 📁répertoire client.
+Dans le répertoire client, créez une page  index.html contenant une zone d’affichage des pizzas.
+La page doit :
+1. charger Bootstrap ;
+2. contenir un titre « Liste des pizzas » ;
+3. prévoir un conteneur pour les cartes ;
+4. charger le module JavaScript responsable de la récupération et de l’affichage.
+3. Récupérer et afficher les pizzas
+Créez un fichier   client/index.mjs.
+Travail demandé
+1. Utiliser fetch() pour récupérer les pizzas depuis /api/pizzas/.
+2. Convertir la réponse en JSON.
+3. Parcourir le tableau de pizzas.
+4. Générer une carte Bootstrap pour chaque pizza.
+5. Ajouter un lien View Details → vers la page pizza.html, en transmettant l’identifiant de la pizza dans l’URL.
+
+
+🛟Exemple de carte attendue :
+  
+
+🪛Le lien devra prendre cette forme :
+<a href="pizza.html?id=1">View Details →</a>
+
+
+Question 1. Pourquoi transmettre l’identifiant de la pizza dans l’URL plutôt que son nom ?
+Question 2. Quel est le rôle de response.json() après l’appel à fetch() ?
+
+
+4. Créer la page de détail
+Créez le fichier   client/pizza.html.
+Cette page doit comporter :
+* un titre « Détails de la pizza » ;
+* une zone d’affichage du nom de la pizza ;
+* une zone d’affichage des ingrédients ;
+* un lien permettant de revenir à la liste.
+Ajoutez le module JavaScript   pizza.mjs.
+5. Récupérer l’identifiant dans l’URL
+Dans   client/pizza.mjs, récupérez l’identifiant transmis par la page précédente.
+🛟Exemple d’URL : pizza.html?id=1
+La méthode   URLSearchParams permet de lire le paramètre id.
+1. function getPizzaIdFromUrl() {
+2.     const params = new URLSearchParams(window.location.search);
+3.     return params.get("id");
+4. }
+Question 3. Donnez la valeur que renvoie getPizzaIdFromUrl() lorsque l’URL est pizza.html?id=3.
+Question 4. Pourquoi cette fonction renvoie-t-elle une chaîne de caractères plutôt qu’un nombre ?
+6. Récupérer et afficher les détails
+À partir de l’identifiant obtenu, effectuez une requête vers l’API :
+/api/pizzas/1/
+Le travail demandé :
+1. récupérer l’identifiant ;
+2. construire l’URL de l’API ;
+3. appeler fetch() ;
+4. convertir la réponse en JSON ;
+5. afficher le nom et les ingrédients dans la page.
+Exemple de structure des données, à adapter à votre sérialiseur :
+1. {
+2.     "id": 1,
+3.     "name": "Pepperoni Pizza",
+4.     "ingredients": ["tomato", "mozzarella", "pepperoni"]
+5. }
+Question 5. Pourquoi la page de détail effectue-t-elle une nouvelle requête à l’API au lieu de réutiliser directement les données de la page de liste ?
+7. Gérer les erreurs
+Complétez le programme pour prendre en compte les situations suivantes :
+* la requête échoue ;
+* l’identifiant est absent de l’URL ;
+* la pizza demandée n’existe pas.
+Question 6. Pourquoi est-il utile de tester response.ok après un appel à fetch() ?
+Question 7. Que se passe-t-il si l’identifiant est absent et que le programme construit malgré tout une URL d’API ?
+8. Questions de synthèse
+Répondez aux questions suivantes.
+1. Quel est le rôle de Django REST Framework dans cette application ?
+2. Quel est le rôle de fetch() ?
+3. Quelle est la différence entre index.html et pizza.html ?
+4. Pourquoi utiliser deux routes d’API distinctes pour la liste et le détail ?
+5. Quel est le rôle des paramètres d’URL dans la navigation entre les pages ?
+6. Quelle est la différence entre les données JSON renvoyées par l’API et le HTML affiché dans le navigateur ?
+7. Pourquoi faut-il distinguer la récupération des données de leur affichage ?
+9. Pour aller plus loin
+* Ajouter un bouton de retour à la liste des pizzas.
+* Afficher un message si la liste est vide.
+* Présenter les ingrédients sous forme de liste HTML <ul> et <li>.
+* Ajouter un lien vers chaque détail sans écrire manuellement les identifiants.
+Bilan attendu : vous devez obtenir une page qui affiche les pizzas sous forme de cartes Bootstrap et une page distincte qui présente les détails de la pizza sélectionnée. Les données proviennent de l’API Django REST Framework et sont récupérées par JavaScript avec fetch().
+
+
+🛟Correction Solution TD API Django

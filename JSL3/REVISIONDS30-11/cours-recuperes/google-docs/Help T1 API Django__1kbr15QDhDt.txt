@@ -1,0 +1,922 @@
+﻿API Django :  T 1                                                         help p.
+Enoncé : API Django :  T 1
+Créer une API de pizzas et son interface JavaScript 
+  
+
+
+
+________________
+Résumé          
+
+
+	Travail demandé
+	👩🏼‍🎓Notions révisées
+	1. Modèle et données
+	Créer Pizza avec name, ingredients et image_url, puis remplir la base avec une commande seed_pizzas.
+	Modèles, migrations, ORM, données de test
+	2. API
+	Créer le sérialiseur et les routes de liste et de détail.
+	JSON, sérialisation, vues génériques, URLs
+	3. Liste des pizzas
+	Afficher une carte Bootstrap par pizza, avec son image et un lien de détail.
+	fetch(), async/await, DOM
+	4. Détail d'une pizza
+	Récupérer l'identifiant dans l'URL et afficher les ingrédients.
+	URLSearchParams, paramètres d'URL, requête individuelle
+	Nous pourrions modifier le modèle existant. Mais nous allons repartir d'un nouveau projet.
+
+
+Étape 1 — Créer le projet Django
+Nous allons utiliser le nom pizzaapi pour le projet et pizzas pour l'application.
+Dans PowerShell :
+mkdir pizzaapi
+cd pizzaapi
+code .
+
+
+
+
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+
+
+
+
+py -m pip install Django djangorestframework django-cors-headers
+
+
+django-admin startproject pizzaapi . (attention au .) 
+py manage.py startapp pizzas
+
+
+
+Les dépendances sont :
+* Django : le framework web ;
+* djangorestframework : la création de l'API JSON ;
+* django-cors-headers : autoriser, si nécessaire, les requêtes venant d'une autre origine.
+
+
+Étape 2 — Configurer Django
+Ouvrez   pizzaapi/settings.py.
+Dans INSTALLED_APPS, ajoutez les trois applications :
+INSTALLED_APPS = [
+    # Applications Django existantes
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+
+
+    # Applications ajoutées
+    "rest_framework",
+    "corsheaders",
+    "pizzas.apps.PizzasConfig",
+]
+
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    # Conserver les autres middlewares générés par Django
+]
+
+
+Pour un environnement de développement dans lequel le client JavaScript est servi sur une autre origine, ajoutez par exemple :
+CORS_ALLOWED_ORIGINS = [
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+]
+
+
+Ces adresses correspondent notamment au serveur de développement de VS Code Live Server. Si vous servez les fichiers autrement, adaptez-les. Si le client et l'API sont sur la même origine, cette configuration CORS n'est pas nécessaire.
+Pour autoriser toutes les origines en développement, vous pouvez écrire dans settings.py : CORS_ALLOW_ALL_ORIGINS = True
+Supprimez alors CORS_ALLOWED_ORIGINS. 
+Étape 3 — Créer le modèle Pizza
+Dans   pizzas/models.py, nous allons définir trois champs :
+* name : le nom de la pizza ;
+* ingredients : la liste des ingrédients, stockée sous forme de JSON ;
+* 🆕image_url : l'adresse de l'image. 
+  
+models.py
+from django.db import models
+
+
+
+
+class Pizza(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    ingredients = models.JSONField()
+    image_url = models.URLField()
+
+
+
+
+    def __str__(self):
+        return self.name
+
+Question 1. Pourquoi utilisons-nous JSONField pour les ingrédients plutôt qu'un simple champ texte ?
+Question 2. Faut-il déclarer un champ id ? Pourquoi ?
+Étape 4 — Créer la base de données
+Dans le terminal :
+py manage.py makemigrations
+py manage.py migrate
+
+Django crée la table Pizza et ajoute automatiquement une clé primaire id.
+Chaque pizza possédera donc un identifiant, un nom, une liste d'ingrédients et une URL d'image.
+Étape 5 — Créer le fichier de fixtures
+Dans l'application pizzas, créez le dossier et le fichier suivants :
+pizzas/
+├── migrations/
+├── fixtures/
+│   └── pizzas.json
+├── models.py
+├── serializers.py
+├── urls.py
+└── views.py
+
+
+Les données
+Écrire les données dans    pizzas/fixtures/pizzas.json
+  
+pizzas.json
+[
+    {
+        "model": "pizzas.pizza",
+        "pk": 1,
+        "fields": {
+            "name": "🍕 Reine",
+            "ingredients": [
+                "🍅 tomate",
+                "🧀 mozzarella",
+                "🍖 jambon",
+                "🍄 champignons"
+            ],
+            "image_url": "https://images.unsplash.com/photo-1579751626657-72bc17010498?auto=format&fit=crop&w=800&q=80"
+        }
+    },
+    {
+        "model": "pizzas.pizza",
+        "pk": 2,
+        "fields": {
+            "name": "🍕 Margherita",
+            "ingredients": [
+                "🍅 tomate",
+                "🧀 mozzarella",
+                "🌿 basilic"
+            ],
+            "image_url": "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80"
+        }
+    },
+    {
+        "model": "pizzas.pizza",
+        "pk": 3,
+        "fields": {
+            "name": "🍕 Pepperoni",
+            "ingredients": [
+                "🍅 tomate",
+                "🧀 mozzarella",
+                "🌶️ pepperoni"
+            ],
+            "image_url": "https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=800&q=80"
+        }
+    },
+    {
+        "model": "pizzas.pizza",
+        "pk": 4,
+        "fields": {
+            "name": "🍕 Végétarienne",
+            "ingredients": [
+                "🍅 tomate",
+                "🧀 mozzarella",
+                "🫑 poivrons",
+                "🫒 olives",
+                "🍄 champignons"
+            ],
+            "image_url": "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80"
+        }
+    }
+]
+Chaque objet contient :
+* model : le nom de l'application et du modèle, ici pizzas.pizza ;
+* pk : la clé primaire attribuée à la pizza ;
+* fields : les valeurs des champs du modèle.
+Les URL d'images sont des exemples d'images distantes ; elles peuvent être remplacées si nécessaire.
+Charger les fixtures
+Après avoir créé le modèle dans   pizzas/models.py et effectué les migrations :
+py manage.py loaddata pizzas
+Django recherche alors la fixture   pizzas.json dans le dossier pizzas/fixtures/.
+🚀Pour vérifier le chargement, lancez :
+py manage.py shell
+Puis :
+from pizzas.models import Pizza
+Pizza.objects.all()
+Pizza.objects.count()
+
+Le nombre attendu est 4.
+  
+
+Attention aux clés primaires
+La fixture impose les identifiants 1, 2, 3 et 4.
+loaddata n'est pas une commande de mise à jour ordinaire. Si une pizza avec la même clé primaire existe déjà, ses données peuvent être remplacées par celles de la fixture.
+Pour le TD, chargez donc ces données dans une base neuve, après les migrations.
+
+
+Étape 6 — Créer le sérialiseur
+Le sérialiseur convertit les objets Django en données JSON et permet également de valider des données reçues par l'API.
+Créez   pizzas/serializers.py :
+  
+serializers.py
+from rest_framework import serializers
+from .models import Pizza
+
+
+
+
+class PizzaSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Pizza
+        fields = ["id", "name", "ingredients", "image_url"]
+
+
+
+Le champ id est inclus explicitement dans la représentation JSON.
+Question 4. Quel est le rôle de PizzaSerializer ? Pourquoi déclarer les quatre champs ?
+Étape 7 — Créer les vues de l'API
+Dans   pizzas/views.py, nous allons utiliser deux vues génériques de Django REST Framework.
+  
+views.py
+from rest_framework.generics import ListAPIView, RetrieveAPIView
+from .models import Pizza
+from .serializers import PizzaSerializer
+
+
+
+
+class PizzaListApi(ListAPIView):
+    queryset = Pizza.objects.all()
+    serializer_class = PizzaSerializer
+
+
+
+
+class PizzaDetailApi(RetrieveAPIView):
+    queryset = Pizza.objects.all()
+    serializer_class = PizzaSerializer
+
+
+
+La première vue renvoie la liste des pizzas. La seconde renvoie une pizza particulière à partir de sa clé primaire.
+Nous n'avons pas besoin d'écrire nous-mêmes la logique de recherche dans la base de données.
+Question 5. Quelle est la différence entre ListAPIView et RetrieveAPIView ?
+Étape 8 — Définir les routes
+Créez   pizzas/urls.py :
+
+
+from django.urls import path
+from .views import PizzaListApi, PizzaDetailApi
+
+
+
+
+urlpatterns = [
+    path("pizzas/", PizzaListApi.as_view(), name="pizza-list"),
+    path(
+        "pizzas/<int:pk>/",
+        PizzaDetailApi.as_view(),
+        name="pizza-detail",
+    ),
+]
+
+
+Puis modifiez   pizzaapi/urls.py 
+from django.contrib import admin
+from django.urls import path, include
+
+
+
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/", include("pizzas.urls")),
+]
+
+
+
+Deux routes sont maintenant disponibles :
+Requête
+	Fonction
+	GET /api/pizzas/
+	Récupérer toutes les pizzas
+	GET /api/pizzas/1/
+	Récupérer la pizza dont l'identifiant est 1
+	🛟L'identifiant 1 est un exemple : c'est la clé primaire réellement attribuée à la pizza dans la base de données.
+Étape 9 — Tester l'API
+Démarrez le serveur dans le terminal : 
+py manage.py runserver
+Ouvrez dans le navigateur :
+* http://127.0.0.1:8000/api/pizzas/
+  
+
+* http://127.0.0.1:8000/api/pizzas/1/
+++  
+La première adresse doit renvoyer une liste JSON ; la seconde doit renvoyer un objet JSON correspondant à une pizza.
+Question 6. Pourquoi tester l'API avant de commencer le JavaScript ?
+Deuxième partie — Créer l'interface JavaScript
+Nous allons maintenant consommer l'API sans utiliser de framework JavaScript. Le navigateur récupère les données JSON, puis JavaScript construit le HTML.
+Étape 10 — Créer la page de liste
+Créez un dossier client à côté de manage.py :
+pizzaapi/
+├── manage.py
+├── pizzaapi/
+├── pizzas/
+└── client/
+    ├── index.html
+    ├── index.mjs
+    ├── pizza.html
+    └── pizza.mjs
+Dans   client/index.html :
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nos pizzas</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+</head>
+<body>
+    <main class="container py-4">
+        <h1 class="mb-4">Nos pizzas</h1>
+        <div id="pizza-list" class="row g-4"></div>
+    </main>
+
+
+
+
+    <script type="module" src="index.mjs"></script>
+</body>
+</html>
+
+La page contient une zone vide, pizza-list, dans laquelle JavaScript ajoutera les cartes.
+Étape 11 — Récupérer et afficher les pizzas
+Dans   client/index.mjs, utilisez fetch() pour récupérer les données et le DOM pour construire les cartes.
+  
+index.mjs,
+const API_URL = "http://127.0.0.1:8000/api/pizzas/";
+
+
+
+
+const list = document.getElementById("pizza-list");
+
+
+
+
+async function loadPizzas() {
+    try {
+        const response = await fetch(API_URL);
+
+
+
+
+        if (!response.ok) {
+            throw new Error("Erreur HTTP : " + response.status);
+        }
+
+
+
+
+        const pizzas = await response.json();
+
+
+
+
+        pizzas.forEach(pizza => {
+            const column = document.createElement("div");
+            column.className = "col-md-4";
+
+
+
+
+            const card = document.createElement("div");
+            card.className = "card h-100";
+
+
+
+
+            const image = document.createElement("img");
+            image.src = pizza.image_url;
+            image.alt = pizza.name;
+            image.className = "card-img-top";
+            image.style.height = "220px";
+            image.style.objectFit = "cover";
+
+
+
+
+            const body = document.createElement("div");
+            body.className = "card-body";
+
+
+
+
+            const title = document.createElement("h2");
+            title.className = "card-title h5";
+            title.textContent = pizza.name;
+
+
+
+
+            const link = document.createElement("a");
+            link.href = `pizza.html?id=${pizza.id}`;
+            link.className = "btn btn-primary";
+            link.textContent = "View Details →";
+
+
+
+
+            body.append(title, link);
+            card.append(image, body);
+            column.append(card);
+            list.append(column);
+        });
+    } catch (error) {
+        const message = document.createElement("p");
+        message.textContent = "Impossible de charger les pizzas.";
+        list.append(message);
+        console.error(error);
+    }
+}
+
+
+
+
+loadPizzas();
+
+Question 7. Pourquoi utilisons-nous textContent pour le nom de la pizza plutôt que innerHTML ?
+Question 8. À quoi sert pizza.id dans le lien généré ?
+Étape 12 — Créer la page de détail
+Dans   client/pizza.html :
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Détail de la pizza</title>
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+</head>
+<body>
+    <main class="container py-4">
+        <a href="index.html">← Retour aux pizzas</a>
+
+
+
+
+        <h1 id="pizza-name" class="my-4">Détail de la pizza</h1>
+        <img id="pizza-image" class="img-fluid rounded mb-4"
+             alt="" style="max-height: 400px; object-fit: cover;">
+
+
+
+
+        <h2>Ingrédients</h2>
+        <ul id="pizza-ingredients"></ul>
+        <p id="message" role="status"></p>
+    </main>
+
+
+
+
+    <script type="module" src="pizza.mjs"></script>
+</body>
+</html>
+
+Étape 13 — Lire l'identifiant et récupérer le détail
+Dans   client/pizza.mjs :
+  
+pizza.mjs :
+
+
+const API_URL = "http://127.0.0.1:8000/api/pizzas/";
+
+
+
+
+function getPizzaIdFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("id");
+}
+
+
+
+
+async function loadPizza() {
+    const id = getPizzaIdFromUrl();
+    const message = document.getElementById("message");
+
+
+
+
+    if (!id || !/^\d+$/.test(id)) {
+        message.textContent = "Identifiant de pizza invalide.";
+        return;
+    }
+
+
+
+
+    try {
+        const response = await fetch(`${API_URL}${id}/`);
+
+
+
+
+        if (response.status === 404) {
+            message.textContent = "Cette pizza n'existe pas.";
+            return;
+        }
+
+
+
+
+        if (!response.ok) {
+            throw new Error("Erreur HTTP : " + response.status);
+        }
+
+
+
+
+        const pizza = await response.json();
+
+
+
+
+        document.getElementById("pizza-name").textContent =
+            pizza.name;
+
+
+
+
+        const image = document.getElementById("pizza-image");
+        image.src = pizza.image_url;
+        image.alt = pizza.name;
+
+
+
+
+        const ingredients =
+            document.getElementById("pizza-ingredients");
+
+
+
+
+        pizza.ingredients.forEach(ingredient => {
+            const item = document.createElement("li");
+            item.textContent = ingredient;
+            ingredients.append(item);
+        });
+    } catch (error) {
+        message.textContent =
+            "Impossible de récupérer les détails de la pizza.";
+        console.error(error);
+    }
+}
+
+
+
+
+loadPizza();
+
+💥Le navigateur doit servir les fichiers HTML via un serveur HTTP, par exemple VS Code Live Server, et non en ouvrant directement les fichiers en file://. L'adresse du serveur doit correspondre à la configuration CORS définie précédemment.
+  
+
+Question 9. Pourquoi utilisons-nous URLSearchParams ?
+Question 10. Que se passe-t-il si l'utilisateur ouvre pizza.html?id=9999 et que cette pizza n'existe pas ?
+Corrigé des questions du TD
+Partie 1 — Django et l'API
+Question 1. Pourquoi utiliser JSONField pour les ingrédients ?
+JSONField permet de stocker une liste d'ingrédients sous forme de données structurées. Django la restitue comme une liste Python, que le sérialiseur peut convertir en tableau JSON. Avec un champ texte, il faudrait définir soi-même un format et éventuellement le découper.
+Question 2. Faut-il déclarer id dans le modèle ?
+Non. Django crée automatiquement une clé primaire id si aucun champ de clé primaire n'est défini. Elle permet d'identifier chaque pizza de façon unique.
+Question 3. Pourquoi une commande de peuplement ?
+Elle automatise la création des données de test, évite les saisies manuelles répétitives et permet de préparer rapidement une base cohérente. Avec update_or_create(), on peut relancer la commande sans créer de doublons pour les noms déjà présents.
+Question 4. Quel est le rôle du sérialiseur ?
+PizzaSerializer transforme les objets Pizza en représentations adaptées à l'API, ici du JSON. Les quatre champs sont nécessaires pour que le client dispose de l'identifiant, du nom, des ingrédients et de l'image.
+Question 5. Différence entre ListAPIView et RetrieveAPIView ?
+* ListAPIView renvoie une collection d'objets.
+* RetrieveAPIView renvoie un seul objet, recherché par sa clé primaire dans notre configuration.
+Question 6. Pourquoi tester l'API avant le JavaScript ?
+Pour vérifier séparément le modèle, les données, le sérialiseur, les vues et les routes. Si le JSON est incorrect, on peut corriger l'API avant d'introduire les problèmes éventuels de JavaScript ou de CORS.
+Partie 2 — JavaScript et HTML
+Question 7. Pourquoi utiliser textContent plutôt que innerHTML ?
+textContent insère le contenu comme du texte. innerHTML interprète la chaîne comme du HTML, ce qui est inutile pour afficher un nom et peut créer une faille XSS si le contenu n'est pas maîtrisé ou assaini.
+Question 8. À quoi sert pizza.id dans le lien ?
+Il permet de générer un lien différent pour chaque pizza. Par exemple, si l'identifiant vaut 3, le lien devient pizza.html?id=3.
+Question 9. Pourquoi utiliser URLSearchParams ?
+Cette API facilite la lecture des paramètres de la chaîne de requête dans l'URL. Ici, elle permet de récupérer la valeur du paramètre id sans avoir à analyser manuellement la chaîne de caractères.
+Question 10. Que se passe-t-il pour pizza.html?id=9999 si la pizza n'existe pas ?
+La vue RetrieveAPIView renvoie une réponse HTTP 404 Not Found. Le code JavaScript teste response.status === 404 et affiche « Cette pizza n'existe pas. ».
+Bilan 
+La progression repose sur une séparation claire des responsabilités :
+1. Django — Les données
+Modèle, base de données, commande de peuplement.
+2. Django REST Framework — L'API
+Sérialiseur, vues et routes HTTP qui exposent le JSON.
+3. JavaScript — L'affichage
+Récupération avec fetch(), création du HTML et navigation vers le détail.
+
+
+🥷🏼Le point essentiel à  retenir  est que l'API fournit les données, tandis que JavaScript construit l'interface qui les présente. La page de détail réutilise le même mécanisme, mais récupère un seul objet grâce à son identifiant.
+
+
+Annexe
+Étape 5 — Créer le jeu de données
+Nous allons écrire une commande Django pour créer quatre pizzas. Cela permet de séparer les données de démonstration du code du modèle et de recommencer facilement les tests.
+Créez les dossiers suivants dans l'application pizzas :
+pizzas/
+    management/
+        __init__.py
+        commands/
+            __init__.py
+            seed_pizzas.py
+Dans   pizzas/management/commands/seed_pizzas.py :
+
+
+from django.core.management.base import BaseCommand
+from pizzas.models import Pizza
+
+
+
+
+
+
+
+
+class Command(BaseCommand):
+    help = "Créer les pizzas de démonstration"
+
+
+
+
+    def handle(self, *args, **options):
+        pizzas = [
+            {
+                "name": "Reine",
+                "ingredients": [
+                    "tomate", "mozzarella", "jambon",
+                    "champignons"
+                ],
+                "image_url": (
+                    "https://images.unsplash.com/"
+                    "photo-1579751626657-72bc17010498"
+                    "?auto=format&fit=crop&w=800&q=80"
+                ),
+            },
+            {
+                "name": "Margherita",
+                "ingredients": [
+                    "tomate", "mozzarella", "basilic"
+                ],
+                "image_url": (
+                    "https://images.unsplash.com/"
+                    "photo-1574071318508-1cdbab80d002"
+                    "?auto=format&fit=crop&w=800&q=80"
+                ),
+            },
+            {
+                "name": "Pepperoni",
+                "ingredients": [
+                    "tomate", "mozzarella", "pepperoni"
+                ],
+                "image_url": (
+                    "https://images.unsplash.com/"
+                    "photo-1628840042765-356cda07504e"
+                    "?auto=format&fit=crop&w=800&q=80"
+                ),
+            },
+            {
+                "name": "Végétarienne",
+                "ingredients": [
+                    "tomate", "mozzarella", "poivrons",
+                    "olives", "champignons"
+                ],
+                "image_url": (
+                    "https://images.unsplash.com/"
+                    "photo-1513104890138-7c749659a591"
+                    "?auto=format&fit=crop&w=800&q=80"
+                ),
+            },
+        ]
+
+
+
+
+        for data in pizzas:
+            Pizza.objects.update_or_create(
+                name=data["name"],
+                defaults={
+                    "ingredients": data["ingredients"],
+                    "image_url": data["image_url"],
+                },
+            )
+
+
+
+
+        self.stdout.write(
+            self.style.SUCCESS("Jeu de pizzas créé ou mis à jour.")
+        )
+
+
+
+
+
+
+
+
+
+Lancez la commande :
+py manage.py seed_pizzas
+La commande update_or_create() évite de créer des doublons lorsque le script est exécuté plusieurs fois. Elle met à jour les ingrédients et l'image des pizzas dont le nom existe déjà.
+Les URL d'images sont des exemples d'images distantes ; elles nécessitent une connexion Internet et peuvent être remplacées si une image n'est plus disponible.
+Question 3. Pourquoi utiliser une commande de peuplement plutôt que saisir manuellement les quatre pizzas dans l'administration Django ?
+
+
+Etape-11
+Voici une version utilisant des templates avec interpolations (littéraux de gabarit avec les backticks), plutôt que de créer chaque élément avec document.createElement(). 
+
+
+  
+index.mjs
+const API_URL = "http://127.0.0.1:8000/api/pizzas/";
+
+
+
+
+const list = document.getElementById("pizza-list");
+
+
+
+
+async function loadPizzas() {
+  try {
+    const response = await fetch(API_URL);
+
+
+
+
+    if (!response.ok) {
+      throw new Error("Erreur HTTP : " + response.status);
+    }
+
+
+
+
+    const pizzas = await response.json();
+    const cards = pizzas.map(
+      (pizza) => `
+    <div class="col-md-4">
+        <div class="card h-100">
+            <img
+                src="${pizza.image_url}"
+                alt="${pizza.name}"
+                class="card-img-top"
+                style="height: 220px; object-fit: cover;"
+            >
+            <div class="card-body">
+                <h2 class="card-title h5">${pizza.name}</h2>
+                <a href="pizza.html?id=${pizza.id}"
+                   class="btn btn-primary">
+                    View Details →
+                </a>
+            </div>
+        </div>
+    </div>
+`,
+    );
+
+
+
+
+    list.innerHTML = cards.join("");
+  } catch (error) {
+    const message = document.createElement("p");
+    message.textContent = "Impossible de charger les pizzas.";
+    list.append(message);
+    console.error(error);
+  }
+}
+
+
+
+
+loadPizzas();
+
+
+
+🥷🏼Voici une version de   client/pizza.mjs utilisant des templates avec interpolations pour afficher le détail d'une pizza, avec vérification de l'URL de l'image et assainissement du HTML avec DOMPurify. 
+DOMPurify, une bibliothèque qui assainit le HTML avant son insertion avec innerHTML.
+Il faut d'abord ajouter DOMPurify dans .html, avant le script pizza.mjs :
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.3.0/dist/purify.min.js"></script>
+<script type="module" src="pizza.mjs"></script>
+
+
+Dans   client/pizza.mjs :
+
+
+const API_URL = "http://127.0.0.1:8000/api/pizzas/";
+
+
+
+
+const title = document.getElementById("pizza-name");
+const image = document.getElementById("pizza-image");
+const ingredientsList = document.getElementById("pizza-ingredients");
+const message = document.getElementById("message");
+
+
+
+
+function isValidImageUrl(value) {
+    try {
+        const url = new URL(value);
+
+
+        return url.protocol === "https:"
+            && url.hostname === "images.unsplash.com";
+    } catch {
+        return false;
+    }
+}
+async function loadPizza() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get("id");
+
+
+
+
+        if (!id || !/^\d+/.test(id))thrownewError("Identifiantdepizzainvalide.");constresponse=awaitfetch(`{API_URL}${id}/`);
+
+
+        if (!response.ok) {
+            throw new Error("Erreur HTTP : " + response.status);
+        }
+
+
+        const pizza = await response.json();
+
+
+        // Afficher le nom de la pizza
+        title.textContent = pizza.name;
+
+
+        // Afficher l'image si son URL est autorisée
+        if (isValidImageUrl(pizza.image_url)) {
+            image.src = pizza.image_url;
+            image.alt = pizza.name;
+        } else {
+            image.remove();
+        }
+
+
+        // Afficher les ingrédients sans interpréter leur contenu comme du HTML
+        ingredientsList.replaceChildren();
+
+
+        pizza.ingredients.forEach(ingredient => {
+            const li = document.createElement("li");
+            li.className = "list-group-item";
+            li.textContent = ingredient;
+            ingredientsList.appendChild(li);
+        });
+
+
+    } catch (error) {
+        message.textContent = "Impossible de charger cette pizza.";
+        console.error(error);
+    }
+}
+
+
+loadPizza();
+
+
+
+Il nous faudra adapter le code pour utiliser les templates et interpolation
+  
+Rappels : Afficher dans le DOM : Résumé
+
+
+github : https://github.com/dupontdenis/pizzaAPI.git

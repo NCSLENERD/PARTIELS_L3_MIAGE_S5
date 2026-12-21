@@ -1,0 +1,969 @@
+﻿Python : p.
+Mise en place de notre environnement
+Editeur : VScode
+Installation de  Python.  
+Sequence
+En Python, une "séquence" est un type de données qui représente une collection ordonnée d'éléments. Les séquences permettent d'accéder à leurs éléments via des indices et peuvent être itérées. 
+
+
+Voici quelques exemples de types de séquences en Python :
+1. **Listes** 
+    my_list = [1, 2, 3, 4, 5]
+
+
+2. **Tuples** 
+    my_tuple = (1, 2, 3, 4, 5)
+
+
+3. **Chaînes de caractères**
+     my_string = "Hello, World!"
+
+
+4. **Ranges**
+my_range = range(1, 10)
+
+
+Remarques 
+range(1,10) ne crée pas la liste [1, 2, 3, 4, 5, 6, 7, 8, 9].
+🛟Il crée un objet range, c’est‑à‑dire une description de la séquence, pas la séquence elle‑même.
+
+
+En action → pythontutor
+  
+
+range() est un lazy iterable :
+* il ne stocke pas les valeurs
+* il stocke seulement :
+   * start = 1
+   * stop = 10
+   * step = 1
+* 🚨il génère les valeurs à la demande lors d'une itération.
+en action → pythontutor
+
+
+Propriétés des séquences
+Les séquences partagent plusieurs propriétés et opérations communes, telles que :
+- **Indexation** : Accéder à un élément par son index.
+    first_element = my_list[0]
+
+
+- **Slicing** Extraire une sous-séquence.
+    sub_list = my_list[1:3]
+
+
+- **Longueur** : Obtenir le nombre d'éléments dans la séquence.
+    length = len(my_list)
+
+
+Une fois déclarées, que faisons-nous avec ces séquences ? Les séquences sont des itérables, on peut donc facilement manipuler les éléments des séquences.
+
+
+Itérable 
+En Python, un itérable est un objet capable de retourner ses éléments un par un, ce qui permet de parcourir ses éléments dans une boucle. Les itérables sont des objets sur lesquels on peut utiliser une boucle for. Les exemples courants d'itérables incluent les listes, les tuples, les dictionnaires, les ensembles et les chaînes de caractères.
+________________
+
+
+- **Itération** : Parcourir les éléments de la séquence.
+    for element in my_list:
+        print(element)
+
+
+Voici un second exemple d'itération sur un itérable dictionnaire ! 
+my_dict = {'a': 1, 'b': 2, 'c': 3}
+for key in my_dict:
+    print(key, my_dict[key])
+
+
+On pourra écrire une itération sur les valeurs .values() 
+# Iterating over values
+for value in my_dict.values():
+    print(value)
+
+
+On pourra écrire une itération sur les clefs .keys()
+# Iterating over keys explicitly
+for key in my_dict.keys():
+    print(key)
+
+
+On pourra itérer sur les items .items()
+for item in my_dict.items():
+    key, value = item
+    print(key, value)
+
+
+#autre écriture 
+for key, value in my_dict.items():
+    print(key, value)
+
+
+
+
+Autre exemple de code python utilisant for-in sur une liste.
+1. # Define a function to double a number
+2. def double(x):
+3.     return x * 2
+4. 5. numbers = [1, 2, 3, 4, 5]
+6. 7. # Use a list comprehension to double each number
+8. doubled = [double(x) for x in numbers]
+9. 10. # Print the doubled numbers
+11. print(doubled)  # Output: [2, 4, 6, 8, 10]
+
+
+Nous avons défini une liste en donnant les valeurs, voyons un moyen de définir les valeurs dynamiquement. 
+🚀List comprehension🚀
+Une "list comprehension" en Python est un moyen concis de créer des listes. Elle vous permet de générer une nouvelle liste en appliquant une expression à chaque élément d'un itérable existant (comme une liste, un tuple ou une chaîne) et en filtrant éventuellement les éléments en fonction d'une condition.
+
+
+La syntaxe de base d'une compréhension de liste est la suivante :
+
+
+[expression for item in iterable if condition]
+
+
+
+
+Voici plusieurs exemples de compréhensions de listes :
+
+
+🪛Exemple 1 : Compréhension de liste de base
+1. squares = [x**2 for x in range(1, 6)]
+2. print(squares)  # Output: [1, 4, 9, 16, 25]
+
+
+🪛Autre exemple
+1. words = ['hello', 'world', 'python']
+2. uppercase_words = [word.upper() for word in words]
+3. print(uppercase_words)  # Output: ['HELLO', 'WORLD', 'PYTHON']
+
+
+🪛Exemple avec une condition (si le nombre est pair)
+1. evens = [x for x in range(1, 11) if x % 2 == 0]
+2. print(evens)  # Output: [2, 4, 6, 8, 10]
+
+
+🚀Ces exemples démontrent la polyvalence et la concision des compréhensions de listes en Python. 
+Elles peuvent être utilisées pour un large éventail de tâches, allant de simples transformations à des opérations plus complexes impliquant des conditions et des structures imbriquées.
+
+
+Il est utile également pour transformer les données des séquences que nous venons de découvrir de manière concise et lisible. Nous allons nous concentrer sur la fonction map.
+
+
+Have fun with map
+La fonction map en Python est utilisée pour appliquer une fonction donnée à tous les éléments d'un itérable (comme une liste) et retourner un objet map (qui est un itérateur).
+Comme map renvoie un itérateur, de sorte qu'il est souvent nécessaire de convertir le résultat en liste ou en un autre type d'itérable pour voir les résultats.
+
+
+Voici la syntaxe de la fonction map :
+map(function, iterable, ...)
+
+
+function : Une fonction qui prend un ou plusieurs arguments et renvoie une valeur.
+itérable : Un ou plusieurs itérables (par exemple, des listes, des tuples) dont les éléments seront transmis comme arguments à la fonction.
+La fonction map applique la fonction donnée à chaque élément de l'itérable ou des itérables et renvoie un itérateur qui produit les résultats.
+
+
+Exemple: Doubler chaque nombre d'une liste
+
+
+1. # Définir une fonction pour doubler un nombre
+2. def double(x):
+3.     return x * 2
+4. 5. numbers = [1, 2, 3, 4, 5]
+6. 7. # Utilisez la fonction double pour doubler chaque nombre à l'aide d'une expression génératrice.
+8. doubled = map(double, numbers)
+9. 10. # affiche les valeurs
+11. for num in doubled:
+12.     print(num)  # Output: 2, 4, 6, 8, 10
+
+
+Lig.2 : nous reviendrons en détail sur la définition des fonctions
+Il est intéressant de comprendre le fonctionnement de map à l'aide de l'outil pythontutor.
+
+
+Exemple : Doubler chaque nombre d'une liste v2
+1. numbers = [1, 2, 3, 4, 5]
+2. 3. # Use lambda to double each number
+4. doubled = list(map(lambda x: x * 2, numbers))
+5. print(doubled)
+
+
+Lig. 1 : nombres = [1, 2, 3, 4, 5] : Il s'agit d'une liste de nombres.
+Lig.4 : lambda x : x * 2 : Il s'agit d'une fonction lambda qui prend un argument x et renvoie x multiplié par 2.
+Lig. 4 : doubled = list(map(lambda x: x * 2, numbers))
+La fonction map applique une fonction donnée à tous les éléments d'une liste d'entrée (ou de n'importe quel itérable) et renvoie un objet map (qui est un itérateur).
+
+
+Lig.4 : doubled = list(map(lambda x: x * 2, numbers))
+Une fonction lambda en Python est une fonction anonyme définie à l'aide du mot-clé lambda. Contrairement aux expressions régulières définies avec def, les fonctions lambda peuvent avoir un nombre illimité d'arguments, mais seulement une expression unique. Elles sont souvent utilisées pour des fonctions courtes et simples qui sont transmises en tant qu'arguments à des fonctions d'ordre supérieur telles que map, filter et sorted.
+
+
+Dans cet exemple, x prend tour à tour les valeurs 1, 2, 3, 4 et 5, et la fonction lambda double chacune de ces valeurs.
+Il est intéressant de vérifier les valeurs de x à l'aide d'un simulateurs : en action
+
+
+Lig.4 : doubled = list(map(lambda x: x * 2, numbers))
+La fonction list est utilisée pour convertir le résultat de map en une liste. La fonction map applique la fonction lambda (lambda x : x * 2) à chaque élément de la liste des nombres. map renvoie un objet map, qui est un itérateur. La fonction list convertit cet itérateur en liste afin qu'il puisse être imprimé ou utilisé comme n'importe quelle autre liste. Sans list, vous ne pourriez pas voir les valeurs doublées sous forme de liste.
+Le résultat est une nouvelle liste [2, 4, 6, 8, 10].
+
+
+🪛Autre exemple : 
+1. # Create the list:
+2. people = ["alice", "bob", "charlie"]
+3. 4. # Add prefix 'Mr./Ms.' using map and lambda
+5. modified_names = list(map(lambda name: "Mr./Ms. " + name.capitalize(), people))
+6. 7. # Print each name
+8. print(modified_names)
+
+
+🆘code en action
+
+
+Il existe un grand nombre de méthodes également très utiles, comme filter, reduce. Je vous laisse étudier par vous-même ces méthodes. Voici seulement un exemple d'utilisation.
+filter
+filter: permet de filtrer les éléments d'une séquence selon une condition. Par exemple:
+1. numbers = [1, 2, 3, 4, 5, 6]
+2. even_numbers = list(filter(lambda x: x % 2 == 0,numbers))
+Reduce
+reduce: (dans le module functools) est utilisé pour appliquer une fonction cumulativement à la séquence, de gauche à droite, de sorte à réduire la séquence à un seul élément. Par exemple:
+
+1. from functools import reduce
+2. 3. numbers = [1, 2, 3, 4, 5]
+4. sum_all = reduce(lambda x, y: x + y, numbers)
+5. # Résultat: 15
+
+
+Remarques
+numbers = [1, 2, 3, 4, 5, 6]
+Si on veut doubler les valeurs paires [4, 8, 12]
+
+
+filtre + map 
+	🚀list comprehension
+	pairs = filter(lambda x: x % 2 == 0, numbers)
+doubles = map(lambda x: x * 2, pairs)
+result = list(doubles)
+
+
+#chainage
+result = list(
+    map(
+        lambda x: x * 2,
+        filter(lambda x: x % 2 == 0, numbers)
+    )
+)
+	result = [x * 2 for x in numbers if x % 2 == 0]
+
+
+	Plus “fonctionnel”, moins lisible 
+	Plus simple, plus pythonique 
+	
+
+
+
+Have fun with Join
+Voici quelques exemples utilisant ma_liste = [1, 2, 3, 4, 5] avec la méthode join pour créer différentes représentations de chaînes de caractères :
+
+
+1. Joindre avec une virgule et un espace :
+1. my_list = [1, 2, 3, 4, 5]
+2. print( ", ".join(map(str, my_list)))
+
+
+🥷🏼Préférer la version : print(", ".join( [str(x) for x in my_list] ))
+
+
+
+
+2. Joindre avec un trait d'union :
+1. my_list = [1, 2, 3, 4, 5]
+2. print(" - ".join(map(str, my_list)))
+
+
+3. Jointure avec un message personnalisé :
+1. my_list = [1, 2, 3, 4, 5]
+2. print( " + ".join(map(str, my_list)))
+
+
+Dans ces exemples, map(str, ma_liste) est utilisé pour convertir chaque élément de la liste en chaîne de caractères avant de les joindre. 
+
+
+Have fun with map
+
+
+Retour sur la méthode map, utilisée pour transformer les éléments d'une liste. Nous allons l'utiliser avant de joindre les éléments  à l'aide d'un séparateur spécifié. 
+
+
+Mettre une majuscule à chaque nom et reliez-les par des virgules pourra s'écrire ainsi : 
+1. people = ["alice", "bob", "charlie"] 
+2. 3. # Capitalize each name 
+4. result = ", ".join(map(str.capitalize, people)) 
+5. print(result)
+
+
+Ajoutez le préfixe « Mr./Mme » à chaque nom et joignez-les avec ' & ' :
+1. people = ["alice", "bob", "charlie"]
+2. 3. # Add prefix 'Mr./Ms.'
+4. result = " & ".join(map(lambda name: "Mr./Ms. " + name.capitalize(), people))
+5. print(result)
+
+
+Code en action
+
+
+Formatage des chaînes de caractères
+il existe un moyen très simple de travailler avec des chaînes de caractères, connues sous le nom de chaînes formatées, ou chaînes f en abrégé.
+
+
+Pour indiquer que nous utilisons des chaînes formatées, nous ajoutons simplement un f avant les guillemets. 
+Par exemple, au lieu d'utiliser "Hello, " + name, nous écrivons "Hello, {name}" pour le même résultat. 
+Nous pouvons même insérer une fonction dans cette chaîne et transformer notre programme ci-dessus en une simple ligne :
+print( f"Hello, {input("Name: ")}" )
+
+
+Expression ternaire
+En Python, l'opérateur ternaire (également connu sous le nom d'expression conditionnelle) utilise la syntaxe suivante :
+expressionIfTrue if condition else expressionIfFalse
+Voici un exemple
+x = 4
+result = "Even" if x % 2 == 0 else "Odd"
+print(result)  # Output: Even
+
+
+Autre exemple avec : 
+myColleagues = ["Harry", "Ron", "Hermione"]
+
+
+# Print the custom message
+message = ', '.join(myColleagues) if len(myColleagues) != 0 else 'No colleagues yet'
+print(message)  # Output: Harry, Ron, Hermione
+
+
+L'expression :
+', '.join(myColleagues) if len(myColleagues) != 0 else 'No colleagues yet' 
+est une expression conditionnelle (également connue sous le nom d'opérateur ternaire) en Python. Elle est utilisée pour joindre les éléments de la liste myColleagues en une seule chaîne, séparée par des virgules, si la liste n'est pas vide. Si la liste est vide, il renvoie la chaîne No colleagues yet.
+Les fonctions
+Des fonctions python telles que print et input, sont déjà définies mais nous allons maintenant nous plonger dans l'écriture de nos propres fonctions. 
+
+
+Etudiez le code de la fonction print ! 
+1. # Create a list:
+2. myColleagues = ["Harry", "Ron", "Hermione"]
+3. 4. # Print the custom message:
+5. print(f"My colleagues are {len(myColleagues)} in number. Here they are: {', '.join(myColleagues) if len(myColleagues) != 0 else 'No colleagues yet'}")
+
+
+Nous pouvons encapsuler le code de print dans une fonction print_colleagues.
+* def print_colleagues(colleagues): print(f"My colleagues are {len(colleagues)} in number. Here they are: {', '.join(colleagues) if len(colleagues) != 0 else 'No colleagues yet'}") 
+Remarquez que nous utilisons le mot-clé def pour indiquer que nous définissons une fonction, que nous prenons une seule entrée appelée colleagues. Notez également que nous n'utilisons pas encore le mot-clé return.
+
+
+
+
+En action
+
+
+Autre exemple
+
+
+Pour commencer, nous allons écrire une simple fonction qui prend un nombre et l'élève au carré :
+def square(x):
+    return x * x
+
+
+Nous pouvons ensuite appeler cette fonction de la même manière que nous avons appelé d'autres fonctions : en utilisant des parenthèses :
+
+
+for i in range(10)[1] [2]:
+    print(f"The square of {i} is {square(i)}")
+
+
+""" Output:
+The square of 0 is 0
+The square of 1 is 1
+The square of 2 is 4
+…
+
+
+
+
+Les modules
+il est important de pouvoir écrire des fonctions dans un fichier et de les exécuter dans un autre. 
+Nous pourrions créer un fichier appelé   functions.py avec le code suivant :
+  
+functions.py 
+def square(x):
+    return x * x
+Et un autre fichier appelé   square.py avec le code :
+  
+square.py
+for i in range(10):
+    print(f"The square of {i} is {square(i)}")
+
+
+Cependant, lorsque nous essayons d'exécuter square.py, nous rencontrons l'erreur suivante : Name Error
+
+
+Pour résoudre ce problème, il faut importer explicitement la fonction square à partir du module functions que nous venons d'écrire. il faut importer functions depuis le fichier   square.py.
+
+
+  
+square.py
+from functions import square
+
+
+for i in range(10):
+    print(f"The square of {i} is {square(i)}")
+
+
+Nous pouvons également choisir d'importer l'ensemble du module   functions.py  et d'utiliser la notation point pour accéder à la fonction square du module functions. Modifiez le code de   square.py : 
+  
+square.py
+import functions
+
+
+for i in range(10):
+    print(f"The square of {i} is {functions.square(i)}")
+
+
+En résumé
+❤️ JavaScript ↔ Python
+Les principales opérations sur les collections : filter, map, reduce, groupBy, find, some, every et includes.
+ Python   
+	JavaScript   
+	
+
+actions
+	compréhension de liste
+	filter()
+	sélectionner
+	compréhension de liste
+	map()
+	transformer
+	boucle for
+	reduce()
+	accumuler
+	defaultdict + for
+	groupBy()
+	regrouper
+	next() + générateur
+	find()
+	trouver un élément
+	any()
+	some()
+	au moins un
+	all()
+	every()
+	tous
+	in
+	includes()
+	contient
+	1. filter()
+// Python   
+# e = etudiant 
+parisiens = [
+        e for e in etudiants
+        if e["ville"] == "Paris"
+]
+// JavaScript   
+Fonction nommée (callback externe) 
+	Fonction fléchée inline (callback écrit sur place) 
+	function estParisien(personne) {
+  return personne.ville === "Paris";
+}
+const etudiantsParisiens
+ = etudiants.filter(estParisien);
+	 const etudiantsParisiens
+ = etudiants.filter(e => e.ville === "Paris");
+	
+
+
+
+- Avec une fonction anonyme.
+
+const parisiens = etudiants.filter(e => e.ville === "Paris");
+2. map()
+ // Python   
+noms = [e["nom"] for e in etudiants]
+// JavaScript   
+const noms = etudiants.map(e => e.nom);
+
+
+3. reduce() 
+// Python   
+ total = 0
+
+for e in etudiants:
+        total += e["age"]
+// JavaScript   
+const total = etudiants.reduce((acc, e) => {
+        return acc + e.age;
+}, 0);
+
+4. groupBy()
+// Python   
+from collections import defaultdict
+
+groupes = defaultdict(list)
+
+for e in etudiants:
+    groupes[e["ville"]].append(e)
+// JavaScript   
+const groupes = Object.groupBy(
+        etudiants,
+        e => e.ville
+);
+
+5. find()
+// Python   
+etudiant = next(
+        (e for e in etudiants if e["nom"] == "Alice"),
+        None
+)
+// JavaScript   
+const etudiant = etudiants.find(
+        e => e.nom === "Alice"
+);
+
+
+
+6. some()
+
+// Python   
+existe = any(
+        e["ville"] == "Paris"
+        for e in etudiants
+)
+// JavaScript   
+const existe = etudiants.some(
+        e => e.ville === "Paris"
+);
+
+7. every()
+// Python   
+tous_parisiens = all(
+        e["ville"] == "Paris"
+        for e in etudiants
+)
+// JavaScript   
+const tousParisiens = etudiants.every(
+        e => e.ville === "Paris"
+);
+
+
+8. includes()
+
+ // Python   
+villes = ["Paris", "Lyon", "Marseille"]
+
+"Paris" in villes
+// JavaScript   
+const villes = ["Paris", "Lyon", "Marseille"];
+
+villes.includes("Paris");
+
+🪛Exemple complet : grouper les étudiants par ville
+Données Python :
+etudiants = [
+        {"nom": "Alice", "ville": "Paris"},
+        {"nom": "Bob", "ville": "Lyon"},
+        {"nom": "Chloé", "ville": "Paris"},
+        {"nom": "Alice", "ville": "Marseille"},
+        {"nom": "Bob", "ville": "Lyon"}
+]
+Équivalent    du reduce JavaScript :
+groupes = {}
+
+for e in etudiants:
+        ville = e["ville"]
+
+        if ville not in groupes:
+            groupes[ville] = []
+
+        groupes[ville].append(e)
+🛟Mémo de l'équivalence JS/python
+·        filter() ⇆ [ ... for ... if ... ]
+·        map() ⇆ [ ... for ... ]
+·        reduce() ⇆ for + accumulateur
+·        groupBy() ⇆ defaultdict + for
+·        find() ⇆ next(...)
+·        some() ⇆ any()
+·        every() ⇆ all()
+·        includes() ⇆ in
+
+
+  
+Remarque : en Python, filter(), map() et reduce() existent, mais les compréhensions de listes et les boucles for sont souvent plus naturelles pour apprendre ces opérations.
+
+
+________________
+
+
+Object-Oriented Programming
+✈️Ready for boarding!   
+Constructeur
+Voici un exemple de définition de class
+1. class Flight():
+2.     # Méthode pour créer un nouveau vol avec une capacité donnée
+3.     def __init__(self, capacity):
+4.         self.capacity = capacity
+5.         self.passengers = []
+
+
+En Python, __init__ est une méthode spéciale connue sous le nom de constructeur. Elle est automatiquement appelée lorsqu'une nouvelle instance d'une classe est créée. 
+Nous allons utiliser l'outil pythontutor pour comprendre la mécanique sous le capot ! 
+
+
+Création des instances
+class Flight():
+    # Méthode pour créer un nouveau vol avec une capacité donnée
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.passengers = []
+
+
+Airbus_A321 = Flight(220)
+Airbus_A320 = Flight(178)
+
+
+
+
+Le but de la méthode __init__ est d'initialiser l'objet nouvellement créé en fixant les valeurs initiales de ses attributs.
+Nous utilisons le mot-clé self pour représenter l'objet avec lequel nous travaillons. self est une instance d'un vol !
+Voici les valeurs des paramètres de __init__ pour Flight(220)
+  
+
+self doit être le premier argument de toute méthode au sein d'une classe Python.
+
+
+  
+
+🚀En action
+
+
+Méthodes
+
+
+Voici un exemple de définition de classe avec une méthode.
+1. class Flight():
+2.     # Méthode pour créer un nouveau vol avec une capacité donnée
+3.     def __init__(self, capacity):
+4.         self.capacity = capacity
+5.         self.passengers = []
+6. 7.     # Méthode pour ajouter un passager au vol :
+8.     def add_passenger(self, name):
+9.         self.passengers.append(name)
+
+
+Lig.9 : append ajoute à la liste un passager.
+
+
+On peut déjà améliorer le code en testant les sièges disponibles.
+1. class Flight():
+2.     # Méthode pour créer un nouveau vol avec une capacité donnée
+3.     def __init__(self, capacity):
+4.         self.capacity = capacity
+5.         self.passengers = []
+6. 7.     # Méthode pour ajouter un passager au vol :
+8.     def add_passenger(self, name):
+9.         if not self.open_seats():[3]
+10.             return False
+11.         self.passengers.append(name)
+12.         return True
+13. 14. # Méthode pour retourner le nombre de sièges libres
+15.     def open_seats(self):
+16.         return self.capacity - len(self.passengers)
+
+
+🪛En action, voici un exemple d'utilisation de la class Flight.
+1. # création d'une vol de capacité = 3
+2. flight = Flight(3)
+3. 4. # création d'une liste de passagers
+5. people = ["Harry", "Ron", "Hermione", "Ginny"]
+6. 7. # tentative d'enregistrement ! 
+8. for person in people:
+9.     if flight.add_passenger(person):
+10.         print(f"Added {person} to flight successfully")
+11.     else:
+12.         print(f"No available seats for {person}")
+
+
+🆘code
+
+
+Remarque : 
+Nous verrons dans les chapitres de django l'utilisation de la méthode __str__
+La méthode __str__(self) d'une classe est utilisée pour définir la manière dont l'objet doit être représenté sous la forme d'une chaîne de caractères. Cette méthode est particulièrement utile pour imprimer l'objet dans un format lisible. Dans le contexte de la classe Flight, vous pourriez vouloir afficher des détails tels que la capacité du vol, le nombre de passagers et la liste des noms des passagers.
+
+
+Voici comment ajouter une méthode __str__(self) à votre classe Flight :
+def __str__(self): return f"Flight with capacity {self.capacity}. Current passengers: {', '.join(self.passengers) if self.passengers else 'None'}"
+
+
+1. class Flight():
+2.     def __init__(self, capacity):
+3.         self.capacity = capacity
+4.         self.passengers = []
+5. 6.     def add_passenger(self, name):
+7.         if self.open_seats() == 0:
+8.             return False
+9.         self.passengers.append(name)
+10.         return True
+11. 12.     def open_seats(self):
+13.         return self.capacity - len(self.passengers)
+14. 15.     def __str__(self):
+16.         return f"Flight with capacity {self.capacity}. Current passengers: {', '.join(self.passengers) if self.passengers else 'None'}"
+17. 
+
+Lig. 15 : 
+
+
+🆘Code en action
+
+
+Syntaxe heritage
+Nous allons illustrer la notion d'héritage par l'exemple. Reprenons notre classe Flight.
+
+
+1. class Flight():
+2.     def __init__(self, capacity):
+3.         self.capacity = capacity
+4.         self.passengers = []
+5. 6.     def add_passenger(self, name):
+7.         if self.open_seats() == 0:
+8.             return False
+9.         self.passengers.append(name)
+10.         return True
+11. 12.     def open_seats(self):
+13.         return self.capacity - len(self.passengers)
+14. 15. # Derived class for international flights
+16. class InternationalFlight(Flight):
+17.     def __init__(self, capacity, destination):
+18.         super().__init__(capacity)  # Appel du construction de a class Flight
+19.         self.destination = destination # ajout d'une attribut
+20. 21.     # ajout d'une nouvelle méthode
+22.     def get_destination(self):
+23.         return self.destination
+24. 25. flight = Flight(3)
+26. print(flight.add_passenger("Alice"))  # Output: True
+27. print(flight.add_passenger("Bob"))    # Output: True
+28. print(flight.add_passenger("Charlie"))# Output: True
+29. print(flight.add_passenger("David"))  # Output: False (no open seats)
+30. 31. intl_flight = InternationalFlight(2, "Paris")
+32. print(intl_flight.add_passenger("Eve"))  # Output: True
+33. print(intl_flight.add_passenger("Frank"))# Output: True
+34. print(intl_flight.add_passenger("Grace"))# Output: False (no open seats)
+35. print(intl_flight.get_destination())     # Output: Paris
+
+
+🆘code
+
+
+La classe InternationalFlight hérite de Flight et ajoute un attribut supplémentaire, destination, ainsi qu'une méthode get_destination() pour récupérer la destination.
+L'appel super().__init__(capacity) dans le constructeur d'InternationalFlight garantit que le constructeur de la classe de base (Flight) est appelé pour initialiser l'attribut de destination.
+
+
+
+
+
+
+Help   
+Ne restez pas bloqué, utilisez copilot ! 
+Je ne comprends pas le comportement du code suivant. En particulier, il semblerait que le print de la ligne 8 ne fonctionne pas.
+1. # Add prefix 'Mr./Ms.' using map and lambda
+2. modified_names = map(lambda name: "Mr./Ms. " + name.capitalize(), people)
+3. 4. # Print each name
+5. for name in modified_names:
+6.     print(name)
+7. 8. print(list(modified_names)) #
+
+
+  
+
+
+
+   
+Ce qui est compliqué dans ce type de confusion c'est que le "bug" ne vient pas de la fonction list mais plutôt du for in ou plutôt du map ????
+Bref, ce n'est pas clair ! 
+
+
+Le manque de connaissance du langage et l'absence de pratique font que j'ignore que la fonction map applique une fonction donnée à tous les éléments d'une liste d'entrées (ou de n'importe quel itérable) et renvoie un objet map (qui est un itérateur).
+🆘la fonction map renvoie donc un itérateur, qui ne peut être parcouru qu'une seule fois.
+Tentative d'explication : 
+Lorsque vous utilisez la boucle for pour imprimer chaque nom, l'itérateur est épuisé à la fin de la boucle.  
+Après cela, il ne reste plus rien sur lequel list(modified_names) puisse itérer.
+
+
+🥷Pour éviter cela, vous pouvez convertir l'objet map en liste avant d'imprimer chaque nom.
+
+
+Voici le code corrigé, en lig. 4, on exécute list sur le résultat du map.
+
+
+1. people = ["alice", "bob", "charlie"]
+2. 3. # Add prefix 'Mr./Ms.' using map and lambda
+4. modified_names = list(map(lambda name: "Mr./Ms. " + name.capitalize(), people))
+5. 6. # Print each name
+7. for name in modified_names:
+8.     print(name)
+9. 10. print(modified_names)
+
+
+Code en action
+En action for-in
+data = [
+    {"cours": "Web", "prof": "Dupont", "effectif": 28},
+    {"cours": "Python", "prof": "Dupont", "effectif": 32},
+    {"cours": "Django", "prof": "Martin", "effectif": 25},
+]
+
+
+Le for in permet de parcourir une liste élément par élément.
+Quand la liste contient des dictionnaires, chaque élément du parcours est un dictionnaire, et on peut accéder à ses clés : item["cours"], item["prof"], item["effectif"].
+
+
+Extrait liste des profs
+profs_doublons = [item["prof"] for item in data]
+#['Dupont', 'Dupont', 'Martin']
+
+
+Extrait liste des profs sans doublons
+On transforme la liste en set, qui supprime les répétitions.
+profs_uniques = list({item["prof"] for item in data})
+
+
+Trouver le cours avec le plus grand effectif
+On compare la clé "effectif" dans chaque dictionnaire.
+cours_max = max(data, key=lambda item: item["effectif"])
+
+
+Résumé !
+Objectif
+	Code
+	Ce que fait le for in
+	Parcourir la liste
+	for item in data:
+	item devient chaque dictionnaire
+	Liste des cours
+	[item["cours"] for item in data]
+	Accès à une clé dans chaque dict
+	Profs avec doublons
+	[item["prof"] for item in data]
+	Extraction simple
+	Profs sans doublons
+	{item["prof"] for item in data}
+	Set = suppression des doublons
+	Cours le plus rempli
+	max(data, key=lambda item: item["effectif"])
+
+
+ou 
+
+
+def get_effectif(item):
+    return item["effectif"]
+
+
+cours_max = max(data, key=get_effectif)
+
+
+	Compare une valeur dans chaque dict
+	________________
+
+
+
+
+🍕les pizzas
+Reprenez les question de pizzasJS → td
+
+
+🚀Trouvez les pizzas avec un et/ou plusieurs ingrédients 
+1. pizzas = [
+2.     {"name": "queen",    "ingredients": ["🐷", "🍄", "🍅", "🧀"]},
+3.     {"name": "cheese",   "ingredients": ["🧀", "🍅"]},
+4.     {"name": "oriental", "ingredients": ["🍅", "🐑", "🍄", "🌶"]},
+5.     {"name": "royal",    "ingredients": ["🌵"]},
+6. ]
+7. 8. def filter_and(pizzas, ingredients):
+9.     return [
+10.         p for p in pizzas
+11.         if all(ing in p["ingredients"] for ing in ingredients)
+12.     ]
+13.     
+14. def filter_or(pizzas, ingredients):
+15.     return [
+16.         p for p in pizzas
+17.         if any(ing in p["ingredients"] for ing in ingredients)
+18.     ]
+19.     
+20. ingredients = ["🐷", "🌶"]
+21. test_or = filter_or(pizzas, ingredients)
+22. print(test_or)
+23. 24. 25. test_and = filter_and(pizzas, ingredients)
+26. print(test_and)
+filter_and
+🛟Le travail consiste à traduire et à comprendre les codes suivants
+1. result = []
+2. for p in pizzas:
+3.     if all(ing in p["ingredients"] for ing in ingredients):
+4.         result.append(p)
+5. return result
+all ?
+🛟all() Renvoie True si TOUTES les valeurs du générateur sont True.
+all([True, True])  # → True
+all([True, False, True]) # → False
+generator ?
+🛟générateur
+(ing in p["ingredients"] for ing in ingredients)
+Ce n’est pas une liste.
+Ce n’est pas un tableau.
+C’est un générateur qui produit les valeurs une par une, à la demande.
+On parle de générateur parce que l’expression 
+(... for ing in ingredients) 
+produit les valeurs une par une, sans créer de liste. 
+Ainsi, le générateur produit chaque ingrédient demandé, et pour chacun, on teste ing in p["ingredients"].
+🪛Exemple :
+Pour ingredients = ["🍅", "🧀"], alors ce générateur produit :
+1. ("🍅" in p["ingredients"])
+2. ("🧀" in p["ingredients"])
+Et all() vérifie que toutes ces expressions sont True.
+
+
+🛟Version plus simple
+1. def has_all_ingredients(pizza, ingredients):
+2.     for ing in ingredients:
+3.         if ing not in pizza["ingredients"]:
+4.             return False
+5.     return True
+6. 7. return [p for p in pizzas if has_all_ingredients(p, ingredients)]
+
+
+
+
+EOF
+
+
+
+
+
+
+
+
+________________
+[1]est équivalent à for i in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]:
+
+
+[2] Ce type de boucle peut être utilisé pour n'importe quelle séquence !
+# Create a list:
+names = ["Harry", "Ron", "Hermione"]
+
+
+# Print each name:
+for name in names:
+    print(name)
+
+
+[3] Ceci vérifie si le résultat de self.open_seats() est faux.
+En Python, 0, None, False, et les collections vides (comme [], {}, '') sont fausses.
+Ainsi, cette condition sera vraie si self.open_seats() renvoie une valeur fausse, typiquement 0 dans ce contexte.
+Un équivalent à  if self.open_seats() == 0:

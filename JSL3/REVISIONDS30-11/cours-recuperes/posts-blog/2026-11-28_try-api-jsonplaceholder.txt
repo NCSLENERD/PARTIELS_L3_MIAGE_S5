@@ -1,0 +1,32 @@
+# Try a API :  JSONPlaceholder
+2026-11-28 (maj 2026-11-28) https://dupontl3.blogspot.com/2026/11/try-api-jsonplaceholder.html
+
+JSONPlaceholder
+
+        Resources
+
+        JSONPlaceholder comes with a set of 6 common resources.
+
+            /posts100 posts
+
+/comments500 comments
+
+/albums100 albums
+
+/photos5000 photos
+
+/todos200 todos
+
+/users10 users
+
+          Resources have relations. For example: posts have many comments, albums have
+          many photos. See nested routes for the full list.
+
+LINKS:
+https://jsonplaceholder.typicode.com/
+https://jsonplaceholder.typicode.com//comments
+https://jsonplaceholder.typicode.com//albums
+https://jsonplaceholder.typicode.com//photos
+https://jsonplaceholder.typicode.com/todos
+https://jsonplaceholder.typicode.com//users
+https://jsonplaceholder.typicode.com/#nested

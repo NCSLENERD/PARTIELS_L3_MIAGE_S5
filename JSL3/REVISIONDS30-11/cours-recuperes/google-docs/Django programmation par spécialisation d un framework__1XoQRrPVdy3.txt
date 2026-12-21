@@ -1,0 +1,204 @@
+﻿Programmation Django p.
+Programmation par spécialisation d'un framework Django 
+
+
+Django est un framework   Python organisé en paquets et en modules, qui fournit des classes réutilisables dont nos propres classes peuvent hériter. 
+Revenons sur l'ensemble de ces termes.
+Un paquet
+En   Python, il faut distinguer module et paquet (package).
+Un module est généralement un fichier   Python (avec une extension .py).
+Un paquet est un ensemble de modules organisés dans un répertoire, généralement reconnaissable par la présence d'un fichier __init__.py[1]
+
+
+Exemple avec Django
+Dans l'instruction :
+1. from django.db import models
+
+
+On peut décomposer les éléments ainsi :
+- django : le paquet principal ;
+- db : un sous-paquet de Django ;
+- models : le module importé.
+
+
+Organiser le code en modules
+En   Python, un programme peut être organisé en plusieurs fichiers appelés modules. Chaque module regroupe des éléments qui ont un rôle particulier : des fonctions, des classes, des constantes, etc.
+Par exemple, dans un projet Django, on trouve fréquemment[2] :
+* models.py : les classes qui décrivent les données ;
+* views.py : les fonctions ou les classes qui traitent les requêtes ;
+* urls.py : les routes qui associent les URL aux traitements ;
+* admin.py : la configuration de l’administration.
+👑Cette organisation permet de séparer les responsabilités et de rendre le code plus facile à comprendre et à maintenir.
+Pour réutiliser un élément défini dans un autre module, on utilise notamment l'instruction import.
+1. 🪛from django.db import models
+Cette instruction importe le module models depuis le paquet django.db.
+2. Réutiliser du code grâce à l’héritage
+En programmation orientée objet, une classe peut hériter d'une autre classe.
+La classe dérivée récupère les attributs et les méthodes de la classe de base. Elle peut également ajouter ses propres éléments ou redéfinir certains comportements.
+Exemple :
+1. class Animal:
+2.     def manger(self):
+3.         print("L'animal mange")
+4. 5. class Chat(Animal):
+6.     def miauler(self):
+7.         print("Miaou !")
+
+
+La classe Chat hérite de Animal. 
+🛟Un objet chat peut donc utiliser les méthodes manger() et miauler().
+
+
+🚀L'intérêt est de réutiliser un comportement commun sans avoir à le réécrire.
+3. L’exemple de Django : class Pizza(models.Model)
+Dans une application Django, on peut définir un modèle représentant une 🍕 :
+1. from django.db import models
+2. 3. class Pizza(models.Model):
+4.     name = models.CharField(max_length=100)
+5.     price = models.DecimalField(
+6.         max_digits=5,
+7.         decimal_places=2
+8.     )
+La déclaration : class Pizza(models.Model):
+signifie que la classe Pizza hérite de la classe Model, définie par Django dans le module django.db.models.
+
+
+🥷🏼La classe Model fournit de nombreux mécanismes déjà programmés : interaction avec la base de données, création et modification des enregistrements, recherche d'objets, etc.
+
+
+🛟La classe Pizza complète cet ensemble en déclarant ses propres champs, ici name et price.
+
+
+👩🏼‍🎓À retenir pour le cours :
+Terme
+	Définition simple
+	Module
+	Un fichier Python contenant du code réutilisable
+	Paquet
+	Un ensemble organisé de modules
+	Classe
+	Un modèle permettant de créer des objets
+	Héritage
+	Un mécanisme permettant à une classe de réutiliser et de spécialiser une autre classe
+	
+
+4. Utiliser un framework : retrouver le code et donner des noms explicites
+Lorsqu'on utilise Django, on réutilise des classes et des fonctions qui ont déjà été programmées. Il faut donc savoir où les trouver, comment les importer et comment les utiliser.
+1. Retrouver une classe grâce à import
+Considérons le code suivant :
+from rest_framework.generics import ListAPIView
+On importe la classe ListAPIView, fournie par Django REST Framework.
+
+
+🛟Comment retrouver un élément ?
+Le nom situé après import est le nom de l'élément que l'on souhaite utiliser. Le chemin qui le précède indique dans quel module le trouver.
+Par exemple, rest_framework.generics désigne le module dans lequel Django REST Framework définit notamment ses vues génériques.
+🚀Il n'est pas nécessaire de connaître par cœur toutes les classes du framework. Il faut apprendre à retrouver celles dont on a besoin, notamment dans la documentation. 
+
+
+2. Donner un nom explicite à sa classe
+Considérons maintenant ce code :
+1. class PizzaListApi(ListAPIView):
+2.     queryset = Pizza.objects.all()
+3.     serializer_class = PizzaSerializer
+
+
+La classe ListAPIView est fournie par Django REST Framework. 
+En revanche, PizzaListApi est un nom que nous choisissons nous-mêmes.
+
+
+🛟PizzaListApi 
+Ce nom doit indiquer le rôle de notre classe :
+* Pizza : les données concernées ;
+* List : l'objectif est de renvoyer une liste ;
+* Api : la classe traite une requête vers une API.
+
+
+👎Nous aurions techniquement pu choisir un nom comme MaVue, mais PizzaListApi est beaucoup plus parlant.
+Le nom choisi ne modifie pas le fonctionnement de ListAPIView : il permet simplement de comprendre plus facilement le code.
+3. Spécialiser une classe fournie par le framework
+Dans la déclaration :
+1. class PizzaListApi(ListAPIView):
+2.     queryset = Pizza.objects.all()
+3.     serializer_class = PizzaSerializer
+
+
+* ListAPIView est la classe de base fournie par Django REST Framework ;
+* PizzaListApi est notre propre classe, qui hérite de cette classe de base ;
+* queryset indique sur quels objets la vue doit travailler ;
+* serializer_class indique comment convertir ces objets en données destinées à la réponse de l'API.
+Nous ne réécrivons donc pas tout le fonctionnement d'une liste : nous héritons d'un comportement existant et nous lui indiquons les éléments nécessaires à notre application.
+👨‍🎓Quand on utilise un framework :
+1. Importer les classes et fonctions dont on a besoin.
+2. Hériter d'une classe du framework pour réutiliser son comportement.
+3. Donner un nom explicite à notre propre classe.
+4. Configurer les éléments propres à notre application, comme le modèle et le sérialiseur.
+Le framework fournit les mécanismes ; le développeur indique ce qu'il veut en faire.
+5. Hériter d'une classe du framework : bénéficier de tout un travail déjà réalisé[3]
+Imaginons qu'un 💻client demande la liste des 🍕pizzas au serveur ! 
+  
+
+🔩Le serveur se met au boulot pour :
+rechercher 🔍 toutes les 🍕 pizzas
+préparer 📦et 
+envoyer 🚴🏼‍♂️ ses informations en JSON du serveur vers le client. 
+
+
+1. from django.shortcuts import get_object_or_404
+2. from django.http import JsonResponse
+3. from .models import Pizza
+4. 5. 6. # Vue Django qui reçoit une requête HTTP et renvoie la liste des pizzas
+7. def pizza_list(request):
+8. 9.     # Récupère toutes les pizzas enregistrées dans la base de données🔍
+10.     pizzas = Pizza.objects.all()
+11. 12.     # Prépare une liste de dictionnaires contenant les données à transmettre au client 📦
+13.     data = [
+14.         {
+15.             "id": pizza.id,              # Identifiant de la pizza
+16.             "name": pizza.name,          # Nom de la pizza
+17.             "price": str(pizza.price)    # Prix converti en chaîne de caractères
+18.         }
+19.         for pizza in pizzas
+20.     ]
+21. 22.     # Renvoie la liste au format JSON dans une réponse HTTP🚴🏼‍♂️ 
+23.     return JsonResponse(data, safe=False)
+
+
+  
+ C'est ici que DRF intervient ! DRF sait ce qu'il faut faire = 🔍📦🔍. DRF va donc nous proposer une classe ! A nous de fournir la nature des données 🍕et des formats de l'embalage 📦
+Considérons le code suivant :
+1. class PizzaListApi(ListAPIView):
+2.     queryset = Pizza.objects.all() 🍕
+3.     serializer_class = PizzaSerializer 📦
+La classe ListAPIView est fournie par Django REST Framework (DRF). 
+🥷🏼Elle contient déjà le code nécessaire pour gérer une requête HTTP destinée à obtenir une liste d'objets.
+
+
+🛟Que fait ListAPIView pour nous ?
+Lorsqu'un client demande la liste des pizzas, DRF prend en charge les opérations habituelles :
+1. Récupérer les objets à partir du queryset indiqué.
+2. Utiliser le sérialiseur indiqué par serializer_class pour convertir les objets en données adaptées à une réponse d'API.
+3. Traiter la requête HTTP et exécuter le traitement correspondant à une demande de liste.
+4. Construire la réponse HTTP contenant les données sérialisées, au format JSON dans notre configuration habituelle.
+5. Gérer les mécanismes communs de DRF, comme l'authentification, les permissions et la négociation du format de réponse, selon la configuration de l'application.
+🥷🏼Tout cela est déjà programmé dans le framework !
+Pourquoi notre code est-il si court ?
+La réponse se trouve dans l'héritage. 
+class PizzaListApi(ListAPIView):
+Cette déclaration signifie que PizzaListApi hérite de ListAPIView.
+
+
+La classe PizzaListApi récupère donc les comportements définis dans sa classe de base. Nous n'avons pas besoin de réécrire le code qui 🔍récupère les objets, les 📦sérialise et construit 🚴🏼‍♂️la réponse.
+Nous devons simplement indiquer les deux éléments propres de l'application : 
+queryset = Pizza.objects.all()
+serializer_class = PizzaSerializer
+* queryset indique quels 🍕objets la vue doit utiliser.
+* serializer_class indique comment 📦convertir ces objets en données destinées au client.
+Bilan 
+Avec le DRF, nous spécialisons ici simplement les classes pour l'application en lui indiquant les données à traiter et le sérialiseur à utiliser.
+🧙‍♂️C'est l'un des grands intérêts d'un framework : nous pouvons réaliser beaucoup de choses avec très peu de code, parce que nous réutilisons celui qui existe déjà.
+
+
+________________
+[1] Même si les versions modernes de Python permettent aussi des paquets sans ce fichier.
+[2] Nous allons définir ces termes dans API Django : partie 3
+[3] Plus de détail : API Django : APIView aux vues génériques

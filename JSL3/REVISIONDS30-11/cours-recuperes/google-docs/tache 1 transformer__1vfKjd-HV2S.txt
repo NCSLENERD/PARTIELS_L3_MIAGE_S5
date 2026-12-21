@@ -1,0 +1,435 @@
+﻿Tâche 1 : transformer p.
+Lire avant Créer une liste de tâches 
+
+
+Développer une liste de tâches avec JavaScript et plusieurs modules
+
+
+L'idée générale est de lire les données dans localStorage 1️⃣
+→ 2️⃣les afficher → 3️⃣Ajouter une tâche → 4️⃣sauvegarder
+
+
+Objectifs du cours
+À la fin de cette première étape, vous saurez :
+* représenter une tâche avec un objet JavaScript ;
+* répartir le code dans plusieurs modules ;
+* utiliser import et export ;
+* réagir à la soumission d'un formulaire ;
+* transformer un tableau d'objets en HTML avec map() et join("") ;
+* sauvegarder et recharger les données avec localStorage.
+Organisation du projet
+todo/
+├── index.html
+├── todo.mjs
+├── tasks.mjs
+└── storage.mjs
+1.   index.html : structure de la page.
+2.   todo.mjs : événements et coordination de l'application.
+3.   tasks.mjs : génération du HTML d'une tâche.
+4.   storage.mjs : lecture et sauvegarde des données.
+1. Créer la page HTML
+Le fichier index.html contient un formulaire pour saisir une tâche et une liste dans laquelle JavaScript affichera les tâches enregistrées.
+
+
+  
+index.html
+<!DOCTYPE html>
+<html lang="fr">
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+    <title>Ma liste de tâches</title>
+    <script type="module" src="./todo.mjs"></script>
+</head>
+
+
+
+
+<body>
+    <div class="container">
+        <h1 class="mt-5 mb-4">Ma liste de tâches</h1>
+
+
+
+
+        <form class="mb-4">
+            <div class="input-group mb-3">
+                <label class="input-group-text" for="title">
+                    Nouvelle tâche
+                </label>
+
+
+
+
+                <input
+                    id="title"
+                    class="form-control"
+                    type="text"
+                    placeholder="Que faut-il faire ?"
+                    autocomplete="off"
+                >
+            </div>
+
+
+
+
+            <button type="submit" class="btn btn-primary">
+                Ajouter
+            </button>
+        </form>
+
+
+
+
+        <ol id="tasks" class="list-group"></ol>
+    </div>
+</body>
+</html>
+
+🛟Comprendre la structure
+Le formulaire déclenche l'événement submit lorsque l'utilisateur clique sur le bouton Ajouter ou valide sa saisie.
+Le champ #title permet de récupérer le texte saisi.
+La liste #tasks est initialement vide. Les éléments HTML seront générés à partir du tableau JavaScript.
+Enfin, type="module" autorise le navigateur à charger les modules JavaScript et à utiliser import et export.
+🪛Pour tester le projet dans la suite du cours, vous utiliserez un serveur local, par exemple l'extension Live Server de Visual Studio Code.
+2. Représenter une tâche avec un objet
+Une tâche est représentée par un objet JavaScript contenant deux propriétés :
+   1. const task = {
+   2.     id: "123",
+   3.     title: "Apprendre JavaScript"
+   4. };
+   * id identifie la tâche.
+   * title contient son titre.
+L'application gère un tableau de ces objets :
+   1. let tasks = [
+   2.     {
+   3.         id: "123",
+   4.         title: "Apprendre JavaScript"
+   5.     },
+   6.     {
+   7.         id: "456",
+   8.         title: "Découvrir les modules"
+   9.     }
+   10. ];
+Cet exemple permet de comprendre la structure des données. Dans notre application, le tableau sera chargé depuis localStorage : nous n'aurons donc pas besoin de saisir les tâches directement dans le code.
+👨🏿‍🎓Principe essentiel : le tableau tasks contient les données, tandis que le HTML représente leur affichage dans la page.
+3. Générer le HTML d'une tâche :   tasks.mjs
+🪛Nous voulons transformer un objet JavaScript en un élément HTML.
+Pour mémoire, nous avons vu trois solutions pour la génération du code HTML (relire  →Afficher dans le DOM : Résumé).
+   * Construire les éléments HTML avec les méthodes du DOM.
+   * Définir un modèle HTML et remplacer des marqueurs avec replace().
+   *   Utiliser les template literals et une fonction de génération HTML.
+Le choix se porte ici sur la génération avec les template literals et une fonction de génération HTML.
+Rappels
+Une chaîne de gabarit (template string) est délimitée par des accents graves.
+      1.  `
+      2.         <li class="list-group-item" data-id="${task.id}">
+      3.             ${task.title}
+      4.         </li>
+      5.     `;
+
+
+La fonction createTask() reçoit un objet task et retourne une chaîne HTML.
+  
+
+tasks.mjs
+export function createTask(task) {
+    return `
+        <li class="list-group-item" data-id="${task.id}">
+            ${task.title}
+        </li>
+    `;
+}
+
+
+
+🛟Par exemple, avec l'objet task suivant :
+      1. const task = {
+      2.     id: "123",
+      3.     title: "Apprendre JavaScript"
+      4. };
+l'appel :
+createTask(task);
+produit une chaîne correspondant à :
+      1. <li class="list-group-item" data-id="123">
+      2.     Apprendre JavaScript
+      3. </li>
+L'expression ${task.title} insère le titre de la tâche dans la chaîne. 
+L'expression ${task.id} insère son identifiant dans l'attribut data-id.
+🥷🏼Cet attribut nous sera utile plus tard pour retrouver l'objet JavaScript correspondant à un élément HTML.
+
+
+Le mot-clé export permet à un autre module d'importer la fonction du module   tasks.mjs
+4. Sauvegarder les données :   storage.mjs
+Tous les navigateurs mettent à disposition localStorage, qui permet de conserver des données après le rechargement de la page.
+
+
+🥷🏼 localStorage stocke des chaînes de caractères. 
+
+
+🛟Il faut donc convertir le tableau JavaScript en   JSON lors de la sauvegarde, puis effectuer l'opération inverse lors du chargement. 
+Le module   storage.mjs exporte les deux fonctions de chargement et de sauvegarde des données.
+  
+storage.mjs
+const STORAGE_KEY = "tasksT";
+
+
+export function loadTasks() {
+
+
+    const data = localStorage.getItem(STORAGE_KEY);
+
+
+    if (data === null) {
+        return [];
+    }
+
+
+
+
+    try {
+        const tasks = JSON.parse(data);
+
+
+        if (!Array.isArray(tasks)) {
+            return [];
+        }
+
+
+        return tasks.filter(task =>
+            task !== null &&
+            typeof task === "object" &&
+            typeof task.id === "string" &&
+            typeof task.title === "string"
+        );
+    } catch {
+        return [];
+    }
+}
+
+
+export function saveTasks(tasks) {
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(tasks)
+    );
+}
+Revenons en détail sur les différentes parties du code.
+4.1. Charger les données
+const data = localStorage.getItem(STORAGE_KEY);
+Cette instruction récupère la chaîne enregistrée sous la clé "tasksT".
+Si aucune donnée n'existe, getItem() renvoie null et la fonction retourne un tableau vide.
+Sinon, JSON.parse(data) reconstitue le tableau JavaScript.
+Le bloc try...catch évite qu'un contenu JSON invalide bloque le démarrage de l'application. La fonction vérifie également que les données possèdent la structure attendue.
+4.2. Sauvegarder les données
+      1. localStorage.setItem(
+      2.     STORAGE_KEY,
+      3.     JSON.stringify(tasks)
+      4. );
+JSON.stringify(tasks) transforme le tableau d'objets en chaîne   .
+localStorage.setItem() enregistre cette chaîne sous la clé "tasks".
+Les deux fonctions sont exportées pour être utilisées dans   todo.mjs.
+5. Coordonner l'application :   todo.mjs
+C'est le fichier central du projet. Nous allons suivre les événements dans leur ordre de fonctionnement : chargement initial, affichage, puis ajout d'une tâche.
+5.1. Importer les fonctions et récupérer les éléments HTML
+  
+todo.mjs
+      1. import { createTask } from "./tasks.mjs";
+      2. import { loadTasks, saveTasks } from "./storage.mjs";
+      3.       4. const taskList = document.querySelector("#tasks");
+      5. const form = document.querySelector("form");
+      6. const taskInput = document.querySelector("#title");
+
+
+Les deux instructions import chargent les fonctions des autres modules.
+Les trois appels à querySelector() permettent de récupérer les éléments HTML nécessaires à l'application.
+5.2. Charger les données et préparer l'affichage
+
+
+      1. let tasks = loadTasks();
+      2.       3. function renderTasks() {
+      4.     taskList.innerHTML = tasks
+      5.         .map(task => createTask(task))
+      6.         .join("");
+      7. }
+      8.       9. renderTasks();
+
+
+Au démarrage, loadTasks() récupère les tâches enregistrées. Si aucune tâche n'existe, tasks vaut [].
+La fonction renderTasks() transforme ensuite le tableau en HTML.
+
+
+🛟Comprendre la transformation du tableau en HTML ! 
+Un tableau de tâches
+↓
+map(task => createTask(task))
+Chaque objet est transformé en une chaîne HTML.
+↓
+join("")
+Toutes les chaînes sont réunies en une seule chaîne HTML.
+↓
+innerHTML
+Le navigateur affiche les éléments dans la liste.
+
+
+Il faut bien distinguer les rôles :
+      * map() transforme les objets en chaînes HTML ;
+      * join("") rassemble les chaînes ;
+      * innerHTML insère le résultat dans la page.
+
+
+5.3. Ajouter une tâche : suivre l'événement submit
+💥C'est le cœur de l'application. Lorsqu'un utilisateur soumet le formulaire, nous :
+→créons un objet
+→ ajoutons le au tableau,
+→ sauvegardons les données  
+→ actualisons l'affichage.
+Voici le code du déroulement.
+      1. form.addEventListener("submit", event => {
+      2.     event.preventDefault();
+      3.       4.     const title = taskInput.value.trim();
+      5.       6.     if (title === "") {
+      7.         return;
+      8.     }
+      9.       10.     const task = {
+      11.         id: crypto.randomUUID(),
+      12.         title: title
+      13.     };
+      14.       15.     tasks.push(task);
+      16.       17.     saveTasks(tasks);
+      18.     renderTasks();
+      19.       20.     taskInput.value = "";
+      21.     taskInput.focus();
+      22. });
+
+
+Suivons précisément le déroulement.
+Étape 1️⃣ — Intercepter la soumission
+      1. form.addEventListener("submit", event => {
+      2.     event.preventDefault();
+addEventListener() associe une fonction à l'événement submit.
+event.preventDefault() empêche le comportement habituel du formulaire, qui rechargerait la page.
+Étape 2️⃣ — Lire le titre
+      1. const title = taskInput.value.trim();
+      2.       3. if (title === "") {
+      4.     return;
+      5. }
+value récupère le texte saisi et trim() retire les espaces au début et à la fin.
+Si le texte est vide, return interrompt la fonction : aucune tâche n'est créée.
+Étape 3️⃣ — Créer l'objet
+      1. const task = {
+      2.     id: crypto.randomUUID(),
+      3.     title: title
+      4. };
+crypto.randomUUID() génère un identifiant unique. L'objet contient maintenant les deux propriétés attendues.
+Étape 4️⃣— Ajouter l'objet au tableau
+      1. tasks.push(task);
+La nouvelle tâche est ajoutée au tableau tasks. À ce stade, les données en mémoire ont changé, mais l'affichage et le stockage n'ont pas encore été actualisés.
+Étape 5️⃣ — Sauvegarder et afficher
+      1. saveTasks(tasks);
+      2. renderTasks();
+La première fonction sauvegarde le tableau dans localStorage. La seconde régénère le HTML à partir du tableau actualisé.
+Étape 6️⃣  — Préparer la saisie suivante
+      1. taskInput.value = "";
+      2. taskInput.focus();
+Le champ est vidé et le curseur revient dans celui-ci.
+6. Le code complet de   todo.mjs
+Pour retrouver le programme sans les explications intermédiaires, voici le fichier complet.
+  
+todo.mjs
+import { createTask } from "./tasks.mjs";
+import { loadTasks, saveTasks } from "./storage.mjs";
+
+
+
+
+const taskList = document.querySelector("#tasks");
+const form = document.querySelector("form");
+const taskInput = document.querySelector("#title");
+
+
+// Charger les données
+let tasks = loadTasks();
+
+
+// Afficher les tâches
+function renderTasks() {
+    taskList.innerHTML = tasks
+        .map(task => createTask(task))
+        .join("");
+}
+
+
+// Ajouter une tâche
+form.addEventListener("submit", event => {
+    event.preventDefault();
+
+
+    const title = taskInput.value.trim();
+
+
+    if (title === "") {
+        return;
+    }
+
+
+    const task = {
+        id: crypto.randomUUID(),
+        title: title
+    };
+
+
+    tasks.push(task);
+
+
+    saveTasks(tasks);
+    renderTasks();
+
+
+    taskInput.value = "";
+    taskInput.focus();
+});
+
+
+// Affichage initial
+renderTasks();
+
+7. Le cycle de fonctionnement
+1. L'utilisateur soumet le formulaire
+todo.mjs intercepte l'événement submit et lit le titre.
+2. Le tableau est modifié
+Un objet est créé puis ajouté avec tasks.push(task).
+3. Les données sont sauvegardées
+saveTasks() convertit le tableau en JSON et l'enregistre.
+4. Le HTML est régénéré
+map() appelle createTask(), join("") réunit les chaînes, puis innerHTML actualise la page.
+8. Pourquoi répartir le code en modules ?
+Fichier
+	Responsabilité
+	index.html
+	Structure de la page
+	todo.mjs
+	Événements et coordination
+	tasks.mjs
+	Génération du HTML
+	storage.mjs
+	Lecture et sauvegarde
+	
+
+🥷🏼Cette séparation permet de comprendre le rôle de chaque fichier sans avoir à parcourir toute l'application.
+
+
+L'idée essentielle : l'application manipule d'abord des objets JavaScript. Le HTML n'est que leur représentation dans la page. Après chaque ajout, nous sauvegardons les données puis nous reconstruisons l'affichage à partir du tableau.
+
+
+Cette première version constitue une base simple. Dans une deuxième étape, nous pourrons introduire progressivement la propriété completed, puis les méthodes filter() et les événements associés aux cases à cocher, sans compliquer dès le départ le code de l'application.
+TD 1  tache 1 : transformer
+TD 2  tache 1 : transformer
+
+
+Tache : 2 - transformation des données

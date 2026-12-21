@@ -1,0 +1,307 @@
+﻿cours fetch 
+  
+Comment aller chercher des données sur internet, par exemple auprès d'une API qui renvoie des utilisateurs au format JSON ! 
+
+
+🌐Learn fetch
+Vidéo : Fetch API with Async/Await (GET, POST, PUT, DELETE)
+testez : Test a REST API Online, Free | ReqRes
+🚀en action : https://dupontdenis.github.io/learnAPI/
+code: https://github.com/dupontdenis/learnAPI.git
+
+
+Fetch
+L'API fetch fournit une interface Javascript pour accéder et manipuler les demandes et les réponses sur un réseau.  Nous allons au travers d'un exemple comprendre le principe.
+Exemple
+Nous allons récupérer des informations sur un utilisateur de GitHub.
+Ecrire un fichier html   index.html avec le code suivant :
+  
+index.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <meta http-equiv="X-UA-Compatible" content="IE=edge">
+6.     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+7.     <title>Document</title>
+8. </head>
+9. <body>
+10.     <h1>Repos contenant db</h1>
+11.     <ol id="repos"></ol>
+12.     <script src="./index.js"></script>
+13. </body>
+14. </html>
+ Nous allons écrire un script dans un fichier   index.js. Le programme déclare la fonction getFromGitHub asynchrone du fait de l'utilisation des différents opérateurs await[1].
+  
+index.js
+1. async function getFromGitHub() {
+2.     try {
+3.         const userName = 'dupontdenis';
+4.         const url = 'https://api.github.com/users';
+5.         const reposResponse = await fetch(`${url}/${userName}/repos`)
+6.         const userRepos = await reposResponse.json();
+7.  
+8.         userRepos
+9.             .slice(0, 100)
+10.             .filter(( { name } ) => /db/ig.test(name))
+11.             .sort((r1, r2) => {
+12.                 if (r1.name > r2.name) { return -1 } else return 1;
+13.             })
+14.             .forEach(({ name }) =>
+15.                 document
+16.                     .querySelector("#repos")
+17.                     .insertAdjacentHTML('afterbegin', `<li> ${name} </li>`))
+18.  
+19.     } catch (error) {
+20.         console.log(error);
+21.     }
+22. }
+23. getFromGitHub();
+
+
+Intéressons nous principalement à la partie du code des lignes [3-6]
+3.         const userName = 'dupontdenis';
+4.         const url = 'https://api.github.com/users';
+5.         const reposResponse = await fetch(`${url}/${userName}/repos`)
+6.         const userRepos = await reposResponse.json();
+
+
+Lig. 4 : construction de l'adresse par concaténation de deux constantes url = https://api.github.com/users/dupontdenis/repos
+Lig. 5 : Initialisation d'une requête fetch à cette adresse.
+
+
+Vous pouvez également entrer directement l'adresse https://api.github.com/users/dupontdenis/repos dans la barre d'adresse de votre navigateur. Nous obtenons les données que nous tentons de récupérer. 
+  
+
+
+
+Le résultat est un tableau d'objets JSON.
+
+
+A partir de la lig. 8 du fichier   index.js, le code permet de filtrer (lig. 10) les dépôts contenant le nom "db" et de les afficher dans le DOM.
+Voici ce que l'on pourrait obtenir comme résultat. 
+  
+
+Nous vérifions que les noms de dépôt ont tous "db" dans leur nom.
+
+
+TD 
+en action : https://dupontdenis.github.io/learnAPI/
+code: https://github.com/dupontdenis/learnAPI.git
+Le code mélange actuellement trois responsabilités :
+- Récupérer les utilisateurs avec fetch().
+- Choisir un utilisateur au hasard.
+- Afficher cet utilisateur avec render().
+Il serait intéressant de les séparer progressivement. En particulier, la récupération des utilisateurs peut être faite une seule fois, tandis que le clic ne fait ensuite que sélectionner et afficher un utilisateur.
+
+
+Avez-vous une dernière amélioration ? consulter les end-point de l'API ! 
+________________
+EOF
+🥷🏼 Learn more
+Back to your APIbank
+https://github.com/dupontdenis/apiBank/tree/fetch[2]
+Vous allez revenir à votre application de création de compte bancaire. Commençons par la connexion à votre compte.
+login
+Voici la vue à réaliser. Il s'agit principalement d'afficher un formulaire de connexion.
+  
+
+HTML
+Pour réaliser la vue, nous définissons le code   index.html suivant
+  
+index.html
+1.         <h2>Login</h2>
+2.         <form id="loginForm" action="javascript:login()">
+3.             <label for="username">Username</label>
+4.             <input id="username" name="user" type="text">
+5.             <button>Login</button>
+6.         </form>
+
+
+Le comportement sera déclenché par un événement de clic sur le bouton Login. L'action sera assurée par la fonction   login.
+
+
+JS
+Passons au code de notre application, nous détaillons ici le code de la fonction   login.
+
+
+  
+App.js
+1. async function login() {
+2. 3.     const loginForm = document.getElementById('loginForm')
+4.     const user = loginForm.user.value;
+5.     const data = await getAccount(user);
+6. 7.     if (data.error) {
+8.        console.log(data.error);
+9.     }
+10. 11.     console.log(data);
+12. }
+
+
+Lig. 4 : On récupère la valeur rentrée par l'utilisateur.
+Lig. 5 : On appelle l'API account.
+
+
+En action
+Assurez-vous que vous avez lancé l'API dans un premier terminal.[3]
+Notre API est lancée avec un client de base "dupont".
+https://github.com/dupontdenis/apiBank/blob/fetch/models/index.js
+
+
+Lancez dans un second terminal le serveur de votre application avec la commande npx lite-server
+Testez l'application avec le login "dupont"
+  
+
+Testez maintenant l'application avec votre nom !
+Le résultat dans la console est sans surprise, vous n'êtes pas encore "client" de l'application.
+
+
+  
+
+Passons à l'enregistrement d'un nouvel utilisateur.
+Register
+Le code   index.html
+Nous pouvons ajouter le code suivant pour afficher un formulaire d'inscription.
+
+
+HTML
+1.     <h2>Register</h2>
+2.     <form id="registerForm" action="javascript:register()">
+3.         <label for="user">Username</label>
+4.         <input id="user" name="user" type="text">
+5.         <label for="description">Description</label>
+6.         <input id="description" name="description" type="text">
+7.         <label for="balance">Current balance</label>
+8.         <input id="balance" name="balance" type="number" value="0">
+9.         <button>Register</button>
+10.     </form>
+
+
+Le comportement sera déclenché par la clic sur le bouton. L'action sera assurée par la fonction register.
+
+
+JS
+1. async function register() {
+2.     const registerForm = document.getElementById('registerForm');
+3.     const formData = new FormData(registerForm);
+4.     const data = Object.fromEntries(formData);
+5.     const jsonData = JSON.stringify(data);
+6.     const result = await createAccount(jsonData);
+7. 8.     if (result.error) {
+9.         console.log('error')
+10.     }
+11. 12.     console.log('Account created!', result);
+13. }
+Lig. 3 : L'utilisation de l'API  FormData permet de faciliter la récupération des données saisies par l'utilisateur.
+Lig. 4 : On transforme ses Key/Value en une objet JSON.
+Lig. 6 : On appelle l'API Bank pour la création du nouveau compte.
+En action
+Créez vous un compte en indiquant votre nom et un montant (balance) de vos rêves !
+  
+
+
+
+
+
+Si vous tentez de créer un compte avec un nom existant, vous aurez le message d'erreur suivant !
+>Account created! {error: 'User already exists'}
+  
+
+API
+Revenons un instant sur les deux fonctions qui font appel à l'API bank.
+* getAccount
+* createAccount
+________________
+
+
+  
+getAccount
+1. async function getAccount(user) {
+2.     try {
+3.        const response = await fetch('//localhost:5000/api/accounts/'+user, {
+4.             method: 'GET',
+5.             headers: { 'Content-Type': 'application/json' },
+6.         });
+7.         return await response.json();
+8.       } catch (error) {
+9.         return { error: error.message || 'Unknown error' };
+10.       }
+11. }
+Lig. 3 : On utilise l'API fetch avec le verbe GET
+  
+createAccount
+1. async function createAccount(account) {
+2.     try {
+3.         const response = await fetch('//localhost:5000/api/accounts', {
+4.             method: 'POST',
+5.             headers: { 'Content-Type': 'application/json' },
+6.             body: account
+7.         });
+8.         return await response.json();
+9.     } catch (error) {
+10.         return { error: error.message || 'Unknown error' };
+11.     }
+12. }
+Lig. 3 : On utilise l'API fetch avec le verbe POST
+Nous pouvons améliorer le code en créant une seule fonction sendRequest de connexion à l'API  au lieu de deux fonctions pour GET et POST.
+1. async function sendRequest(api, method='GET', body) {
+2.   try {
+3.     const response = await fetch(serverUrl + api, {
+4.       method: method,
+5.       headers: body ? { 'Content-Type': 'application/json' } : undefined,
+6.       body
+7.     });
+8.     return await response.json();
+9.   } catch (error) {
+10.     return { error: error.message || 'Unknown error' };
+11.   }
+12. }
+13. 14. async function getAccount(user) {
+15.   return sendRequest('/' + encodeURIComponent(user));
+16. }
+17. 18. async function createAccount(account) {
+19.   return sendRequest('', 'POST', account);
+20. }
+
+
+suite
+________________
+Annexes API : 
+Github me permet de faire des recherches par page en triant les données.
+Pour tester, ajoutons à l'adresse :  ?per_page=100&sort=name&direction=desc
+
+
+1. async function getFromGitHub() {
+2.     try {
+3.         const userName = 'dupontdenis';
+4.         const url = 'https://api.github.com/users';
+5.         const reposResponse = await fetch(`${url}/${userName}/repos?per_page=100&sort=name&direction=desc`);
+6.  
+7.         const userRepos = await reposResponse.json();
+8.  
+9.         userRepos
+10.             .filter(({ name }) => /db/ig.test(name))
+11.             .forEach(({ name }) =>
+12.                 document
+13.                     .querySelector("#repos")
+14.                     .insertAdjacentHTML('afterbegin', `<li> ${name} </li>`))
+15.  
+16.     } catch (error) {
+17.         console.log(error);
+18.     }
+19. }
+20. getFromGitHub();
+
+
+Liens
+https://dupontexpressjs.blogspot.com/search?q=fetch
+https://dupontnodejs.blogspot.com/2021/07/fetch-asyn.html
+https://github.com/dupontdenis/fetch.git
+
+
+Fetch the last version ! 
+Fetch ES22
+________________
+[1] L'opérateur await permet d'attendre la résolution d'une promesse (Promise). Il ne peut être utilisé qu'au sein d'une fonction asynchrone (définie avec l'instruction async function). (MDN)
+[2] Dans un terminal, vous lancez la commande npm i pour installer tous les modules
+[3] Dans un terminal lancez les commandes npm i puis npm start

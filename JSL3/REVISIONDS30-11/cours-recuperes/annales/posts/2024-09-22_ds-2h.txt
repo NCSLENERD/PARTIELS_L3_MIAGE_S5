@@ -1,0 +1,7 @@
+# DS : 2h
+2024-09-22 (maj 2024-09-22) https://dupontl3.blogspot.com/2024/09/ds-2h.html
+
+🚀Load localy the db
+
+LINKS:
+https://gist.github.com/dupontdenis/b2e5e1b7460c239b39deb76f8d458908

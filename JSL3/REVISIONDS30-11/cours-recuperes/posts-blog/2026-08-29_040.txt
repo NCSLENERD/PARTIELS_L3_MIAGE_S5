@@ -1,0 +1,80 @@
+# Python
+2026-08-29 ['https://dupontl3.blogspot.com/2026/08/cest-quoi.html']
+
+Evaluez votre niveau en python ! 
+🥷🏼python ! 
+
+Pour info : 
+
+🪛 est équivalent à : 
+
+🚀
+
+Autre exemple
+
+- import time
+- 
+
+- def timer(f):
+-     def wrapper(*args, **kwargs):
+-         start = time.time()
+-         result = f(*args, **kwargs)
+-         end = time.time()
+-         print(f"Temps : {end - start:.4f}s")
+-         return result
+-     return wrapper
+- 
+
+- @timer
+- def slow():
+-     time.sleep(1)
+- 
+
+- slow()
+#Temps : 1.0006s
+
+Learn by yourself
+
+@debug
+def add(a, b):
+    ...
+
+↓ équivaut à ↓
+
+def add(a, b):
+    ...
+
+add = debug(add)
+
+@debug
+def add(a, b):
+    ...
+
+↓ équivaut à ↓
+
+def add(a, b):
+    ...
+
+add = debug(add)@debug
+
+def add(a, b):
+    ...
+
+↓ équivaut à ↓
+
+def add(a, b):
+    ...
+
+add = debug(add)
+
+LINKS:
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhi8jjXiRxpdEZd4lhA1q517haFwySCZfbv0YMpqo5qUH64vqCbsYy9-7B829EhfT-wyqzSUorcyu4ALQeM_NlCTBb1-i7cJ96K4M5OcGN7Pt3fCjJJ5rHpdyF9-rjGHqRPRSYSBboPNDu9Asm-1-NqrjOkbXGERHosMlkj8NZLehCGim8neHm6httSIRte/s640/20231014_182618.gif
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhi8jjXiRxpdEZd4lhA1q517haFwySCZfbv0YMpqo5qUH64vqCbsYy9-7B829EhfT-wyqzSUorcyu4ALQeM_NlCTBb1-i7cJ96K4M5OcGN7Pt3fCjJJ5rHpdyF9-rjGHqRPRSYSBboPNDu9Asm-1-NqrjOkbXGERHosMlkj8NZLehCGim8neHm6httSIRte/s320/20231014_182618.gif
+https://blogger.googleusercontent.com/img/a/AVvXsEhOTci-h0yyydgEcZM6lOiqqNeZFBvVY4mdoJiz3yx_wYVmB5oTLFIu86ozqnOLRwKtseHiDE0_FsX02JfJtzN5if_h80D7BBAxSBOIL5DXE0G4exl7P9uezqDWULSKd_DzULrDY-3pCnMC5UBlnMa4q54XyajgGDZWmvPodVgpLqVDGoY2fRrgwFWTxtiE
+https://blogger.googleusercontent.com/img/a/AVvXsEhOTci-h0yyydgEcZM6lOiqqNeZFBvVY4mdoJiz3yx_wYVmB5oTLFIu86ozqnOLRwKtseHiDE0_FsX02JfJtzN5if_h80D7BBAxSBOIL5DXE0G4exl7P9uezqDWULSKd_DzULrDY-3pCnMC5UBlnMa4q54XyajgGDZWmvPodVgpLqVDGoY2fRrgwFWTxtiE
+https://blogger.googleusercontent.com/img/a/AVvXsEgQf4UllYdraeB6ULdXffa5_r5IUKP8OZOvtt1PhyAHxipphKi4dKPSCxWK_o5o7qRROPVR_T0SDxMw7ziHwuFF-F95EhXBnxRUrUU1sPUDkxANU9C41eDKMbybM0cJwBFyglYE2ROwZYz55nXqmKB0akAbA1Hh4r_6uylnggOXkdXXK5WV-HKVBjnoSZBX
+https://blogger.googleusercontent.com/img/a/AVvXsEgQf4UllYdraeB6ULdXffa5_r5IUKP8OZOvtt1PhyAHxipphKi4dKPSCxWK_o5o7qRROPVR_T0SDxMw7ziHwuFF-F95EhXBnxRUrUU1sPUDkxANU9C41eDKMbybM0cJwBFyglYE2ROwZYz55nXqmKB0akAbA1Hh4r_6uylnggOXkdXXK5WV-HKVBjnoSZBX=w165-h78
+https://blogger.googleusercontent.com/img/a/AVvXsEiCogcEyIHQ_iwdi_g-txYVpXdfxaW7wRqnvCmYUFdriwpqybD9bqUVuUfEeHZZu6J0vTIvaNFPb3Yu42M_EHjXsUkKAf0qi-rwowvlf92UuTriJI5B-SHLYWGBj6XhJc6dHpiJwZNwU8euyJ56UABRTCqa0Ior8HanSASs_fYxznI86izv_EbreHm2RXeZ
+https://blogger.googleusercontent.com/img/a/AVvXsEiCogcEyIHQ_iwdi_g-txYVpXdfxaW7wRqnvCmYUFdriwpqybD9bqUVuUfEeHZZu6J0vTIvaNFPb3Yu42M_EHjXsUkKAf0qi-rwowvlf92UuTriJI5B-SHLYWGBj6XhJc6dHpiJwZNwU8euyJ56UABRTCqa0Ior8HanSASs_fYxznI86izv_EbreHm2RXeZ=w164-h91
+ https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/video_galleries/lecture-videos/
+https://blogger.googleusercontent.com/img/a/AVvXsEiAdCpwiM9ZC7wiAKlQSIAStfyOVF9kG7NbOL2EQ0HREuospJtmtfV1tcfypvppCJbDzGVbPiPRohnsGZ4ciTz5d9LPWFkkAeg9Gu8Hu9Q7AkYlcC8DVolSpQE9E5KnTt2_A50I4FXoi566NE6tbhrLfSnLsNJ-R6sfhefURu7L0mR1K0SkURhYCH0X4HE

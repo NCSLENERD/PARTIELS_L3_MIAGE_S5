@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sujets blancs GPI</title>
+<meta name="claude:search" content="Trois sujets blancs de gestion de projets informatiques notés sur 20. On répond à un QCM, à des exercices chiffrés, à une question de cours et à un mail, puis on affiche la correction détaillée et sa note. Bandeau bleu cobalt, questions en liste. Examen blanc, quiz, entraînement.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#10131f,#eceffb);--zone:light-dark(#eef2ff,#151b31);--line:light-dark(#b4c0e4,#3a4670);--blue:light-dark(#1240e0,#9db2ff);--soft:light-dark(#4d566f,#aab3d0);--ok:light-dark(#0b6b3a,#7fe0a8);--ko:light-dark(#b3201a,#ff9d96)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,button,#note{font-family:"Space Grotesk",Inter,system-ui,sans-serif;font-weight:600}
+header{background:#1240e0;color:#fff;padding:24px max(4vw,16px) 18px}
+h1{font-size:36px;line-height:1.05;margin:0 0 6px}header p{margin:0 0 14px;max-width:70ch}
+button{min-height:44px;font-size:16px;padding:8px 18px;border-radius:4px;border:2px solid #1240e0;background:#1240e0;color:#fff;cursor:pointer}
+#tabs{display:flex;flex-wrap:wrap;gap:8px}#tabs button{border-color:#fff}#tabs [aria-pressed=true]{background:#fff;color:#1240e0}
+button.alt{background:transparent;color:var(--blue);border-color:var(--blue)}
+:focus-visible{outline:3px solid #d99a00;outline-offset:2px}
+main{max-width:860px;margin:auto;padding:8px max(4vw,16px) 64px}
+h2{font-size:26px;line-height:1.15;margin:32px 0 10px}h3{font-size:18px;margin:18px 0 6px}
+fieldset{border:0;padding:0;margin:0 0 22px}legend{font-weight:600;padding:0;margin-bottom:6px}
+label.o{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 12px;margin:4px 0;background:var(--zone);border:2px solid transparent;border-radius:4px;cursor:pointer}
+label.o input{width:18px;height:18px;flex:none;accent-color:#1240e0}
+label.good{border-color:var(--ok)}label.bad{border-color:var(--ko)}
+.fb{margin:6px 0;padding-left:2px}.ok{color:var(--ok);font-weight:600}.ko{color:var(--ko);font-weight:600}
+.num{margin:0 0 16px}.num label{display:block;font-weight:600;margin-bottom:4px}
+.num input{font:16px Inter,system-ui,sans-serif;min-height:44px;width:180px;max-width:100%}
+input[type=text],textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:8px 12px}
+textarea{font:16px/1.5 Inter,system-ui,sans-serif;width:100%;min-height:190px;resize:vertical}
+table{border-collapse:collapse;margin:8px 0 16px;width:100%;max-width:520px}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line)}th{color:var(--soft);font-size:14px}
+blockquote,.model{margin:8px 0 12px;background:var(--zone);padding:14px 18px;border-radius:4px;white-space:pre-line}
+.soft{color:var(--soft);font-size:15px}#note{font-size:40px;line-height:1.1;color:var(--blue);margin:0 0 4px}
+#act{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}[hidden]{display:none!important}
+@media print{header #tabs,#act{display:none}fieldset,.num{break-inside:avoid}}
+</style></head><body>
+<header><h1>Sujets blancs GPI</h1><p>3 sujets sur 20 : QCM, exercices, question de cours et mail. Réponds sans la fiche, puis affiche la correction en bas du sujet.</p><div id="tabs"></div></header>
+<main><div id="res" hidden><h2 style="margin-bottom:4px">Ta note</h2><p id="note" aria-live="polite"></p><p id="det" class="soft"></p></div><div id="app"></div>
+<div id="act"><button id="go">Corriger le sujet</button><button id="re" class="alt">Recommencer ce sujet</button></div>
+<p class="soft">Sujets d'entraînement inspirés des annales. Le barème est indicatif, ce n'est pas un document officiel. Scrum n'est pas traité.</p></main>
+<script>{
+// QCM : [question, bonne réponse, [3 mauvaises], position de la bonne, explication]
+const X=[
+{q:[
+["Un client ajoute du contenu, à date et budget fixes. Qu'est-ce qui risque de se dégrader en premier ?","La qualité",["La charte projet","Le rôle du sponsor","Le nombre de phases"],2,"Délai, coût, périmètre et qualité sont liés : si les autres côtés sont bloqués, c'est la qualité qui cède."],
+["En « design to cost » :","Le périmètre s'ajuste au budget",["Le budget s'ajuste au périmètre","Le périmètre s'ajuste au délai","Le délai s'ajuste au périmètre"],1,"Le coût est fixe, on adapte donc le contenu. Avec un délai fixe, on parle de time-boxing."],
+["Qui rédige les spécifications ?","La MOE",["La MOA","Le CODIR","Les utilisateurs finaux"],3,"La MOE rédige, la MOA valide."],
+["Quel livrable appartient à l'initialisation ?","La charte projet",["Le rapport de tests","Le certificat d'achèvement","Le diagramme de Gantt"],0,"La charte clôt l'initialisation. Gantt : planification. Tests : exécution. Certificat : clôture."],
+["Un programme est :","Un ensemble de projets liés et coordonnés",["Le planning détaillé d'un grand projet","Un ensemble de projets sans lien nécessaire","Le logiciel livré à la fin du projet"],2,"Sans lien nécessaire entre les projets, c'est un portefeuille."],
+["Le COPIL est chargé de :","Suivre l'avancement et arbitrer les conflits",["Développer les fonctionnalités critiques","Fixer la stratégie générale de l'entreprise","Rédiger le cahier des charges du client"],1,"Le COPIL pilote le projet. La stratégie relève du CODIR."],
+["Que ne montre PAS un WBS ?","L'ordre des tâches",["Les lots de travaux","Les niveaux de découpage","L'ensemble du travail à faire"],3,"Le WBS découpe le travail. L'ordre et les liens sont dans le planning."],
+["36 personnes×mois peuvent correspondre à :","72 personnes pendant 2 semaines",["6 personnes pendant 5 mois","9 personnes pendant 3 mois","12 personnes pendant 4 mois"],0,"72 × 0,5 mois = 36. Les autres font 30, 27 et 48."],
+["Une tâche dont la marge totale est nulle est :","Critique",["Terminée","Facultative","Sans prédécesseur"],1,"Tout retard sur elle décale la fin du projet."],
+["Souscrire une assurance contre un risque, c'est :","Le transférer",["L'éviter","L'accepter","Le réduire"],3,"Le risque est confié à un tiers : assurance ou sous-traitance."]],
+p:[["A","4","aucun"],["B","7","A"],["C","5","A"],["D","6","B"],["E","4","B, C"],["F","3","D, E"]],
+n:[["PERT : une tâche est estimée à 4 (optimiste), 9 (plus probable) et 20 jours (pessimiste). Durée attendue, en jours ?",10,"(4 + 4 × 9 + 20) ÷ 6 = 60 ÷ 6 = 10 jours."],
+["Planning ci-dessus : durée du projet, en jours ?",20,"A-B-D-F = 4 + 7 + 6 + 3 = 20. A-B-E-F = 18. A-C-E-F = 16. On garde le plus long."],
+["Planning ci-dessus : chemin critique ? (ex. : A-C-E)","ABDF","C'est le plus long chemin : A-B-D-F, 20 jours."],
+["Planning ci-dessus : marge totale de C, en jours ?",4,"E doit commencer au plus tard à 13, donc C au plus tard à 8. C peut commencer à 4 : 8 − 4 = 4 jours."],
+["On prévoit 3 bugs par semaine pendant 6 semaines, à 5 jours×personne par bug. Combien de développeurs pour tout corriger en 20 jours ?",5,"6 × 3 = 18 bugs. 18 × 5 = 90 jours×personne. 90 ÷ 20 = 4,5, arrondi au-dessus : 5."]],
+c:["Cite les 4 phases d'un projet, avec pour chacune son contenu en une ligne et 2 livrables.",
+["Initialisation : besoin, objectifs, Go / No Go. Charte, cahier des charges","Planification : découper, estimer, ordonnancer, risques. WBS, Gantt","Exécution : développer, tester, suivre. Logiciel, rapport de tests","Clôture : validation du client, livraison, bilan. Certificat d'achèvement, rapport de clôture"]],
+m:["Bonjour,\nNous préparons l'ouverture de notre boutique en ligne. Nous aimerions ajouter une application mobile et le paiement en 3 fois. La date d'ouverture est déjà annoncée et le budget est voté, ils ne bougeront pas. Pour gagner du temps, vos développeurs peuvent commencer sans attendre que nous validions les spécifications.\nMerci de votre retour.",
+["J'explique poliment pourquoi je ne peux pas accepter la demande en l'état","Je cite le lien entre périmètre, délai, coût et qualité","J'explique le risque de coder avant validation : refaire le travail","Je propose d'évaluer l'impact (charge, planning, risques)","Je propose au moins 2 solutions concrètes","Je termine par une prochaine étape (réunion, planning révisé)"],
+"Bonjour,\n\nMerci pour votre message. Ces deux ajouts sont intéressants, mais je ne peux pas les accepter en l'état : périmètre, délai et coût sont liés. Tout ajouter à date et budget fixes dégraderait la qualité de la boutique.\n\nJe vous déconseille aussi de commencer à coder avant la validation des spécifications : si elles changent, une partie du travail sera à refaire.\n\nJe vous propose d'évaluer l'impact de chaque ajout, puis de choisir : remplacer des fonctionnalités moins prioritaires, ouvrir à la date annoncée et livrer l'application mobile dans une seconde version, ou revoir le budget et le délai.\n\nPouvons-nous nous réunir cette semaine pour valider les spécifications et vos priorités ?\n\nCordialement,"]},
+{q:[
+["Selon le PMI, un projet est une initiative :","Temporaire, pour un résultat unique",["Permanente, pour un service stable","Répétitive, pour un produit standard","Réversible, pour un gain immédiat"],1,"Mots-clés : temporaire et unique. Le répétitif relève des opérations."],
+["En « time-boxing », l'élément fixe est :","Le délai",["Le périmètre","Le budget","L'effectif"],3,"La durée est fixée et le périmètre s'y adapte."],
+["Face aux spécifications, la MOA :","Les valide",["Les rédige","Les code","Les teste unitairement"],0,"La MOA porte le besoin et valide. La MOE rédige et réalise."],
+["Pendant quelle phase construit-on le WBS ?","La planification",["L'initialisation","L'exécution","La clôture"],2,"On découpe, on estime et on ordonnance pendant la planification."],
+["Lequel de ces éléments est un jalon ?","Les spécifications sont approuvées",["Le code source de l'application","Le plan de tests du logiciel","Le cahier des charges du client"],3,"Un jalon est un événement clé. Les trois autres sont des livrables."],
+["La dette technique apparaît quand :","La rapidité passe avant la qualité",["Le client paie en retard","Le budget est trop élevé","Le matériel est loué"],1,"Code non optimisé, tests incomplets : il faudra rembourser ce travail plus tard."],
+["Laquelle n'est PAS une méthode d'estimation ?","Le diagramme de Gantt",["L'analogie","COCOMO","Le jugement d'expert"],0,"Le Gantt représente un planning, il n'estime pas."],
+["Doubler l'effectif d'un projet :","Ne divise pas la durée par deux",["Divise la durée par deux","Divise la durée par quatre","Supprime le chemin critique"],2,"Putnam : la relation n'est pas linéaire, à cause de la formation et de la coordination."],
+["Quel risque traiter en premier ? (probabilité, gravité, détectabilité)","R2 : 2, 5, 2",["R1 : 3, 3, 2","R3 : 4, 2, 2","R4 : 1, 4, 4"],1,"R2 = 20, R1 = 18, R3 = 16, R4 = 16. On prend le plus grand produit."],
+["Un projet a deux chemins critiques. Pour avancer la fin, il faut raccourcir :","Une tâche commune aux deux",["La tâche la plus longue d'un seul chemin","Une tâche qui a de la marge","La tâche qui coûte le moins cher"],3,"Raccourcir un seul des deux chemins laisse l'autre imposer la date."]],
+p:[["A","3","aucun"],["B","5","A"],["C","8","A"],["D","6","B"],["E","4","C"],["G","5","B"],["F","2","D, E, G"]],
+n:[["PERT : une tâche est estimée à 5 (optimiste), 8 (plus probable) et 17 jours (pessimiste). Durée attendue, en jours ?",9,"(5 + 4 × 8 + 17) ÷ 6 = 54 ÷ 6 = 9 jours."],
+["Planning ci-dessus : durée du projet, en jours ?",17,"A-C-E-F = 3 + 8 + 4 + 2 = 17. A-B-D-F = 16. A-B-G-F = 15."],
+["Planning ci-dessus : chemin critique ? (ex. : A-B-F)","ACEF","C'est le plus long chemin : A-C-E-F, 17 jours."],
+["Planning ci-dessus : marge totale de G, en jours ?",2,"F commence à 15, donc G au plus tard à 10. G peut commencer à 8 : 10 − 8 = 2 jours."],
+["5 développeurs ont corrigé 24 bugs en 12 jours. Temps de correction moyen, en jours×personne par bug ?",2.5,"5 × 12 = 60 jours×personne. 60 ÷ 24 = 2,5."]],
+c:["Définis ces 4 rôles : sponsor, chef de projet, équipe projet, parties prenantes.",
+["Sponsor : soutient le projet et obtient les fonds","Chef de projet : planifie et suit, responsable du délai, du budget et des risques","Équipe projet : réalise les tâches et produit les livrables","Parties prenantes : ont un impact, positif ou négatif, sur le projet (clients, utilisateurs, fournisseurs…)"]],
+m:["Bonjour,\nJ'ai vu que le projet a 3 semaines de retard. Bonne nouvelle : 6 développeurs d'un autre service te rejoignent lundi. Avec une équipe deux fois plus grande, tu finiras en deux fois moins de temps. Je confirme donc la date au client dès aujourd'hui.\nLe directeur technique",
+["Je remercie et je dis que doubler l'équipe ne double pas la vitesse","Je parle de la formation, qui ralentit aussi l'équipe actuelle","Je parle de la coordination, plus lourde à 12","Je dis que seul un renfort sur le chemin critique avance la date","Je demande de ne pas confirmer la date avant de replanifier","Je propose une solution : renfort ciblé, périmètre réduit, planning révisé"],
+"Bonjour,\n\nMerci pour ce renfort. Cependant, doubler l'équipe ne divisera pas la durée par deux.\n\nLes nouveaux devront être formés par l'équipe actuelle, ce qui nous ralentira au début, et coordonner 12 personnes prend plus de temps. De plus, seul un renfort sur les tâches du chemin critique peut avancer la date de fin.\n\nJe préfère donc accueillir d'abord 2 développeurs expérimentés, affectés à ces tâches. En parallèle, nous pouvons voir avec le client quelles fonctionnalités secondaires reporter.\n\nPeux-tu attendre avant de lui confirmer la date ? Je t'envoie cette semaine un planning révisé, avec une date réaliste et les risques associés.\n\nCordialement,"]},
+{q:[
+["Par rapport à une opération, un projet est :","Irréversible et à cash-flow négatif",["Réversible et à cash-flow négatif","Irréversible et à cash-flow positif","Réversible et à cash-flow positif"],2,"Pendant le projet on dépense, et on ne revient pas en arrière. L'opération est l'inverse."],
+["Dans un portefeuille, les projets sont :","Pas forcément liés entre eux",["Toujours dépendants les uns des autres","Réalisés par la même équipe","Terminés à la même date"],0,"Ils sont regroupés pour des objectifs stratégiques. S'ils sont liés, c'est un programme."],
+["Qui porte la vision stratégique et valide la faisabilité ?","Le CODIR",["Le COPIL","La MOE","L'AMOA"],3,"Le CODIR dirige, le COPIL pilote."],
+["Quel livrable appartient à la clôture ?","Le bilan avec les leçons apprises",["Le registre des risques initial","L'étude de faisabilité du projet","Le WBS détaillé par livrable"],1,"La clôture produit aussi le certificat d'achèvement."],
+["Les 5 groupes de processus sont les 4 phases, plus :","La maîtrise",["La maintenance","La facturation","La formation"],2,"Initialisation, planification, exécution, maîtrise, clôture."],
+["Le diagramme de Gantt représente :","Les tâches dans le temps",["Les risques par criticité","Les rôles de chaque acteur","Les coûts par fournisseur"],0,"C'est le planning en barres horizontales."],
+["À la différence de CPM, PERT utilise :","Trois durées par tâche",["Une seule durée par tâche","Le coût de chaque tâche","Le nombre de lignes de code"],3,"Optimiste, plus probable et pessimiste. CPM n'utilise qu'une durée."],
+["La marge libre est le retard possible sans :","Retarder les tâches suivantes",["Retarder la fin du projet","Augmenter le budget","Modifier le WBS"],1,"Sans retarder la fin du projet, c'est la marge totale."],
+["Une détectabilité notée 4 signifie que le risque est :","Non détectable à l'avance",["Détectable très tôt","Sans gravité","Très fréquent"],2,"L'échelle est inversée : plus la note est haute, plus le risque est difficile à voir venir."],
+["La part habituelle de la gestion de projet dans la charge est d'environ :","15 %",["2 %","40 %","60 %"],0,"Moins : manque de contrôle. Plus : bureaucratie."]],
+p:[["A","5","aucun"],["B","6","A"],["C","4","A"],["D","3","B"],["E","5","C"],["F","7","A"],["G","2","D, E, F"]],
+n:[["PERT : une tâche est estimée à 6 (optimiste), 10 (plus probable) et 20 jours (pessimiste). Durée attendue, en jours ?",11,"(6 + 4 × 10 + 20) ÷ 6 = 66 ÷ 6 = 11 jours."],
+["Planning ci-dessus : durée du projet, en jours ?",16,"A-B-D-G = 5 + 6 + 3 + 2 = 16. A-C-E-G = 5 + 4 + 5 + 2 = 16. A-F-G = 14."],
+["Planning ci-dessus : combien y a-t-il de chemins critiques ?",2,"A-B-D-G et A-C-E-G font tous les deux 16 jours : ils sont critiques tous les deux."],
+["Planning ci-dessus : marge totale de F, en jours ?",2,"G commence à 14, donc F au plus tard à 7. F peut commencer à 5 : 7 − 5 = 2 jours."],
+["On prévoit 2 bugs par semaine pendant 8 semaines, à 4 jours×personne par bug. Combien de développeurs pour tout corriger en 15 jours ?",5,"8 × 2 = 16 bugs. 16 × 4 = 64 jours×personne. 64 ÷ 15 ≈ 4,3, arrondi au-dessus : 5."]],
+c:["Cite les critères qui servent à évaluer un risque, la formule du critère global et les 4 stratégies de traitement.",
+["Probabilité et gravité","Détectabilité","Criticité = probabilité × gravité × détectabilité","Éviter, réduire, transférer, accepter"]],
+m:["Bonjour,\nJe pilote une application de rendez-vous médicaux et je vois trois risques. Notre hébergeur livre régulièrement en retard, mais l'effet est limité et nous faisons un point chaque semaine. Le service externe d'identification des patients pourrait changer : nous ne le saurions qu'au dernier moment et cela remettrait en cause notre solution. Enfin, l'experte base de données pourrait partir : c'est peu probable et nous serions prévenus tôt, mais cela causerait un gros retard.\nPar quoi commencer, et comment justifier ce choix ?",
+["Je cite les 3 critères : probabilité, gravité, détectabilité","Je donne la formule : criticité = P × G × D","Je note les 3 risques en restant cohérent avec les mots du mail","Je les classe, avec le service d'identification en premier","Je propose une action ou une stratégie pour chacun","Je conseille un registre des risques, revu régulièrement"],
+"Bonjour,\n\nJe vous conseille de noter chaque risque en probabilité (1 à 4), gravité (1 à 5) et détectabilité (1 à 4, où 4 = non détectable), puis de calculer la criticité = P × G × D.\n\n1. Service d'identification : 2 × 4 × 4 = 32. Réduire : contacter le fournisseur, isoler ce composant et prévoir une solution de repli.\n2. Hébergeur en retard : 4 × 2 × 2 = 16. Transférer : prévoir des pénalités de retard au contrat, et commander plus tôt.\n3. Départ de l'experte : 2 × 3 × 2 = 12. Réduire : documenter et former une seconde personne.\n\nCommencez donc par le service d'identification. Ces notes sont à valider avec votre équipe, puis à suivre dans un registre des risques revu régulièrement.\n\nCordialement,"]}];
+const $=i=>document.getElementById(i),K='gpi-blancs-v1';
+const neuf=()=>({q:{},n:{},t:{},c:{},done:false});
+let S=[neuf(),neuf(),neuf()],cur=0;
+try{const s=JSON.parse(localStorage.getItem(K));if(Array.isArray(s)&&s.length===3)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr=n=>String(n).replace('.',',');
+const juste=(v,r)=>typeof r==='string'?String(v??'').toUpperCase().replace(/[^A-Z]/g,'')===r:parseFloat(String(v??'').replace(',','.'))===r;
+const opts=q=>{const o=[...q[2]];o.splice(q[3],0,q[1]);return o};
+const liste=(it,p,s)=>it.map((x,i)=>`<label class="o"><input type="checkbox" id="c${p}${i}" data-c="${p}${i}" ${s.c[p+i]?'checked':''}>${x}</label>`).join('');
+function note(){const e=X[cur],s=S[cur];$('res').hidden=!s.done;if(!s.done)return;
+ const a=e.q.filter((q,i)=>s.q[i]===q[3]).length,b=e.n.filter((n,i)=>juste(s.n[i],n[1])).length,
+ c=e.c[1].filter((_,i)=>s.c['k'+i]).length/2,d=e.m[1].filter((_,i)=>s.c['m'+i]).length/2;
+ $('note').textContent=fr(a+b+c+d)+' / 20';
+ $('det').textContent=`QCM ${a}/10, exercices ${b}/5, cours ${fr(c)}/2, mail ${fr(d)}/3. Pour le cours et le mail, coche plus bas ce que tu as vraiment écrit : la note se met à jour.`}
+function draw(){const e=X[cur],s=S[cur],z=s.done,dis=z?'disabled':'';
+ $('tabs').innerHTML=X.map((_,i)=>`<button data-x="${i}" aria-pressed="${i===cur}">Sujet ${i+1}</button>`).join('');
+ $('app').innerHTML=`<h2>1. QCM (10 points)</h2><p class="soft">Une seule bonne réponse, 1 point par question.</p>`+
+ e.q.map((q,i)=>`<fieldset><legend>${i+1}. ${q[0]}</legend>`+opts(q).map((o,j)=>`<label class="o ${z?(j===q[3]?'good':s.q[i]===j?'bad':''):''}"><input type="radio" id="q${i}o${j}" name="q${i}" data-q="${i}" value="${j}" ${s.q[i]===j?'checked':''} ${dis}><span>${'ABCD'[j]}. ${o}</span></label>`).join('')+
+ (z?`<p class="fb"><span class="${s.q[i]===q[3]?'ok">Juste.':'ko">'+(s.q[i]===undefined?'Pas de réponse.':'Faux.')+' Réponse '+'ABCD'[q[3]]+'.'}</span> ${q[4]}</p>`:'')+`</fieldset>`).join('')+
+ `<h2>2. Exercices (5 points)</h2><table><thead><tr><th>Tâche</th><th>Durée (jours)</th><th>Après</th></tr></thead><tbody>${e.p.map(r=>`<tr><td>${r.join('</td><td>')}</td></tr>`).join('')}</tbody></table>`+
+ e.n.map((n,i)=>{const o=juste(s.n[i],n[1]);return `<div class="num"><label for="n${i}">${i+1}. ${n[0]}</label><input type="text" id="n${i}" data-n="${i}" autocomplete="off" value="${esc(s.n[i])}" ${dis}>${z?`<p class="fb"><span class="${o?'ok">Juste.':'ko">Faux.'}</span> ${n[2]}</p>`:''}</div>`}).join('')+
+ `<h2>3. Question de cours (2 points)</h2><p><label for="tk">${e.c[0]}</label></p><textarea id="tk" data-t="k" ${z?'readonly':''}>${esc(s.t.k)}</textarea>`+
+ (z?`<h3>Coche ce que tu avais (0,5 point chacun)</h3>${liste(e.c[1],'k',s)}`:'')+
+ `<h2>4. Mail (3 points)</h2><p><label for="tm">Tu es chef de projet. Réponds à ce mail en 10 lignes maximum.</label></p><blockquote>${e.m[0]}</blockquote><textarea id="tm" data-t="m" ${z?'readonly':''}>${esc(s.t.m)}</textarea>`+
+ (z?`<h3>Coche ce que tu avais (0,5 point chacun)</h3>${liste(e.m[1],'m',s)}<h3>Exemple de réponse</h3><div class="model">${e.m[2]}</div>`:'');
+ $('go').hidden=z;note()}
+$('app').addEventListener('input',e=>{const d=e.target.dataset,s=S[cur];if(d.q)s.q[d.q]=+e.target.value;else if(d.n)s.n[d.n]=e.target.value;else if(d.t)s.t[d.t]=e.target.value;else if(d.c){s.c[d.c]=e.target.checked;note()}save()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.x;draw();scrollTo(0,0)}});
+$('go').addEventListener('click',()=>{S[cur].done=true;save();draw();scrollTo(0,0)});
+let arme=0;$('re').addEventListener('click',()=>{if(!arme){arme=1;$('re').textContent='Confirmer : tout effacer';setTimeout(()=>{arme=0;$('re').textContent='Recommencer ce sujet'},4000);return}arme=0;$('re').textContent='Recommencer ce sujet';S[cur]=neuf();save();draw();scrollTo(0,0)});
+draw();
+}</script></body></html>

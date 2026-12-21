@@ -1,0 +1,234 @@
+﻿Délégation p.
+Cours : La délégation d’événements en   JavaScript
+🍕 En action : https://dupontdenis.github.io/EventPizzas/
+1. Objectif
+Nous souhaitons créer une page qui permet de consulter les informations de plusieurs 🍕pizzas.
+La page affiche deux boutons : Pizza Queen et Pizza Margherita.
+Lorsqu’un utilisateur   clique sur l’un de ces boutons, les informations de la pizza correspondante apparaissent.
+  
+
+	  
+
+	🚀En action : https://dupontdenis.github.io/EventPizzas/delegation/index.html
+
+
+👩🏼‍🎓Nous allons partir d’une solution simple, puis la faire évoluer pour comprendre le principe de la délégation d’événements.
+2. Première étape : associer un événement à chaque bouton
+2.1. Le HTML
+Créons un fichier   index.html contenant les éléments suivants :
+  
+index.html 
+1. <div class="container">
+2.     <button data-pizza="queen">Pizza Queen</button>
+3.     <button data-pizza="margherita">Pizza Margherita</button>
+4. </div>
+5. 6. <div id="queen" hidden>
+7.     <h2>Pizza Queen</h2>
+8.     <p>Sauce tomate, mozzarella, jambon et champignons.</p>
+9. </div>
+10. 11. <div id="margherita" hidden>
+12.     <h2>Pizza Margherita</h2>
+13.     <p>Sauce tomate, mozzarella et basilic.</p>
+14. </div>
+
+
+👑Le HTML est construit de façon à préparer la gestion des clics : l'attribut data-pizza de chaque bouton correspond à l'attribut id du bloc qui contient les informations de la pizza.
+🛟Par exemple :
+* Le bouton avec data-pizza="queen".
+* Son bloc correspondant a pour id="queen".
+
+
+Les deux attributs ont des rôles différents : data-pizza identifie la pizza associée au bouton ; id identifie le bloc HTML contenant ses détails.
+ 🥷🏼C'est leur valeur commune qui permet de faire le lien entre les deux. 
+
+
+  
+
+
+
+🪛Masquage : l'attribut hidden masque initialement les détails des deux pizzas. Seuls les boutons restent visibles.
+
+
+🥷🏼Le HTML ne sert donc pas uniquement à structurer la page : il prépare aussi le travail de JavaScript, qui pourra identifier la pizza sélectionnée et afficher ses détails.
+
+
+2.3.   Le JavaScript
+Commençons par sélectionner les boutons et leur associer un gestionnaire de clic.
+  
+<script>
+1. const buttons = document.querySelectorAll(".container button");
+2. 3. buttons.forEach(button => {
+4.     button.addEventListener("click", event => {
+5.         console.log(event.currentTarget.dataset.pizza);
+6.     });
+7. });
+Lorsqu'un utilisateur clique sur un bouton, son identifiant est affiché dans la console.
+🛟Explication : event.currentTarget[1] désigne l'élément sur lequel le gestionnaire d'événement a été installé. Ici, il s'agit du bouton auquel nous avons associé addEventListener().
+La propriété dataset.pizza permet ensuite de lire la valeur de l'attribut data-pizza de ce bouton.
+💥Cette solution fonctionne. Toutefois, nous avons installé un gestionnaire sur chaque bouton.
+
+
+Nous allons maintenant chercher une solution qui n'exige qu'un seul gestionnaire.
+3. Deuxième étape : écouter les clics sur le parent
+Les deux boutons sont contenus dans un même élément : <div class="container">.
+🪛Nous pouvons installer un gestionnaire de clic sur cet élément parent.
+  
+<script>
+1. const container = document.querySelector(".container");
+2. 3. container.addEventListener("click", event => {
+4.     console.log(event.target);
+5. });
+Cliquez sur les deux boutons et observez la console.
+Le gestionnaire installé sur .container est exécuté lorsque l'utilisateur clique sur l'un de ses boutons.
+🛟Pourquoi ?
+Lorsqu'un clic se produit sur un élément, l'événement se propage vers ses éléments parents. Ce mécanisme est appelé propagation de l'événement, ou event bubbling.
+  
+
+Le gestionnaire installé sur .container reçoit donc les clics provenant de ses descendants.
+🥷🏼Attention : le gestionnaire est également exécuté si l'utilisateur clique sur une autre partie de .container. Nous devons donc identifier précisément l'élément cliqué.
+4. Troisième étape : identifier le bouton concerné
+La propriété event.target désigne l'élément à l'origine de l'événement.
+Nous pouvons ainsi récupérer l'identifiant de la pizza :
+  
+<script>
+1. container.addEventListener("click", event => {
+2.     const pizza = event.target.dataset.pizza;
+3. 4.     console.log(pizza);
+5. });
+Cette version fonctionne lorsque l'utilisateur clique directement sur le bouton.
+
+
+en action : https://dupontdenis.github.io/EventPizzas/delegation.html
+
+
+💥Mais imaginons que nous souhaitions mettre en évidence un mot dans le nom de chaque pizza :
+  
+index.html 
+1. <div class="container">
+2.     <button data-pizza="queen">
+3.         Pizza <span>Queen</span>
+4.     </button>
+5. 6.     <button data-pizza="margherita">
+7.         Pizza <span>Margherita</span>
+8.     </button>
+9. </div>
+10. … 
+💥Que se passe-t-il si l'utilisateur clique sur le mot 'Queen' ?
+En action : https://dupontdenis.github.io/EventPizzas/delegationBug.html
+Dans ce cas, event.target désigne l'élément <span>, et non le bouton. Or, l'attribut data-pizza se trouve sur le bouton.
+L'expression event.target.dataset.pizza envoie undefined lorsque la cible est le <span>.
+🛟Nous devons retrouver le bouton auquel appartient l'élément cliqué.
+5. Quatrième étape : utiliser closest()
+👨🏿‍🎓La méthode closest() recherche l'élément le plus proche correspondant à un sélecteur CSS, en partant de l'élément lui-même et en remontant vers ses ancêtres.
+Ainsi avec const button = event.target.closest("button"); si l'utilisateur clique sur le texte du bouton, closest("button") retrouve le bouton qui contient ce texte.
+Nous pouvons alors écrire :
+  
+<script>
+1. container.addEventListener("click", event => {
+2.     const button = event.target.closest("button");
+3. 4.     if (!button) {
+5.         return;
+6.     }
+7. 8.     console.log(button.dataset.pizza);
+9. });
+
+
+🛟Le test if (!button) permet de quitter la fonction si aucun bouton n'a été trouvé.
+Il reste une précaution : si le gestionnaire reçoit un clic provenant d'un bouton situé ailleurs dans la page, closest("button") pourrait retrouver ce bouton. Nous devons vérifier qu'il appartient bien à notre conteneur.
+La version complète est donc :
+  
+<script>
+1. container.addEventListener("click", event => {
+2.     const button = event.target.closest("button");
+3. 4.     if (!button || !container.contains(button)) {
+5.         return;
+6.     }
+7. 8.     console.log(button.dataset.pizza);
+9. });
+🛟La méthode container.contains(button)[2] vérifie que le bouton retrouvé appartient bien au conteneur surveillé.
+Nous disposons maintenant d'un gestionnaire unique qui fonctionne même si l'utilisateur clique sur un élément contenu dans le bouton.
+6. Cinquième étape : afficher la pizza sélectionnée
+🪛Nous pouvons maintenant remplacer l'affichage dans la console par l'affichage des informations de la pizza choisie.
+  
+<script>
+1. function showPizza(pizzaId) {
+2.     document.querySelectorAll(".container ~ div").forEach(pizza => {
+3.         pizza.hidden = true;
+4.     });
+5. 6.     document.getElementById(pizzaId).hidden = false;
+7. }
+🛟Cette fonction masque les blocs de pizzas, puis affiche celui dont l'identifiant correspond à la valeur reçue.
+Pour que le code soit plus robuste et plus facile à comprendre, nous pouvons aussi regrouper les blocs de détails dans un conteneur dédié.
+  
+index.html 
+1. <div class="container">
+2.     <button data-pizza="queen">Pizza Queen</button>
+3.     <button data-pizza="margherita">Pizza Margherita</button>
+4. </div>
+5. 6. <div id="pizza-details">
+7.     <div id="queen" hidden>
+8.         <h2>Pizza Queen</h2>
+9.         <p>Sauce tomate, mozzarella, jambon et champignons.</p>
+10.     </div>
+11. 12.     <div id="margherita" hidden>
+13.         <h2>Pizza Margherita</h2>
+14.         <p>Sauce tomate, mozzarella et basilic.</p>
+15.     </div>
+16. </div>
+
+
+  
+<script>
+1. const container = document.querySelector(".container");
+2. const pizzaDetails = document.querySelector("#pizza-details");
+3. 4. function showPizza(pizzaId) {
+5.     pizzaDetails.querySelectorAll("[id]").forEach(pizza => {
+6.         pizza.hidden = true;
+7.     });
+8. 9.     document.getElementById(pizzaId).hidden = false;
+10. }
+11. 12. container.addEventListener("click", event => {
+13.     const button = event.target.closest("button");
+14. 15.     if (!button || !container.contains(button)) {
+16.         return;
+17.     }
+18. 19.     showPizza(button.dataset.pizza);
+20. });
+La fonction showPizza() reçoit l'identifiant de la pizza. Le gestionnaire de clic se charge de retrouver le bon bouton et de transmettre cet identifiant à la fonction.
+Nous avons ainsi séparé deux responsabilités :
+* le gestionnaire d'événement identifie la pizza sélectionnée ;
+* la fonction showPizza() gère son affichage.
+
+
+En action  : https://dupontdenis.github.io/EventPizzas/delegationFixed.html
+
+
+7. Pourquoi parle-t-on de délégation ?
+Dans notre dernière version, nous n'avons pas installé de gestionnaire sur chaque bouton.
+Nous avons installé un seul gestionnaire sur .container, qui reçoit les clics et détermine quel bouton est concerné.
+👩🏽‍🎓C'est la délégation d'événements : un élément parent prend en charge les événements provenant de ses descendants.
+Cette technique est particulièrement utile lorsque les éléments HTML sont créés dynamiquement. Si nous ajoutons un nouveau bouton à .container, le gestionnaire déjà installé pourra également traiter ses clics, sans qu'il soit nécessaire de lui associer un nouveau gestionnaire.
+8. Application à un client de pizzas utilisant une API
+Dans notre client JavaScript, les pizzas peuvent être récupérées depuis l'API avec fetch(), puis affichées dynamiquement.
+Le principe reste le même :
+1. Récupérer les pizzas depuis l'API.
+2. Générer les boutons correspondant aux pizzas.
+3. Installer un gestionnaire unique sur leur conteneur.
+4. Identifier le bouton concerné avec closest().
+5. Lire son attribut data-pizza et afficher les informations correspondantes.
+Il faut installer le gestionnaire sur un conteneur qui existe déjà, et non sur les boutons créés après la réponse de l'API. Ainsi, le gestionnaire reste en place lorsque le contenu de la liste change.
+À retenir
+* addEventListener() permet d'associer un gestionnaire à un élément.
+* La propagation permet à un élément parent de recevoir les événements déclenchés sur ses descendants.
+* event.target désigne l'élément à l'origine de l'événement.
+* closest() permet de retrouver un bouton même si le clic porte sur un élément contenu dans celui-ci.
+* contains() permet de vérifier que le bouton retrouvé appartient bien au conteneur surveillé.
+* La délégation permet de traiter les événements de nombreux éléments avec un seul gestionnaire, y compris lorsque ces éléments sont ajoutés dynamiquement.
+
+
+En action : https://dupontdenis.github.io/EventPizzas/
+
+
+________________
+[1] Nous verrons plus tard la différence entre event.currentTarget et event.target, qui désigne l'élément à l'origine de l'événement.
+[2] On pourrait également écrire event.target.closest(".container button"). l'expression recherche un bouton qui est un descendant d'un élément .container. Le test supplémentaire avec contains() devient inutile.

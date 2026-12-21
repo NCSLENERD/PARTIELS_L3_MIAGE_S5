@@ -1,0 +1,211 @@
+﻿Cherchez les valeurs uniques !
+Définir une fonction unique recherchant les valeurs uniques d'un tableau.
+  
+
+const t = [3,10,6,1,5,5,4,5,6,6];
+const u = unique(t);
+Objectifs
+Découvrir des méthodes sur les tableaux ! 
+
+
+💥Proto de SuperDupont
+
+
+1. function unique(arr) {
+2.   return [...new Set(arr)];
+3. }
+🪛En action : lien
+
+
+Les méthodes
+Nous allons donner un ensemble de fonctions recherchant les valeurs uniques d'un tableau.
+Nous découvrirons les méthodes et propriétés suivantes :
+* Array.isArray
+* array.length
+* array.splice
+* array.indexOf
+* array.push
+* array.includes
+
+
+Nous pourrons comparer le temps d'exécution des différentes propositions de code. Console.time permet de lancer un timer et console.timeEnd de l'arrêter.
+🛟Exemple : 
+1. console.time("time");
+2. unique(t);
+3. console.timeEnd("time");
+
+
+Nous allons donner un ensemble de fonctions recherchant les valeurs uniques d'un tableau.
+Code de test
+Après avoir définie votre fonction, vous lancerez le test suivant : 
+1. let t = [2,0,2,0,2,3];
+2. 3. console.time("time");
+4. unique(t);
+5. console.timeEnd("time");
+
+
+Nous pourrons comparer le temps d'exécution des différentes propositions de code.
+
+
+🥷🏽Nous pourrions également intégrer un test élémentaire sur le tableau en argument
+1.   if (!Array.isArray(arr)) {
+2.     throw new TypeError('array-unique expects an array.');
+3.   }
+
+
+Solution : like NSI
+Une boucle dans une boucle ! 
+1. function unique(arr) {
+2.   const result = [];
+3. 4.   for (let i = 0; i < arr.length; i++) {
+5.     let exists = false;
+6. 7.     // Vérifie si arr[i] est déjà dans result
+8.     for (let j = 0; j < result.length; j++) {
+9.       if (result[j] === arr[i]) {
+10.         exists = true;
+11.         break;
+12.       }
+13.     }
+14. 15.     // Si pas trouvé, on l'ajoute
+16.     if (!exists) {
+17.       result.push(arr[i]);
+18.     }
+19.   }
+20. 21.   return result;
+22. }
+
+
+🥷🏿Les écritures suivantes ne sont pas commentées
+1. function unique(t){
+2.   let cur = t.length;
+3.   while (--cur){
+4. 5.   for (let i=0; i< cur; i++){
+6.       if (t[i] == t[cur]){
+7.           t.splice(cur,1);
+8.           break;
+9.       }
+10.   }
+11.   }
+12. }
+code
+
+
+🪛Vous devez vous poser des questions sur les algorithmes ! 
+Par exemple, avez vous compris l'idée clé ?
+🥷🏽L'idée clé est de partir de la fin du tableau ( cur = t.length ).
+🛟Cette idée rend la suppression d’éléments beaucoup plus simple, plus sûre et plus efficace dans ce type d’algorithme.
+ Parce que splice() décale les indices
+Quand nous utilisons :
+t.splice(cur, 1), tout ce qui est après cur se décale vers la gauche.
+-  Si on parcourt en avant, nous risquons de sauter des éléments ou de tester deux fois les mêmes.
+- Si on parcourt en arrière, aucun problème :
+les indices que nous n'avons pas encore visités ne bougent pas.
+
+
+🛟Pour être encore plus clair ! 
+Voici un exemple de code à exécuter pour vérifier l'importance du parcours par la fin ! 
+🚨 Trouvez la valeur finale du tableau ! 
+1. let t = [2,0,2];
+2. for (let i = 0; i < t.length; i++) {
+3.     if (t[i] === 2) t.splice(i, 1);
+4. }
+5. // t ?
+6. 7. t = [2,2,2];
+8. for (let i = 0; i < t.length; i++) {
+9.     if (t[i] === 2) t.splice(i, 1);
+10. } // 🚨 ️ Soyez attentif ! 
+11.  
+12. 🚀l'idée est de partir de la fin du tableau !
+13. t = [2,2,2];
+14. for (let i = t.length - 1; i >= 0; i--) {
+15.     if (t[i] === 2) t.splice(i, 1);
+16. }
+
+
+
+
+Voici encore un autre algorithme : 
+1. function unique(arr) {
+2.   let i = -1;
+3.   while (i++ < arr.length) {
+4.     Let j = i + 1;
+5. 6.     for (; j < arr.length; ++j) {
+7.       if (arr[i] === arr[j]) {
+8.         arr.splice(j--, 1);
+9.       }
+10.     }
+11.   }
+12.   return arr;
+13. };
+code
+1. function unique(array) {
+2.   let passed = [];
+3.   for (let i=0 ; i < array.length; i++) {
+4.     if (array.indexOf( array[i]) === i)
+5.       passed.push(array[i]);
+6.   }
+7.   return passed;
+8. }
+code
+code
+1. function unique(t){
+2.   
+3.   let u = t.reduce(function(a,c){
+4.     if (!a.includes(c)){
+5.       a.push(c)
+6.     }
+7.     return a;   
+8.     },[])
+9.   return u;
+10. }
+code
+code
+1. function unique(value,index,tab){
+2.   return tab.indexOf(value) === index;
+3. }
+4. 5. console.time("while")
+6. t = t.filter(unique);
+7. console.timeEnd("while");
+code
+1. console.time("while")
+2. let v = [...new Set(t)];
+3. console.timeEnd("while");
+code
+1. const T = [
+2.     { name: 'dupont', id:22 },
+3.     { name: 'dupont', id:20 },
+4.     { name: 'dupond', id:21 },
+5.     { name: 'dupond', id:21 },
+6.   ];
+7. const unique = [];
+8. const map = new Map();
+9. for (const item of T) {
+10.     if(!map.has(item.id)){
+11.         map.set(item.id, true);    // set any value to Map
+12.         unique.push({
+13.             id: item.id,
+14.             name: item.name
+15.         });
+16.     }
+17. }
+18. console.log(unique)
+code
+
+
+Animation
+
+
+https://dupontdenis.github.io/uniqueNewPlace/
+  
+
+
+
+Un algorithme qui supprime les doublons in‑place modifie le tableau existant et réorganise ses éléments pour éliminer les répétitions, sans allouer un second tableau.
+
+
+🥇https://dupontdenis.github.io/uniqueInPlace-end/
+  
+
+
+
+https://dupontdenis.github.io/uniqueInPlace/

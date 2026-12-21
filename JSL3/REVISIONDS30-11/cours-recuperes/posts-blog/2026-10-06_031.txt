@@ -1,0 +1,24 @@
+# Entrainement au DS
+2026-10-06 ['https://dupontl3.blogspot.com/2026/10/entrainement-au-ds.html']
+
+
+ const films = [
+
+  { titre: "Inception", genre: "SF", note: 9, annee: 2010 },
+  { titre: "Titanic", genre: "Romance", note: 8, annee: 1997 },
+  { titre: "The Godfather", genre: "Crime", note: 10, annee: 1972 },
+  { titre: "Pulp Fiction", genre: "Crime", note: 9, annee: 1994 },
+  { titre: "Goodfellas", genre: "Crime", note: 8, annee: 1990 },
+  { titre: "The Shawshank Redemption", genre: "Drame", note: 10, annee: 1994 },
+  { titre: "The Dark Knight", genre: "Action", note: 9, annee: 2008 },
+  { titre: "Interstellar", genre: "SF", note: 10, annee: 2014 },
+  { titre: "Amélie", genre: "Comédie", note: 7, annee: 2001 },
+  { titre: "Avatar", genre: "SF", note: 7, annee: 2009 },
+];
+
+Trouvez : 
+La décennie avec la note totale la plus élevée est 1990 avec un total de 35.
+
+https://docs.google.com/document/d/1GLftMsu0OyZ-ewMfcem1gYsuKlqliYIMYVZnk8PlQys/edit?usp=sharing
+
+LINKS:

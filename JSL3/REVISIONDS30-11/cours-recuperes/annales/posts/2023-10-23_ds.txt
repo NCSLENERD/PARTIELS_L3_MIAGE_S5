@@ -1,0 +1,10 @@
+# DS
+2023-10-23 (maj 2023-12-14) https://dupontl3.blogspot.com/2023/10/ds.html
+
+https://github.com/dupontdenis/DS-JS-BD-REST.git
+
+Sujet
+https://docs.google.com/document/d/1FgX7ZPDhToiwaUKHMVJTYYNKQMQIwNsXngy-3uiR5IA/edit?usp=sharing
+
+LINKS:
+https://github.com/dupontdenis/DS-JS-BD-REST.git

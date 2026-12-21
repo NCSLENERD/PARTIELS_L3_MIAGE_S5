@@ -1,0 +1,416 @@
+﻿TD 3 Flight p.
+🛟Prérequis
+Prérequis Livre/auteur 
+
+
+Site de réservation de vols.
+✈️Document 3 — airline-passengers 
+
+
+✈️Document 1 — Mise en place et modèle simple
+Créer le projet airline, l'application flights, un modèle Flight avec trois champs, puis découvrir les migrations, le shell Django et les premières requêtes ORM.
+🚀Objectif : comprendre le lien entre modèle, table et objets.
+→TD 1 : Flight Django
+
+
+🛬Document 2 — Première relation avec ForeignKey
+Créer un nouveau projet, introduire Airport, relier Flight à deux aéroports et étudier les relations dans les deux sens, avec departures, arrivals et les filtres ORM.
+🚀Objectif : comprendre les clés étrangères et la navigation entre modèles.
+TD 2 : Flight Django  
+
+
+🧑🏼‍✈️Document 3 — Relations ManyToManyField
+Créer un nouveau projet pour introduire les passagers et les vols, puis représenter le fait qu'un passager peut prendre plusieurs vols et qu'un vol peut accueillir plusieurs passagers.
+🚀Objectif : comprendre les relations plusieurs-à-plusieurs et leurs requêtes ORM.
+________________
+Django : relier les passagers aux vols
+Dépôt GitHub 🌐: airline-passengers
+Ce troisième TD est un nouveau projet Django indépendant des deux précédents. Il reprend le domaine des vols et des aéroports, puis introduit une nouvelle relation entre deux modèles : ManyToManyField.
+Un vol peut transporter plusieurs passagers, et un passager peut emprunter plusieurs vols. Cette relation est différente de la relation ForeignKey étudiée dans le TD 2 : Flight Django   
+
+
+À la fin du TD, nous serons : 
+- définir trois modèles liés : Airport, Flight et Passenger ;
+- représenter une relation plusieurs-à-plusieurs avec ManyToManyField ;
+- gérer les relations dans Django Admin ;
+- afficher les vols et les passagers dans des pages web en lecture seule ;
+- utiliser select_related() et prefetch_related() pour récupérer efficacement les données liées.
+1. Créer le projet Django
+Créer un nouveau dossier airline-passengers, puis ouvrir un terminal dans ce dossier.
+
+
+Studio Code. Ouvrez ensuite un terminal dans ce dossier.
+🪛Créez et activez un environnement virtuel :
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+🪛Installez Django :
+Nous allons créer le fichier requirements.txt avec le contenu suivant : 
+Django==6.1.1
+Pour installer Django lancez la commande
+py -m pip install -r requirements.txt
+🪛Créez le projet :
+django-admin startproject airline_passengers .
+
+
+💥Attention : le point final signifie que Django crée le projet dans le dossier courant.
+
+
+🪛Créer l'application flights :
+py manage.py startapp flights
+  
+
+Déclarer l'application
+Ouvrez le fichier   airline_passengers/settings.py ajouter l'application à 
+INSTALLED_APPS : "flights.apps.FlightsConfig",
+
+
+2. Définir les trois modèles
+Dans le TD 2 TD 2 : Flight Django  , un vol était associé à un aéroport de départ et à un aéroport d'arrivée grâce à deux ForeignKey.
+Nous allons conserver cette structure et ajouter le modèle Passenger.
+
+
+🪛Un passager peut emprunter plusieurs vols. Inversement, un vol peut transporter plusieurs passagers. Il s'agit donc d'une relation plusieurs-à-plusieurs.
+
+
+Dans   flights/models.py, écrire :
+1. from django.db import models
+2. 3. class Airport(models.Model):
+4.     code = models.CharField(max_length=3, unique=True)
+5.     city = models.CharField(max_length=64)
+6. 7.     def __str__(self):
+8.         return f"{self.code} - {self.city}"
+9. 10. class Flight(models.Model):
+11.     origin = models.ForeignKey(
+12.         Airport,
+13.         on_delete=models.CASCADE,
+14.         related_name="departures",
+15.     )
+16.     destination = models.ForeignKey(
+17.         Airport,
+18.         on_delete=models.CASCADE,
+19.         related_name="arrivals",
+20.     )
+21.     duration = models.IntegerField()
+22. 23.     def __str__(self):
+24.         return f"{self.origin.code} → {self.destination.code}"
+25. 26. class Passenger(models.Model):
+27.     name = models.CharField(max_length=100)
+28.     flights = models.ManyToManyField(
+29.         Flight,
+30.         related_name="passengers",
+31.         blank=True,
+32.     )
+33. 34.     def __str__(self):
+35.         return self.name
+
+
+👩🏼‍🎓Comprendre ManyToManyField
+Le champ suivant établit la relation :
+1. flights = models.ManyToManyField(
+2.     Flight,
+3.     related_name="passengers",
+4.     blank=True,
+5. )
+- Flight est le modèle associé.
+- related_name="passengers" permet de retrouver les passagers depuis un vol.
+- blank=True autorise un passager à ne pas avoir encore de vol associé.
+
+
+Django crée automatiquement la table intermédiaire qui enregistre les associations entre les passagers et les vols. Il n'est donc pas nécessaire de créer un modèle intermédiaire dans ce TD.
+
+
+Les deux sens de la relation sont accessibles :
+* Depuis un passager : passenger.flights.all() renvoie ses vols.
+* Depuis un vol : flight.passengers.all() renvoie ses passagers.
+3. Préparer la base de données
+À partir du modèle, Django peut préparer les modifications nécessaires à la base de données.
+Exécutez :
+py manage.py makemigrations
+py manage.py migrate
+La première commande makemigrations génère un fichier de migration décrivant les modifications à effectuer.
+La seconde commande migrate applique les migrations et crée les tables correspondantes dans la base de données.
+
+
+4. Gérer les données dans Django Admin
+Dans   flights/admin.py, enregistrer les trois modèles :
+1. from django.contrib import admin
+2. from .models import Airport, Flight, Passenger
+3. 4. admin.site.register(Airport)
+5. admin.site.register(Flight)
+6. admin.site.register(Passenger)
+
+
+🪛Créez un compte administrateur :
+py manage.py createsuperuser
+Répondez aux questions posées par Django.
+🚀Lancez ensuite le serveur :
+py manage.py runserver
+Ouvrez l'adresse suivante dans votre navigateur :
+http://127.0.0.1:8000/admin/
+Connectez-vous avec le compte que vous venez de créer.
+🪛Créer les données dans cet ordre :
+1. Quelques aéroports, par exemple CDG, JFK et LHR.
+2. Plusieurs vols en choisissant les aéroports de départ et d'arrivée.
+3. Plusieurs passagers, puis associer à chacun un ou plusieurs vols.
+Dans le formulaire d'un passager, Django Admin permet de sélectionner plusieurs vols. Une même personne peut donc être associée à différents vols, et chaque vol peut être associé à plusieurs personnes.
+  
+
+5. Afficher les vols et leurs passagers
+Nous allons créer deux pages publiques :
+/flights/ : les vols et leurs passagers ;
+/flights/passengers/ : les passagers et les vols qu'ils empruntent.
+💥Ces pages sont destinées à la consultation. La gestion des données reste dans Django Admin.
+
+
+5.1. Créer les vues
+Dans   flights/views.py :
+1. from django.shortcuts import render
+2. from .models import Flight, Passenger
+3. 4. def index(request):
+5.     flights = (
+6.         Flight.objects
+7.         .select_related("origin", "destination")
+8.         .prefetch_related("passengers")
+9.         .order_by("id")[1]
+10.     )
+11. 12.     return render(
+13.         request,
+14.         "flights/index.html",
+15.         {"flights": flights},
+16.     )
+17. 18. def passengers(request):
+19.     passengers = (
+20.         Passenger.objects
+21.         .prefetch_related("flights__origin", "flights__destination")[2]
+22.         .order_by("name")
+23.     )
+24. 25.     return render(
+26.         request,
+27.         "flights/passengers.html",
+28.         {"passengers": passengers},
+29.     )
+
+
+La première vue récupère les vols, leurs aéroports et leurs passagers.
+La seconde récupère les passagers et leurs vols, ainsi que les aéroports associés à ces vols.
+Deux méthodes sont utilisées :
+* select_related() récupère les objets liés par ForeignKey, comme les aéroports d'un vol.
+* prefetch_related() récupère les collections associées, notamment les passagers d'un vol ou les vols d'un passager.
+Ces méthodes permettent d'éviter de multiplier inutilement les requêtes SQL lors de l'affichage des données.
+
+
+Méthode
+	Rôle
+	Pour
+	select_related("origin", "destination")
+	Récupère les aéroports dans la même requête SQL que les vols, grâce à des jointures.
+	ForeignKey et OneToOneField. 
+	prefetch_related("passengers")
+	Récupère les passagers dans une requête SQL supplémentaire et associe les résultats aux vols en mémoire.
+	ManyToManyField et les relations inverses.
+	order_by("id")
+	Trie les vols par identifiant.
+	
+
+	
+
+6. Définir les   routes
+Créer le fichier   flights/urls.py :
+1. from django.urls import path
+2. from . import views
+3. 4. app_name = "flights"
+5. 6. urlpatterns = [
+7.     path("", views.index, name="index"),
+8.     path("passengers/", views.passengers, name="passengers"),
+9. ]
+Dans   airline_passengers/urls.py, inclure les routes de l'application : 
+1. from django.contrib import admin
+2. from django.urls import path, include
+3. 4. urlpatterns = [
+5.     path("admin/", admin.site.urls),
+6.     path("flights/", include("flights.urls")),
+7. ]
+7. Créer les  templates HTML
+Créer cette arborescence :
+flights/
+└── templates/
+    └── flights/
+        ├── layout.html
+        ├── index.html
+        └── passengers.html
+7.1. Template commun   layout.html
+Créez le fichier   flights/templates/flights/layout.html :
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <meta name="viewport" content="width=device-width, initial-scale=1">
+6.     <title>{% block title %}Airline{% endblock %}</title>
+7. </head>
+8. <body>
+9.     <nav>
+10.         <a href="{% url 'flights:index' %}">Vols</a>
+11.         |
+12.         <a href="{% url 'flights:passengers' %}">Passagers</a>
+13.     </nav>
+14. 15.     <main>
+16.         {% block content %}{% endblock %}
+17.     </main>
+18. </body>
+19. </html>
+
+
+🚀Dans la dernière colonne, flight.passengers.all utilise le related_name défini dans Passenger.
+🥷🏼La variable forloop.last permet de ne pas afficher de virgule après le dernier nom.
+7.2. Page des vols :   index.html
+Chaque ligne affiche un vol et les passagers qui lui sont associés.
+1. {% extends "flights/layout.html" %}
+2. 3. {% block title %}Liste des vols{% endblock %}
+4. 5. {% block content %}
+6. <h1>Liste des vols</h1>
+7. 8. <table>
+9.     <thead>
+10.         <tr>
+11.             <th>Départ</th>
+12.             <th>Destination</th>
+13.             <th>Durée (minutes)</th>
+14.             <th>Passagers</th>
+15.         </tr>
+16.     </thead>
+17.     <tbody>
+18.         {% for flight in flights %}
+19.         <tr>
+20.             <td>{{ flight.origin.code }}[3]</td>
+21.             <td>{{ flight.destination.code }}</td>
+22.             <td>{{ flight.duration }}</td>
+23.             <td>
+24.         {% for passenger in flight.passengers.all[4] %} {{ passenger.name }}
+25.         {% if not forloop.last %}, 
+26.         {% endif %} 
+27.         {% empty %} Aucun passager {% endfor %}
+28.              </td>
+29.         </tr>
+30.         {% empty %}
+31.         <tr>
+32.             <td colspan="4">Aucun vol enregistré.</td>
+33.         </tr>
+34.         {% endfor %}
+35.     </tbody>
+36. </table>
+37. {% endblock %}
+
+
+7.3. Page des passagers :   passengers.html
+Cette fois, nous partons des passagers pour afficher les vols qu'ils empruntent.
+Créez le template   passengers.html
+1. {% extends "flights/layout.html" %}
+2. 3. {% block title %}Liste des passagers{% endblock %}
+4. 5. {% block content %}
+6. <h1>Liste des passagers</h1>
+7. 8. <table>
+9.     <thead>
+10.         <tr>
+11.             <th>Passager</th>
+12.             <th>Vols</th>
+13.         </tr>
+14.     </thead>
+15.     <tbody>
+16.         {% for passenger in passengers %}
+17.         <tr>
+18.             <td>{{ passenger.name }}</td>
+19.             <td>
+20.                 {% for flight in passenger.flights.all %}
+21.                     {{ flight.origin.code }} → {{ flight.destination.code }}{% if not forloop.last %}, {% endif %}
+22.                 {% empty %}
+23.                     Aucun vol associé
+24.                 {% endfor %}
+25.             </td>
+26.         </tr>
+27.         {% empty %}
+28.         <tr>
+29.             <td colspan="2">Aucun passager enregistré.</td>
+30.         </tr>
+31.         {% endfor %}
+32.     </tbody>
+33. </table>
+34. {% endblock %}
+
+
+8. Tester l'application
+Lancez le server : py manage.py runserver
+Dans le navigateur, ouvrir :
+http://127.0.0.1:8000/flights/
+http://127.0.0.1:8000/flights/passengers/
+  
+
+http://127.0.0.1:8000/admin/
+Vérifier que :
+1. Un vol affiche ses aéroports et les passagers associés.
+2. Un passager peut être associé à plusieurs vols.
+3. Un vol peut afficher plusieurs passagers.
+4. Un passager sans vol affiche « Aucun vol associé ».
+5. Un vol sans passager affiche « Aucun passager ».
+9. Exercices
+1. Ajouter une colonne indiquant le nombre de passagers de chaque vol.
+2. Afficher les passagers dans une liste HTML plutôt que sur une ligne séparée par des virgules.
+3. Ajouter le nombre de vols empruntés par chaque passager.
+4. Expliquer pourquoi ManyToManyField convient à la relation entre Passenger et Flight.
+5. Expliquer la différence entre flight.passengers.all() et passenger.flights.all().
+
+
+Résumé : 
+Les trois projets illustrent une progression dans la modélisation des données, tout en conservant le même domaine applicatif. Dans chaque projet, Django Admin sert à saisir les données et les pages publiques servent à les consulter.
+
+
+Bonus
+Les variables spéciales d'une boucle
+Nous avons utilisé {% if not forloop.last %}, {% endif %} pour eviter de mettre une virgule en fin de liste ! 
+Voici d'autres exemples : 
+{% for passenger in flight.passengers.all %}
+    {{ forloop.counter }}. {{ passenger.name }}
+    {% if forloop.first %}(premier){% endif %}
+    {% if not forloop.last %}, {% endif %}
+{% endfor %}
+
+
+
+Syntaxe
+	Signification
+	forloop.counter
+	Numéro de l'élément : commence à 1
+	forloop.counter0
+	Numéro de l'élément : commence à 0
+	forloop.first
+	Vrai si c'est le premier élément
+	forloop.last
+	Vrai si c'est le dernier élément
+	for loop.rev counter
+	Nombre d'éléments restants, élément courant inclus
+	
+
+Les conditions : pas de syntaxe Python complète 
+{% if flight.origin.code == "CDG" %}
+    Départ de Paris
+{% elif flight.origin.code == "ORY" %}
+    Départ d'Orly
+{% else %}
+    Autre aéroport
+{% endif %}
+3. Les filtres : le caractère |
+C'est probablement l'autre syntaxe qui surprend ! Le symbole | ne signifie donc pas OU : il applique un filtre de template.
+{{ passenger.name|upper }}                DUPONT
+{{ passenger.name|lower }}                Dupont 
+{{ passenger.name|title }}                Dupont 
+{{ passengers|length }}                 Nombre de passagers 
+{{ flight.date|date:"d/m/Y" }}        Date au format jour/mois/anné
+{{ price|floatformat:2 }}                Deux décimales
+
+________________
+[1] ou flights = Flight.objects.order_by("id") sans optimisation.
+[2] Rappels : Passenger.objects.filter(flights__origin__city="Paris") les "__" permettent de remonter les relations.
+[3] Dans le template, le point . permet de suivre les relations : flight → origin → code.
+Dans l’ORM Django, le double underscore __ permet de traverser les relations dans une requête : origin__code.
+[4] Pourquoi pas de parenthèses () ?
+- En Python : flight.passengers.all()
+- Dans un template Django : flight.passengers.all
+Django appelle automatiquement les méthodes sans arguments utilisables dans les templates.

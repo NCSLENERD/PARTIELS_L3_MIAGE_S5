@@ -1,0 +1,295 @@
+﻿Faire le point sur 
+Django REST Framework
+1. Les modèles
+Une 🍕pizza et ses 🍅ingrédients
+Chaque ingrédient possède un nom et un prix. Une pizza possède un nom et plusieurs ingrédients. Son prix est calculé en additionnant les prix des ingrédients.
+models.py
+from django.db import models
+
+
+class Ingredient(models.Model):
+    name = models.CharField(max_length=100)
+    price = models.DecimalField(
+        max_digits=2,
+        decimal_places=2
+    )
+    def __str__(self):
+        return self.name
+
+
+class Pizza(models.Model):
+    name = models.CharField(max_length=100)
+    ingredients = models.ManyToManyField(
+        Ingredient,
+        related_name="pizzas"
+    )
+    def __str__(self):
+        return self.name
+
+🥷🏼Pourquoi ne pas ajouter directement un champ price à Pizza ?
+🛟Nous voulons montrer comment calculer le prix à partir des ingrédients associés. Dans une application réelle, on pourrait aussi enregistrer un prix de vente distinct.
+2. Première étape : écrire une vue Django sans DRF
+🪛Avant d'utiliser les sérialiseurs et APIView, écrivons une fonction Django qui renvoie directement du JSON.
+La fonction pizza_detail recherche une pizza par son identifiant, récupère ses ingrédients, calcule leur prix total et renvoie toutes ces informations au format JSON. 
+views.py — version explicite
+from django.shortcuts import get_object_or_404
+from django.http import JsonResponse
+from .models import Pizza
+
+
+def pizza_detail(request, pk): 
+    # 1. Rechercher la pizza
+    pizza = get_object_or_404(
+        Pizza.objects.prefetch_related("ingredients"),
+        pk=pk
+    )
+    # 2. Préparer les données de la pizza
+    ingredients = []
+    for ingredient in pizza.ingredients.all():
+        ingredients.append({
+            "id": ingredient.id,
+            "name": ingredient.name,
+            "price": str(ingredient.price)
+
+
+    # 3. Calculer le prix total
+    total = sum(
+        ingredient.price
+        for ingredient in pizza.ingredients.all()
+    )
+
+
+    # 4. Construire les données JSON
+    data = {
+        "id": pizza.id,
+        "name": pizza.name,
+        "ingredients": ingredients,
+        "price": str(total)
+    }
+
+
+    # 5. Construire la réponse HTTP
+return JsonResponse(data)
+Cette version montre presque toutes les opérations : recherche, parcours des ingrédients, calcul, construction du dictionnaire et réponse HTTP.
+🛟Le prefetch_related("ingredients")[1] évite une requête supplémentaire à chaque accès aux ingrédients de pizza.ingredients.all():
+urls.py
+Pour associer l’URL /pizzas/1/ à la vue pizza_detail avec pk=1, on définit dans les routes : path("pizzas/<int:pk>/", pizza_detail)
+from django.urls import path
+from .views import pizza_detail
+
+
+urlpatterns = [
+    path("pizzas/<int:pk>/", pizza_detail),
+]
+
+🛟Pour GET /api/pizzas/1/, Django appelle la fonction pizza_detail avec pk=1. Si la pizza existe, le client reçoit le JSON ; sinon, Django renvoie une réponse 404.
+
+
+👩🏽‍🎓Cette première version est volontairement explicite. 
+
+
+🥷🏽Elle présente cependant un défaut : il faut écrire à la main la conversion de chaque objet en dictionnaire. Si le modèle évolue, le code doit être adapté.
+3. le sérialiseur
+Éviter de construire le   JSON à la main : 
+Django REST Framework propose un outil pour transformer les objets du modèle en données destinées à l'API : le serializer.
+serializers.py
+from rest_framework import serializers
+from decimal import Decimal
+
+
+from .models import Pizza, Ingredient
+
+
+class IngredientSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Ingredient
+        fields = ["id", "name", "price"]
+
+
+class PizzaSerializer(serializers.ModelSerializer):
+    ingredients = IngredientSerializer(many=True, read_only=True)
+    price = serializers.SerializerMethodField()
+
+
+    class Meta:
+        model = Pizza
+        fields = ["id", "name", "ingredients", "price"]
+
+
+    def get_price(self, pizza):
+        if hasattr(pizza, "total_price"):
+            return pizza.total_price
+        return sum(
+            (ingredient.price
+             for ingredient in pizza.ingredients.all()),
+            Decimal("0.00")
+        )
+
+🛟Il y a deux choses importantes à comprendre
+* IngredientSerializer décrit les données d'un ingrédient.
+* PizzaSerializer décrit les données d'une pizza, y compris ses ingrédients et son prix calculé.
+many=True indique que plusieurs ingrédients sont à sérialiser. SerializerMethodField() permet de définir un champ calculé grâce à la méthode get_price().
+👨🏿‍🎓Le sérialiseur évite donc de reconstruire manuellement les dictionnaires, comme nous l'avons fait dans la première version.
+4. APIView
+Nous conservons le même résultat, mais nous utilisons le sérialiseur.
+views.py
+from django.shortcuts import get_object_or_404
+from rest_framework.views import APIView
+from rest_framework.response import Response
+
+
+from .models import Pizza
+from .serializers import PizzaSerializer
+
+
+class PizzaDetailApi(APIView):
+
+
+    def get(self, request, pk):
+        # 1. Rechercher la pizza
+        pizza = get_object_or_404(
+            Pizza.objects.prefetch_related("ingredients"),
+            pk=pk
+        )
+
+
+        # 2. Sérialiser la pizza
+        serializer = PizzaSerializer(pizza)
+
+
+        # 3. Renvoyer la réponse
+        return Response(serializer.data)
+🛟Que fait réellement APIView ?
+Il faut bien distinguer ce que nous écrivons et ce que DRF prend en charge.
+Le code que nous écrivons
+1. Rechercher une pizza avec get_object_or_404().
+2. Transformer la pizza en données avec PizzaSerializer.
+3. Retourner ces données avec Response.
+Ce que APIView apporte
+1. Il reçoit la requête et la distribue à la méthode appropriée : get(), post(), put(), delete(), etc.
+2. Il fournit l'objet request de DRF et ses fonctionnalités, notamment l'accès aux données de la requête.
+3. Il intègre les mécanismes DRF d'authentification, de permissions, de gestion des exceptions et de négociation du format de réponse.
+🥷🏼Point essentiel : APIView ne recherche pas automatiquement la pizza et ne la sérialise pas à votre place. C'est votre méthode get() qui réalise ces opérations. APIView fournit le cadre dans lequel cette méthode est exécutée.
+5. Comparer avec une vue générique : RetrieveAPIView
+Une fois le fonctionnement explicite compris, nous pouvons remplacer la vue précédente par :
+from rest_framework.generics import RetrieveAPIView
+from .models import Pizza
+from .serializers import PizzaSerializer
+
+
+class PizzaDetailApi(RetrieveAPIView):
+    queryset = Pizza.objects.prefetch_related("ingredients")
+    serializer_class = PizzaSerializer
+La route reste la même :
+path("pizzas/<int:pk>/", PizzaDetailApi.as_view())
+Pour une requête GET /api/pizzas/1/, DRF effectue automatiquement les opérations standard :
+* récupérer la pizza correspondant à pk=1 ;
+* renvoyer une 404 si elle n'existe pas ;
+* appliquer PizzaSerializer ;
+* construire la réponse.
+La différence est que nous ne définissons plus la méthode get() : RetrieveAPIView fournit déjà ce comportement.
+6. Aller plus loin : récupérer toutes les pizzas
+Pour afficher une collection, nous utilisons ListAPIView.
+from rest_framework.generics import ListAPIView
+from .models import Pizza
+from .serializers import PizzaSerializer
+
+
+class PizzaListApi(ListAPIView):
+    queryset = Pizza.objects.prefetch_related("ingredients")
+    serializer_class = PizzaSerializer
+La route :
+path("pizzas/", PizzaListApi.as_view())
+renvoie toutes les pizzas. La vue générique applique le sérialiseur à la collection, sans que nous ayons à écrire une boucle ou à utiliser explicitement many=True.
+🪛Pour rechercher les pizzas dont le prix calculé est inférieur à un montant ?
+Nous devons personnaliser la recherche :
+from rest_framework.generics import ListAPIView
+from django.db.models import Sum
+from .models import Pizza
+from .serializers import PizzaSerializer
+
+
+class PizzaListApi(ListAPIView):
+    serializer_class = PizzaSerializer
+
+
+    def get_queryset(self):
+        return (
+            Pizza.objects
+            .annotate(
+                total_price=Sum("ingredients__price")
+            )
+            .filter(total_price__lt=self.kwargs["price"])
+            .prefetch_related("ingredients")
+        )
+
+
+Avec cette route :
+path("pizzas/price/<int:price>/", PizzaListApi.as_view())
+/api/pizzas/price/10/ renvoie les pizzas dont la somme des prix des ingrédients est inférieure à 10 €.
+🥷🏼 L'agrégation est effectuée par la base de données. Le sérialiseur réutilise ensuite total_price pour produire le champ price.
+
+
+Attention : pour les pizzas sans ingrédient, Sum() renvoie None. Si vous souhaitez les considérer comme ayant un prix nul, vous pourrez introduire Coalesce().
+
+
+🛟self.kwargs
+Dans Django REST Framework, self.kwargs est un dictionnaire contenant les paramètres récupérés dans l’URL.
+1. Exemple d’URL
+Dans urls.py :
+Si l'utilisateur demande l'URL : /pizzas/price/15/
+Django récupère la valeur 15 et la place dans self.kwargs :
+self.kwargs = {"price": 15} 
+On accède donc à cette valeur avec : self.kwargs["price"]  # 15
+2. Comprendre la requête complète
+           Pizza.objects
+            .annotate(
+                total_price=Sum("ingredients__price")
+            )
+            .filter(total_price__lt=self.kwargs["price"])
+            .prefetch_related("ingredients")
+. annotate[2](total_price=Sum(...)) calcule le prix total des ingrédients de chaque pizza.
+. self.kwargs["price"] récupère le prix transmis dans l'URL.
+. total_price__lt=15 signifie que l'on sélectionne les pizzas dont le prix total est strictement inférieur à 15.
+3. À retenir : kwargs ou query_params ?
+URL
+	Accès à la valeur
+	/pizzas/price/15/
+	self.kwargs["price"]
+	/pizzas/?price=15
+	self.request.query_params.get("price")
+	🚀La différence essentielle :
+* kwargs récupère les paramètres déclarés dans le chemin de l'URL, entre chevrons dans urls.py.
+* query_params récupère les paramètres situés après le ?.
+Le nom kwargs vient de keyword arguments ( arguments nommés ). Dans Django, self.kwargs désigne ici les paramètres nommés extraits de l'URL et transmis à la vue.
+
+
+7. 👨🏿‍🎓Le bilan
+Solution
+	Ce que l'on écrit
+	Ce que DRF automatise
+	Vue Django + JsonResponse
+	Recherche, dictionnaire, réponse
+	Rien de spécifique à DRF
+	APIView
+	Recherche, sérialisation, réponse
+	Cycle de traitement DRF et mécanismes associés
+	RetrieveAPIView
+	Queryset et sérialiseur
+	Récupération d'un objet et réponse standard
+	ListAPIView
+	Queryset et sérialiseur
+	Récupération et sérialisation d'une collection
+	
+
+Démarche pour comprendre la magie qui n'en est pas, nous avons : 
+1. Écrit une vue Django explicite pour comprendre les étapes.
+2. Introduit le sérialiseur pour ne plus construire le JSON à la main.
+3. Utilisé APIView pour comprendre le traitement d'une requête HTTP avec DRF.
+4. Passé aux vues génériques pour supprimer le code répétitif.
+5. Réintroduit get_queryset() lorsque la recherche devient spécifique, par exemple pour calculer le prix et filtrer les pizzas.
+
+
+________________
+[1] prefetch_related est surtout utile pour charger efficacement les relations de plusieurs pizzas. 
+[2] annotate() ajoute un champ calculé temporaire aux objets retournés par la requête, sans modifier le modèle ni la base de données.

@@ -1,0 +1,213 @@
+﻿BD récupérée : 
+
+
+1. const BD = [
+2.     { nom: "Bob", country: ["Belgium", "France"] },
+3.     { name: "You", country: ["Germany", "Peru", "France"] },
+4.     { name: "Me", country: ["Australia"] }
+5.   ],
+6.   dist = new Map([
+7.     ["Algeria", 608],
+8.     ["Pérou", 2300],
+9.     ["France", 1500],
+10.   ["Australie", 17800]
+11.   ]);
+Principe du Test : 
+Vous avez une question sur la BD et 
+la réponse que vous devez obtenir.
+
+
+Les pays visités (redondances comprises)        4
+["Belgium", "France", "Germany", "Peru", "France", "Australia"]        4
+L'ensemble des pays visités        4
+"Belgium", "France", "Germany", "Peru", "Australia"        4
+La fréquentation par pays        4
+"Belgium : 1" "France : 2" "Germany : 1" "Peru : 1" "Australia : 1"        4
+Le pays le plus fréquenté        5
+["France", 2]        5
+Total des voyages        6
+6        6
+Ajouter les distances        7
+0:        7
+country: (2) ["Belgium", "France"]        7
+dist: (2) [608, 1500]        7
+nom: "Bob" ...        7
+Le plus grand voyageur        7
+"Me covered the distance of 17800 ㎞"        7
+Quelqu'un a voyagé au Japon        8
+false        8
+
+
+________________
+
+
+
+
+Les pays visités (redondances comprises)
+["Belgium", "France", "Germany", "Peru", "France", "Australia"]
+
+
+1. const A = BD.reduce((acc, curr) => ([...acc,...curr.country]),[]);
+
+
+1. const A2 = BD.reduce((acc, {country}) => ([...acc,...country]),[]);
+
+
+
+
+L'ensemble des pays visités
+"Belgium", "France", "Germany", "Peru", "Australia"
+
+
+1. const B = BD.reduce((acc, {country}) => ( new Set([...acc,...country]) ),new Set);
+
+
+1. const BB = new Set(BD.reduce((acc, {country}) => ([...acc,...country]),[]));
+
+
+Affichage : 
+for (let c of BB){
+  console.log(c);
+}
+
+
+La fréquentation par pays
+"Belgium : 1" "France : 2" "Germany : 1" "Peru : 1" "Australia : 1"
+
+
+
+
+1. const C = BD.reduce((a, {country}) => {
+2.   for (let p of country){
+3.    if (!a[p]) a[p] = 0;
+4.    a[p]+=1;
+5.   }
+6.   return a;
+7.   },{});
+
+
+for (let [country, visitors] of Object.entries(C)){
+  console.log(`${country} : ${visitors}`);
+}
+
+
+Le pays le plus fréquenté
+["France", 2]
+1. const frequency = BD.reduce((a, { country }) => {
+2.   for (let p of country) {
+3.     if (!a[p]) a[p] = 0;
+4.     a[p] += 1;
+5.   }
+6.   return a;
+7. }, {});
+8. 9. 10. const sortStringValues = (a, b) => (a[1] > b[1] ? -1 : 1);
+11. let [first] = Object.entries(frequency).sort(sortStringValues);
+
+
+console.log(first);
+
+
+1. const frequency = BD.reduce((a, { country }) => {
+2.   for (let p of country) {
+3.     if (!a[p]) a[p] = 0;
+4.     a[p] += 1;
+5.   }
+6.   return a;
+7. }, {});
+8. 9. let frequencyMap = new Map(Object.entries(frequency));
+10. 11. const sortStringValues = (a, b) => (a[1] > b[1] ? -1 : 1);
+12. let [first] = [...frequencyMap].sort(sortStringValues);
+13. 
+
+Total des voyages
+6
+
+
+
+
+1. const frequency = BD.reduce((a, { country }) => {
+2.   for (let p of country) {
+3.     if (!a[p]) a[p] = 0;
+4.     a[p] += 1;
+5.   }
+6.   return a;
+7. }, {});
+8. 9. 10. let frequencyC = Object.values(frequency);
+11. const reducer = (accumulator, currentValue) => accumulator + currentValue;
+12. let nb = frequencyC.reduce(reducer)
+console.log(nb)
+
+
+1. const direct = BD.reduce((a, { country }) => {
+2.   a+=country.length;
+3.   return a;
+4. },0);
+
+
+console.log(direct)
+
+
+Ajouter les distances
+* 0:
+   * country: (2) ["Belgium", "France"]
+   * dist: (2) [608, 1500]
+   * nom: "Bob" ...
+
+
+1. function add( pers ){
+2.   let t = [];
+3.   for (let c of pers.country){
+4.       t.push(dist.get(c))
+5.   }
+6.   pers.dist = t;
+7.   return pers
+8. }
+9. 10. let F = BD.map( add );
+
+
+console.log(F)
+
+
+Le plus grand voyageur
+"Me covered the distance of 17800 ㎞"
+
+
+
+
+const sum = (accumulator, currentValue) => accumulator + currentValue,
+      max = (accumulator, currentValue) => Math.max(accumulator,currentValue),
+      sortDist = (a, b) => (a.dist > b.dist ? -1 : 1);
+
+
+function add( pers ){
+  let t = [];
+  for (let c of pers.country){
+      t.push(dist.get(c))
+  }
+  pers.dist = t.reduce(sum);
+  return pers
+}
+
+
+let g = BD.map( add );
+let [u] = g.sort(sortDist);
+
+
+console.log(`${u.name} covered the distance of ${u.dist} \u339E`);
+
+
+Quelqu'un a voyagé au Japon
+false
+
+
+
+
+1. const travelTo = function ({ country }) {
+2.     return country.includes(this.country);
+3.   },
+4.   japan = { country: "Japan" },
+5.   france = { country: "France" };
+6. 7. BD.some(travelTo, japan));
+
+
+1. console.log(BD.some(travelTo, france));

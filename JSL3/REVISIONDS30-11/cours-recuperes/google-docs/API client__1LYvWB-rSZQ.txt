@@ -1,0 +1,40 @@
+﻿Le projet
+Vous construisez le projet Pizzas en deux étapes distinctes.
+Étape 1 — Créer l’API Django : Pizza Hut – Plano (États-Unis)
+Vous développez une API Django Framework qui donne accès aux données des pizzas, sans proposer de site web avec une interface graphique.
+L’API expose deux points d’accès (endpoints) :
+1. /api/pizzas/ : récupérer la liste des pizzas.
+2. /api/pizzas/1/ : récupérer les données d’une pizza précise, ici celle dont l’identifiant est 1.
+À ce stade, le projet fournit uniquement les données, au format JSON. Il ne comporte pas d’interface destinée aux utilisateurs.
+Étape 2 — Construire un client : Pizza Hut – Évry
+Dans un second temps, vous développez un client web qui utilise l’API pour afficher les pizzas et permettre à l’utilisateur de consulter leurs informations.
+👨‍🎓Ce client peut être développé par la même équipe ou par une autre équipe, indépendamment de l’API. Il récupère les données à l’aide de JavaScript et de fetch(), puis construit l’affichage HTML.
+L’idée essentielle : séparer les données de leur présentation.
+* Pizza Hut – Plano fournit les données grâce à l’API Django.
+* Pizza Hut – Évry exploite ces données pour construire l’interface visible par l’utilisateur.
+Le client dépend de l’API pour obtenir les données, mais les deux projets peuvent être développés et maintenus séparément.
+1. L’API Django — Pizza Hut, Plano (États-Unis)
+Elle gère les données des pizzas et répond aux demandes des clients.
+Par exemple, /api/pizzas/1/ renvoie les données de la pizza numéro 1 au format JSON.
+Elle fournit les données, sans avoir besoin de construire une interface graphique.
+
+
+Construire l'API qui répond à deux end-points
+1. /api/pizzas/
+2. /api/pizzas/1
+
+
+Toutes les pizzas 🌐http://127.0.0.1:8000/api/pizzas/
+  
+
+
+
+Une pizza 🌐http://127.0.0.1:8000/api/pizzas/1
+
+
+2. Le client web — Pizza Hut, Évry
+Il utilise JavaScript et fetch() pour demander les données à l’API, puis les affiche dans une page HTML, par exemple sous forme de cartes Bootstrap.
+Il présente les données et permet à l’utilisateur d’interagir avec le site.
+
+
+Développez en pur JS une interface

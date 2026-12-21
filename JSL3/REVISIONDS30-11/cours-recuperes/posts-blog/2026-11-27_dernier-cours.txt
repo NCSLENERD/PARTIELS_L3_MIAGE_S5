@@ -1,0 +1,32 @@
+# Dernier cours :✈️
+2026-11-27 (maj 2026-11-30) https://dupontl3.blogspot.com/2026/11/dernier-cours.html
+
+Site de réservation de vols.
+
+✈️Document 1 — Mise en place et modèle simple
+Créer le projet airline, l'application flights, un modèle Flight avec trois champs, puis découvrir les migrations, le shell Django et les premières requêtes ORM.
+🚀Objectif : comprendre le lien entre modèle, table et objets.
+→ TD 1 : Flight Django
+
+🛬Document 2 — Première relation avec ForeignKey
+Créer un nouveau projet, introduire Airport, relier Flight à deux aéroports et étudier les relations dans les deux sens, avec departures, arrivals et les filtres ORM.
+🚀Objectif : comprendre les clés étrangères et la navigation entre modèles.
+TD 2 : Flight Django   
+
+🧑🏼‍✈️Document 3 — Relations ManyToManyField
+Créer un nouveau projet pour introduire les passagers et les vols, puis représenter le fait qu'un passager peut prendre plusieurs vols et qu'un vol peut accueillir plusieurs passagers.
+🚀Objectif : comprendre les relations plusieurs-à-plusieurs et leurs requêtes ORM.
+TD 3 : Flight Django 
+
+Pour finir un projet avec création des objets avec bootstrap 5.
+TD 4 : flight Django
+
+CRUD avec genericView : 
+
+https://github.com/dupontdenis/airlineCRUD.git
+
+LINKS:
+https://docs.google.com/document/d/15qzKfSaavYBnDOjANtFN4WS-ysCtID9V7guCpRBu3qM/edit?usp=sharing
+https://docs.google.com/document/d/1RkP-BBPuJZPgul-n4mxoRIUKZ0mKfhyN-pGU8_QuC_c/edit?usp=sharing
+https://docs.google.com/document/d/1NYb_J9cUj5zYGj31QqKU3KTdi2Mo_-c-0AycieJ9kx8/edit?usp=sharing
+https://docs.google.com/document/d/1SsxTWGIaezL_2q070U-f9Za1ZJ2LOs6Mgnqi1zRo1JM/edit?usp=sharing

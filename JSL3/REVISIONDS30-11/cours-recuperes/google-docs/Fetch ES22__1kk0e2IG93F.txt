@@ -1,0 +1,215 @@
+﻿Fetch p. 
+Découvrir    fetch !
+
+
+ L'API fetch fournit une interface Javascript pour accéder et manipuler les demandes et les réponses sur un réseau. 
+Elle est fournie par la méthode globale window.fetch() du navigateur.
+Nous allons mettre en place une application qui recherche des données fournies par une API distantes et les affiche.
+
+
+🪛Mise en place
+Créer un fichier   index.html
+  
+index.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3. 4. <head>
+5.   <meta charset="UTF-8">
+6.   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+7.   <title>Document</title>
+8. </head>
+9. 10. <body>
+11.   <div class="container"></div>
+12.   <script type="module" src="app.mjs"></script>
+13. </body>
+14. 15. </html>
+
+
+Nous allons créer deux modules pour rechercher puis afficher les données d'une API.
+  
+ ES2022 est là pour nous simplifier la tâche !
+En particulier, nous allons utiliser le " top-level await".
+
+
+🆘Dans un module, vous pouvez utiliser le mot-clé await sans placer une déclaration à l'intérieur d'une fonction asynchrone.
+
+
+
+
+Aie, on parle de fonctions asynchrones[1] ! Il faut juste comprendre que l'on accède à un réseau et donc le temps d'accès joue un rôle important dans le comportement.
+On pourra lire : "Une fonction asynchrone est une fonction dont l'exécution est lancée mais dont on n'attend pas le résultat. Lorsque l'exécution est terminée, la fonction asynchrone émet un événement et transmet son résultat via celui-ci. Ce mode de fonctionnement est bien adapté à l'exécution au sein d'un navigateur web."
+Voici un exemple de code   test.js montrant la difficulté de prévoir le déroulé de l'exécution avec des fonctions asynchrones.
+  
+test.js
+1. const print = (string) => console.log(string);
+2. 3. function printAsychronous(string) {
+4.     setTimeout(() => print(string), Math.random() * 5000) // attente [0-5] s
+5. }
+6. printAsychronous('A');
+7. print('B');
+8. printAsychronous('C');
+Lancez> node test.js 
+Le résultat semble aléatoire ! Le pire c'est que B est toujours affiché en second.
+  
+
+👤Toute la difficulté est d'imaginer le résultat si une fonction dépend de l'exécution d'une fonction asynchrone ! 
+Nous allons écrire le code d'une fonction puis nous le commenterons.
+
+
+Await
+Créez un module   quizz.mjs.
+  
+quizz.mjs
+1. const url = "https://opentdb.com/api.php?amount=10";
+2. const response = await fetch(url);  
+3. let quizz = await response.json();  
+4. 5. export { quizz };
+
+
+Créer  le module   app.mjs
+  
+app.mjs
+   1. import { quizz } from "./quizz.mjs"; 
+   2.    3. function render(quizz) {
+   4.   if (!quizz) {
+   5.     throw "The questions list is not available";
+   6.   }
+   7.    8.   const list = quizz.results
+   9.     .map((question) => {
+   10.       return `<li data-answer="${question.correct_answer}">${question.question} </li>`;
+   11.     })
+   12.     .join("");
+   13.    14.   return `<ol>${list}</ol>`;
+   15. }
+   16.    17. let container = document.querySelector(".container");
+   18. try {
+   19.   container.innerHTML = render(quizz);
+   20. } catch (error) {
+   21.   container.innerHTML = error;
+   22. }
+
+
+Le module   app.mjs attendra que le fetch dans le module quizz.mjs soit terminé avant de s'exécuter.
+
+
+
+
+Un module await de premier niveau agit comme une fonction asynchrone.
+
+
+
+
+🆒 Améliorations pour le fun
+Pour voir les réponses, nous ajoutons un fichier de style   style.css
+  
+style.css
+   1. li:hover::after {
+   2.   content: " 🖋️ " attr(data-answer)" "; 
+   3. }
+   4.    5. li:hover {
+   6.   background: black;
+   7.   color: white;
+   8. }
+
+
+Lig.2 : On recherche l'attribut data-answer pour l'afficher au passage de la souris sur la question !
+
+
+Pensez à ajouter le lien sur le fichier   style.css dans le fichier   index.html
+  
+index.html
+…
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+…
+
+
+Voici le code asynchrone en action ! 
+🌎https://dupontdenis.github.io/fetch-es20/
+
+
+Extension mjs
+L'extension .mjs signifie « module JavaScript » et indique que le fichier est un module ES.
+
+
+Principales caractéristiques des modules ES
+Importation et exportation : Vous pouvez utiliser l'importation pour introduire des fonctions, des objets ou des primitives provenant d'autres modules, et l'exportation pour mettre des parties de votre module à la disposition d'autres modules.
+🥷Attente de niveau supérieur : les modules ES prennent en charge l'attente de niveau supérieur, ce qui vous permet d'utiliser l'attente directement au niveau supérieur du module sans avoir à l'intégrer dans une fonction asynchrone.
+
+
+
+
+Exemple
+  
+quizz.mjs
+   1. const url = "https://opentdb.com/api.php?amount=100";
+   2. const response = await fetch(url);
+   3. let quizz = await response.json();
+   4.    5. export { quizz };
+  
+main.mjs
+   1. import { quizz } from './quizz.mjs';
+   2.    3. console.log(quizz);
+
+
+intérêts
+Clarté : L'extension .mjs indique clairement que le fichier est un module ES.
+Compatibilité : Certains environnements et outils utilisent l'extension .mjs pour différencier les modules CommonJS et ES.
+En utilisant l'extension .mjs, vous tirez parti du système de modules moderne de JavaScript, qui améliore la modularité, la maintenabilité et la compatibilité de votre code.
+💥Protection de l'avenir : Les modules ES étant de plus en plus largement adoptés, l'utilisation de l'extension .mjs permet de garantir la compatibilité avec les normes et outils JavaScript futurs.
+
+
+
+
+
+
+
+
+Comparaison des écritures
+
+
+High level await
+	Classique
+	const url = "https://…";
+const response = await fetch(url);
+let quizz = await response.json();
+
+
+export { quizz };
+	const url = "https://…";
+
+
+async function fetchQuizz() {
+  const response = await fetch(url);
+  const quizz = await response.json();
+  return quizz;
+}
+
+
+const quizz = await fetchQuizz();
+
+
+export { quizz };
+
+
+	La fonction fetch est utilisée pour effectuer la requête HTTP. Le mot-clé await garantit que le code attend la fin de la requête avant de passer à la ligne suivante. Cette ligne ne fonctionnera qu'à l'intérieur d'une fonction asynchrone ou avec un await de haut niveau dans un module ES.
+	La fonction fetchQuizz est définie comme asynchrone pour gérer les opérations asynchrones.
+Elle récupère les données de l'API, attend la réponse, puis analyse les données JSON.
+Récupération des données :
+
+
+La fonction fetchQuizz est appelée et le résultat est attendu pour s'assurer que les données sont récupérées avant l'exportation.
+
+
+	
+
+Autre code
+High level await
+Pour aller plus loin 
+https://github.com/dupontdenis/fetch-navigateur.git
+________________
+[1] https://dupontnodejs.blogspot.com/p/asynchronisme.html

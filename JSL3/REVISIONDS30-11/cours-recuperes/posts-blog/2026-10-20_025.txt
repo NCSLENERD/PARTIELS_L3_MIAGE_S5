@@ -1,0 +1,11 @@
+# API avec Django
+2026-10-20 ['https://dupontl3.blogspot.com/2026/10/api-avec-django.html']
+
+
+ 
+
+🚀 Cours : API Django 
+
+LINKS:
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiaWG7CZTUVY5DYxY8IgGHhyUHZ_EtjoF3CgjxUxc2_reBBxQH4tRykMXsfMRvOOyVImSUjP2KoidGbdDtcaC6NRi-cyFgyAa6V_1qo61kGFc0qD3zDWhh9ETVQ5E62FqB4QyM5GKQ5siFl2R9Jj0yJD7hHW9WaorUeucKBcPtNzvlsyQ6fJMITZyHF1e7N/s1600/image.png
+https://docs.google.com/document/d/1p2M8CcMO5qoEZG-VCUQcLLYuenXdvckUnFMYZzbM2vw/edit?usp=sharing

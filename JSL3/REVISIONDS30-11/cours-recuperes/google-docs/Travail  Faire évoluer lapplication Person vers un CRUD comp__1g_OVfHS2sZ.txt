@@ -1,0 +1,53 @@
+﻿Travail — Faire évoluer l’application Person vers un CRUD complet
+  
+
+👑Objectif
+Dans la première version du projet Django, nous pouvons afficher la liste des personnes et en créer de nouvelles.
+Nous souhaitons maintenant compléter cette application pour pouvoir effectuer les quatre opérations du CRUD :
+* Create : créer une personne ;
+* Read : afficher la liste et consulter une personne ;
+* Update : modifier une personne existante ;
+* Delete : supprimer une personne.
+Travail demandé
+À partir du projet Django → vers generic : etape 1, faites évoluer l’application myapp.
+1. Afficher le détail d’une personne
+Depuis la liste, chaque personne doit disposer d’un lien permettant de consulter son prénom et son nom sur une page dédiée.
+2. Modifier une personne
+Ajoutez une page permettant de modifier le prénom et le nom d’une personne existante.
+Le formulaire doit être pré-rempli avec les données actuelles. Après validation, les modifications doivent être enregistrées et l’utilisateur doit revenir à la liste.
+3. Supprimer une personne
+Ajoutez un lien permettant de supprimer une personne.
+Avant la suppression définitive, une page de confirmation doit afficher l’identité de la personne et demander confirmation.
+Après la suppression, l’utilisateur doit revenir à la liste.
+4. Respecter les bonnes pratiques
+* Utilisez des noms d’URL explicites.
+* Utilisez les templates Django pour afficher les pages.
+* Vérifiez les données reçues avant de les enregistrer.
+* Utilisez des formulaires envoyés en POST pour les opérations qui modifient la base de données.
+* Ajoutez {% csrf_token %} dans les formulaires POST.
+Résultat attendu
+L’application doit permettre de créer, consulter, modifier et supprimer des personnes depuis le navigateur, sans passer par l’administration Django.
+
+
+Fonctionnalité
+	Vue
+	Template
+	Lister
+	person_list
+	person_list.html
+	Consulter
+	person_detail
+	person_detail.html
+	Créer
+	person_create
+	person_create.html
+	Modifier
+	person_update
+	person_update.html
+	Supprimer
+	person_delete
+	person_delete.html
+	
+
+Aide
+Django → etape 1 (Solution)

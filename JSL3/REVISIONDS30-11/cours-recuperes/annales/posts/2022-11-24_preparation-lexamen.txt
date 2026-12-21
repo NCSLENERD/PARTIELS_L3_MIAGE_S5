@@ -1,0 +1,28 @@
+# Préparation à l'examen
+2022-11-24 (maj 2022-11-28) https://dupontl3.blogspot.com/2022/11/preparation-lexamen.html
+
+https://azure-todo-appdd.azurewebsites.net/
+http://todolist-dd.azurewebsites.net/
+ Etude d'un grand classique ! 
+https://github.com/dupontdenis/todoList.git
+
+Notez :
+Lors du developpement, ajouter deux fichiers
+.env
+.gitignore
+
+.gitignore
+# dotenv environment variables file
+.env
+
+.env
+ENVIRONMENT=development
+DATABASE_NAME=Dupont
+DATABASE_URL=mongodb://127.0.0.1:27017/
+KEY_VAULT_SECRET_NAME_DATABASE_URL=DATABASE-URL 
+PORT=8080
+
+LINKS:
+https://azure-todo-appdd.azurewebsites.net/
+http://todolist-dd.azurewebsites.net/
+https://github.com/dupontdenis/todoList.git

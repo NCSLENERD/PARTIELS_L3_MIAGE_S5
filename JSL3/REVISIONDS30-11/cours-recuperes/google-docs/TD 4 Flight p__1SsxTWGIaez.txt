@@ -1,0 +1,761 @@
+﻿TD 4 Flight p.
+Au TD 3 : Flight Django, nous allons ajouter une deuxième partie fonctionnelle : permettre de créer les aéroports, les vols et les passagers depuis des pages HTML publiques, sans passer par Django Admin[1].
+Remarques : 
+🚀Les formulaires du site utilisent les formulaires Django, avec une vue pour afficher le formulaire et enregistrer les données.
+L'ordre de création doit respecter les relations entre les modèles :
+1. Créer les aéroports.
+2. Créer les vols en choisissant un aéroport de départ et un aéroport d'arrivée.
+3. Créer les passagers, puis sélectionner les vols auxquels ils sont associés.
+🪛Nous ajouterons une route, une vue et un template de création pour chacun des trois modèles, ainsi que des liens de navigation depuis les pages existantes.
+Objectifs
+Nous allons découvrir l'emploi de select_related() et prefetch_related() qui  optimisent la récupération des données nécessaires à  l'affichage. 
+Code
+Git : https://github.com/dupontdenis/airline-passagers-create.git
+1. Créer les formulaires Django
+🚀Pour éviter de mélanger la définition des formulaires et les vues, nous créons un fichier   flights/forms.py.
+
+
+Il contiendra un ModelForm pour chaque modèle.
+
+
+1. from django import forms
+2. from .models import Airport, Flight, Passenger
+3. 4. 5. class AirportForm(forms.ModelForm):
+6.     class Meta:
+7.         model = Airport
+8.         fields = ["code", "city"]
+9. 10. 11. class FlightForm(forms.ModelForm):
+12.     class Meta:
+13.         model = Flight
+14.         fields = ["origin", "destination", "duration"]
+15. 16. 17. class PassengerForm(forms.ModelForm):
+18.     class Meta:
+19.         model = Passenger
+20.         fields = ["name", "flights"]
+
+
+Django génère les champs HTML à partir des modèles :
+- AirportForm permet de saisir le code et la ville.
+- FlightForm propose des listes de sélection pour les aéroports de départ et d'arrivée.
+- PassengerForm permet de saisir le nom et de sélectionner plusieurs vols.
+🥷🏼L'intérêt de ModelForm est de ne pas avoir à redéfinir manuellement les champs déjà décrits dans les modèles.
+2. Ajouter les vues de création
+Dans   flights/views.py, conserver les vues index et passengers du TD 3 : Flight Django, puis ajouter une vue pour chaque formulaire. 
+Nous ajoutons aussi une vue pour consulter la liste des aéroports.
+  
+flights/views.py,
+1. from django.shortcuts import render, redirect
+2. 3. from .models import Airport, Flight, Passenger
+4. from .forms import AirportForm, FlightForm, PassengerForm
+5. 6. 7. def index(request):
+8.     flights = (
+9.         Flight.objects
+10.         .select_related("origin", "destination")
+11.         .prefetch_related("passengers")
+12.         .order_by("id")
+13.     )
+14. 15.     return render(
+16.         request,
+17.         "flights/index.html",
+18.         {"flights": flights},
+19.     )
+20. 21. 22. def airports(request):
+23.     airports = Airport.objects.all().order_by("city", "code")
+24. 25.     return render(
+26.         request,
+27.         "flights/airports.html",
+28.         {"airports": airports},
+29.     )
+30. 31. 32. def passengers(request):
+33.     passengers = (
+34.         Passenger.objects
+35.         .prefetch_related("flights__origin", "flights__destination")
+36.         .order_by("name")
+37.     )
+38. 39.     return render(
+40.         request,
+41.         "flights/passengers.html",
+42.         {"passengers": passengers},
+43.     )
+44. 45. 46. def airport_create(request):
+47.     if request.method == "POST":
+48.         form = AirportForm(request.POST)
+49. 50.         if form.is_valid():
+51.             form.save()
+52.             return redirect("flights:airports")
+53.     else:
+54.         form = AirportForm()
+55. 56.     return render(
+57.         request,
+58.         "flights/airport_form.html",
+59.         {"form": form},
+60.     )
+61. 62. 63. def flight_create(request):
+64.     if request.method == "POST":
+65.         form = FlightForm(request.POST)
+66. 67.         if form.is_valid():
+68.             form.save()
+69.             return redirect("flights:index")
+70.     else:
+71.         form = FlightForm()
+72. 73.     return render(
+74.         request,
+75.         "flights/flight_form.html",
+76.         {"form": form},
+77.     )
+78. 79. 80. def passenger_create(request):
+81.     if request.method == "POST":
+82.         form = PassengerForm(request.POST)
+83. 84.         if form.is_valid():
+85.             form.save()
+86.             return redirect("flights:passengers")
+87.     else:
+88.         form = PassengerForm()
+89. 90.     return render(
+91.         request,
+92.         "flights/passenger_form.html",
+93.         {"form": form},
+94.     )
+
+
+🛟Comprendre le fonctionnement d'une vue de création
+Prenons airport_create().
+1. En méthode GET, la vue affiche un formulaire vide.
+2. En méthode POST, elle récupère les données envoyées par le navigateur.
+3. form.is_valid() vérifie les données, notamment les contraintes du modèle.
+4. form.save() enregistre l'aéroport dans la base.
+5. redirect() redirige le navigateur vers la liste des aéroports.
+Si le formulaire est invalide, il est réaffiché avec les erreurs correspondantes.
+3. Ajouter les routes
+Dans   flights/urls.py, remplacer le contenu par :
+
+
+1. from django.urls import path
+2. from . import views
+3. 4. app_name = "flights"
+5. 6. urlpatterns = [
+7.     path("", views.index, name="index"),
+8.     path("airports/", views.airports, name="airports"),
+9.     path("passengers/", views.passengers, name="passengers"),
+10. 11.     path("airports/create/", views.airport_create, name="airport_create"),
+12.     path("create/", views.flight_create, name="flight_create"),
+13.     path("passengers/create/", views.passenger_create, name="passenger_create"),
+14. ]
+
+
+🚀Les URL sont maintenant :
+Fonction
+	URL
+	Liste des vols
+	/flights/
+	Liste des aéroports
+	/flights/airports/
+	Liste des passagers
+	/flights/passengers/
+	Créer un aéroport
+	/flights/airports/create/
+	Créer un vol
+	/flights/create/
+	Créer un passager
+	/flights/passengers/create/
+	
+
+💥La route du projet dans airline_passengers/urls.py reste inchangée.
+
+
+4. Créer les templates des formulaires
+Tous les templates héritent de layout.html, créé dans leTD 3 : Flight Django .
+Créez  flights/airport_form.html et ajoutez le code
+  
+airport_form.html 
+1. {% extends "flights/layout.html" %}
+2. 3. {% block title %}Créer un aéroport{% endblock %}
+4. 5. {% block content %}
+6. <h1>Créer un aéroport</h1>
+7. 8. <form method="post">
+9.     {% csrf_token %}
+10.     {{ form.as_p }}
+11.     <button type="submit">Enregistrer l'aéroport</button>
+12. </form>
+13. 14. {% endblock %}
+
+
+Créez  flights/flight_form.html  et ajoutez le code
+  
+flight_form.html 
+1. {% extends "flights/layout.html" %}
+2. 3. {% block title %}Créer un vol{% endblock %}
+4. 5. {% block content %}
+6. <h1>Créer un vol</h1>
+7. 8. <form method="post">
+9.     {% csrf_token %}
+10.     {{ form.as_p }}
+11.     <button type="submit">Enregistrer le vol</button>
+12. </form>
+13. 14. {% endblock %}
+
+
+Créez  flights/passenger_form.html et ajoutez le code
+  
+passenger_form.html 
+1. {% extends "flights/layout.html" %}
+2. 3. {% block title %}Créer un passager{% endblock %}
+4. 5. {% block content %}
+6. <h1>Créer un passager</h1>
+7. 8. <form method="post">
+9.     {% csrf_token %}
+10.     {{ form.as_p }}
+11.     <button type="submit">Enregistrer le passager</button>
+12. </form>
+13. 14. {% endblock %}
+
+
+🥷🏼 {% csrf_token %} ajoute le jeton de protection contre les requêtes CSRF. Il doit être présent dans les formulaires qui envoient des données par POST.
+{{ form.as_p }} demande à Django de présenter les champs du formulaire dans des paragraphes HTML. 
+🪛C'est pratique pour ce TD ; la mise en forme pourra être améliorée plus tard.
+
+
+5. Créer le template de la liste des aéroports
+Puisque la création d'un aéroport redirige vers sa liste, il faut ajouter   flights/airports.html.
+1. {% extends "flights/layout.html" %}
+2. 3. {% block title %}Liste des aéroports{% endblock %}
+4. 5. {% block content %}
+6. <h1>Liste des aéroports</h1>
+7. 8. <p>
+9.     <a href="{% url 'flights:airport_create' %}">
+10.         Créer un aéroport
+11.     </a>
+12. </p>
+13. 14. <table>
+15.     <thead>
+16.         <tr>
+17.             <th>Code</th>
+18.             <th>Ville</th>
+19.         </tr>
+20.     </thead>
+21.     <tbody>
+22.         {% for airport in airports %}
+23.         <tr>
+24.             <td>{{ airport.code }}</td>
+25.             <td>{{ airport.city }}</td>
+26.         </tr>
+27.         {% empty %}
+28.         <tr>
+29.             <td colspan="2">Aucun aéroport enregistré.</td>
+30.         </tr>
+31.         {% endfor %}
+32.     </tbody>
+33. </table>
+34. {% endblock %}
+
+
+6. Ajouter les liens de navigation
+Dans   layout.html, remplacer le contenu de <nav> pour que les liens de création soient accessibles depuis toutes les pages qui héritent de    layout.html.
+
+
+1. <!doctype html>
+2. <html lang="fr">
+3.   <head>
+4.     <meta charset="UTF-8" />
+5.     <meta name="viewport" content="width=device-width, initial-scale=1" />
+6.     <title>{% block title %}Airline{% endblock %}</title>
+7.   </head>
+8.   <body>
+9.     <nav>
+10.       <a href="{% url 'flights:index' %}">Vols</a> |
+11.       <a href="{% url 'flights:airports' %}">Aéroports</a> |
+12.       <a href="{% url 'flights:passengers' %}">Passagers</a>
+13.     </nav>
+14. 15.     <hr />
+16. 17.     <p>
+18.       Créer :
+19.       <a href="{% url 'flights:airport_create' %}">un aéroport</a> |
+20.       <a href="{% url 'flights:flight_create' %}">un vol</a> |
+21.       <a href="{% url 'flights:passenger_create' %}">un passager</a>
+22.     </p>
+23. 24.     <main>{% block content %}{% endblock %}</main>
+25.   </body>
+26. </html>
+
+
+Remarques
+Point pédagogique important : on ne crée pas un vol avant d'avoir créé ses aéroports, ni un passager avant d'avoir des vols à lui associer. L'ordre du parcours permet de comprendre les dépendances entre les données. 
+
+
+  
+
+
+
+  
+
+  
+
+
+
+7. Bilan magique ! 
+Django peut construire automatiquement un formulaire de création à partir d'un modèle, puis enregistrer les données et les relier aux objets existants de la base de données.
+🧙🏼‍♂️Il faut distinguer plusieurs mécanismes qui peuvent donner cette impression de magie : les modèles, les formulaires, les vues et les URL. Regardons comment ils s'articulent dans une application de gestion de vols et de passagers.
+7.1. Première magie : ModelForm
+Regardons le fichier    flights/forms.py.
+
+
+1. class PassengerForm(forms.ModelForm):
+2.     class Meta:
+3.         model = Passenger
+4.         fields = ["name", "flights"]
+
+
+Ces quelques lignes suffisent à demander à Django de construire un formulaire à partir du modèle Passenger.
+Le modèle définit les données à stocker :
+1. class Passenger(models.Model):
+2.     name = models.CharField(max_length=100)
+3.     flights = models.ManyToManyField(
+4.         Flight,
+5.         related_name="passengers",
+6.         blank=True,
+7.     )
+💥Django connaît donc déjà :
+* name : un champ texte ;
+* flights : une relation permettant d'associer plusieurs vols à un passager.
+🧙🏼‍♂️Vous ne codez pas vous-même les champs HTML du formulaire. Django déduit leur nature à partir du modèle et de ses métadonnées.
+7.2. Deuxième magie : une seule vue pour afficher et traiter le formulaire
+Voici le cœur de passenger_create, dans   flights/views.py.
+
+
+1. def passenger_create(request):
+2.     if request.method == "POST":
+3.         form = PassengerForm(request.POST)
+4. 5.         if form.is_valid():
+6.             form.save()
+7.             return redirect("flights:passengers")
+8.     else:
+9.         form = PassengerForm()
+10. 11.     return render(
+12.         request,
+13.         "flights/passenger_form.html",
+14.         {"form": form},
+15.     )
+La vue utilise la même classe de formulaire dans deux situations différentes.
+1. Le navigateur demande la page
+🚀Requête GET
+1. form = PassengerForm()
+Django prépare un formulaire vide.
+2. Le navigateur affiche le formulaire
+1. return render(
+2.     request,
+3.     "flights/passenger_form.html",
+4.     {"form": form},
+5. )
+Le template affiche les champs générés par Django.
+3. L'utilisateur envoie le formulaire
+🚀Requête POST
+1. form = PassengerForm(request.POST)
+Django récupère les données envoyées et les associe aux champs du formulaire.
+4. Django valide et enregistre
+1. if form.is_valid():    
+form.save()
+Si les données sont valides, Django crée le passager en base de données.
+7.3. Troisième magie : le champ flights
+C'est sans doute le point le plus intéressant pédagogiquement.
+Le formulaire contient :
+1. fields = ["name", "flights"]
+🥷🏼Or, flights n'est pas un simple texte : c'est une relation ManyToManyField.
+
+
+🧙🏼‍♂️Django sait donc proposer à l'utilisateur un champ de sélection des vols existants. Le formulaire peut transmettre plusieurs identifiants de vols et Django vérifie que les valeurs correspondent à des objets Flight valides.
+Il ne faut pas confondre les deux opérations :
+* form.save() crée le passager et enregistre ses données ;
+* Django gère également l'enregistrement des associations entre ce passager et les vols sélectionnés, grâce au mécanisme de sauvegarde du ModelForm.
+🧙🏼‍♂️C'est précisément là que le modèle relationnel et le formulaire travaillent ensemble.
+7.4. Quatrième magie : le même mécanisme pour les aéroports et les vols
+Le dépôt applique le même principe aux trois formulaires.
+Formulaire
+	Champs déclarés
+	Ce que Django peut générer
+	AirportForm
+	code, city
+	Deux champs texte
+	FlightForm
+	origin, destination, duration
+	Deux sélections d'aéroports et un champ de durée
+	PassengerForm
+	name, flights
+	Un champ texte et une sélection de vols
+	Le formulaire de vol est particulièrement révélateur :
+1. class FlightForm(forms.ModelForm):
+2.     class Meta:
+3.         model = Flight
+4.         fields = ["origin", "destination", "duration"]
+
+
+Puisque origin et destination sont des clés étrangères vers Airport, Django peut proposer des sélections d'aéroports existants au lieu de demander à l'utilisateur de saisir arbitrairement leurs identifiants.
+7.5. Mais où se trouve réellement la magie ?
+Elle réside dans la coopération de plusieurs mécanismes Django :
+* Le modèle décrit les données et les relations.
+* ModelForm exploite cette description pour construire et valider le formulaire.
+* La vue distingue l'affichage initial du traitement de la soumission.
+* form.save() délègue à Django la création de l'objet et, pour les relations concernées, leur sauvegarde.
+* Le template détermine comment le formulaire est présenté dans la page HTML.
+🧙🏼‍♂️La vue de création n'a donc pas besoin de programmer manuellement chaque champ, de vérifier individuellement chaque valeur ni de construire elle-même les requêtes SQL.
+👑Le modèle ne sert pas uniquement à définir la base de données ; il fournit aussi les informations qui permettent de construire l'interface de saisie.
+
+
+💥Django-bootstrap
+🪛Nous installons le module bootstrap5 avec la commande : 
+py -m pip install django-bootstrap5
+
+
+🪛Puis, dans settings.py, ajoutez django_bootstrap5 à INSTALLED_APPS :
+INSTALLED_APPS = [
+    # ...
+    "django_bootstrap5",
+]
+
+
+🪛Mettre dans le layout le lien CDN vers bootstrap !
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+
+🪛Enfin, dans votre template de formulaire, par exemple passenger_form.html ajoutez l'utilisation de bootstraps.
+
+
+  
+passenger_form.html 
+1. {% extends "flights/layout.html" %}
+2. {% load django_bootstrap5 %}
+3. 4. {% block content %}
+5.     <h1>Créer un passager</h1>
+6. 7.     <form method="post">
+8.         {% csrf_token %}
+9.         {% bootstrap_form form %}
+10.         <button type="submit" class="btn btn-primary">
+11.             Enregistrer
+12.         </button>
+13.     </form>
+14. {% endblock %}
+
+
+Utilisation des class bootstrap
+🚀On peut encore aller plus loin avec bootstrap en ajoutant les classes aux balises.
+ 
+Modifiez les fichiers   Airport_form.html avec le code : 
+  
+Airport_form.html
+1. {% extends "flights/layout.html" %}
+2. {% load django_bootstrap5 %}
+3. 4. {% block content %}
+5. <div class="row justify-content-center">
+6.     <div class="col-md-8 col-lg-6">
+7.         <div class="card shadow-sm">
+8.             <div class="card-body p-4">
+9.                 <h1 class="h3 mb-4">Créer un aéroport</h1>
+10. 11.                 <form method="post">
+12.                     {% csrf_token %}
+13.                     {% bootstrap_form form %}
+14. 15.                     <div class="d-flex gap-2 mt-4">
+16.                         <button type="submit" class="btn btn-primary">
+17.                             Enregistrer
+18.                         </button>
+19.                         <a href="{% url 'flights:airports' %}"
+20.                            class="btn btn-outline-secondary">
+21.                             Annuler
+22.                         </a>
+23.                     </div>
+24.                 </form>
+25.             </div>
+26.         </div>
+27.     </div>
+28. </div>
+29. {% endblock %}
+
+
+Modifiez le fichier   flight_form.html avec le code : 
+  
+flight_form.html 
+1. {% extends "flights/layout.html" %}
+2. {% load django_bootstrap5 %}
+3. 4. {% block content %}
+5. <div class="row justify-content-center">
+6.     <div class="col-md-8 col-lg-6">
+7.         <div class="card shadow-sm">
+8.             <div class="card-body p-4">
+9.                 <h1 class="h3 mb-4">Créer un vol</h1>
+10. 11.                 <form method="post">
+12.                     {% csrf_token %}
+13.                     {% bootstrap_form form %}
+14. 15.                     <div class="d-flex gap-2 mt-4">
+16.                         <button type="submit" class="btn btn-primary">
+17.                             Enregistrer
+18.                         </button>
+19.                         <a href="{% url 'flights:index' %}"
+20.                            class="btn btn-outline-secondary">
+21.                             Annuler
+22.                         </a>
+23.                     </div>
+24.                 </form>
+25.             </div>
+26.         </div>
+27.     </div>
+28. </div>
+29. {% endblock %}
+
+
+Et pour finir, modifiez le fichier   Passager_form.html ainsi : 
+  
+Passager_form.html
+1. {% extends "flights/layout.html" %}
+2. {% load django_bootstrap5 %}
+3. 4. {% block content %}
+5. <div class="row justify-content-center">
+6.     <div class="col-md-8 col-lg-6">
+7.         <div class="card shadow-sm">
+8.             <div class="card-body p-4">
+9.                 <h1 class="h3 mb-4">Créer un passager</h1>
+10. 11.                 <form method="post">
+12.                     {% csrf_token %}
+13.                     {% bootstrap_form form %}
+14. 15.                     <div class="d-flex gap-2 mt-4">
+16.                         <button type="submit" class="btn btn-primary">
+17.                             Enregistrer
+18.                         </button>
+19.                         <a href="{% url 'flights:passengers' %}"
+20.                            class="btn btn-outline-secondary">
+21.                             Annuler
+22.                         </a>
+23.                     </div>
+24.                 </form>
+25.             </div>
+26.         </div>
+27.     </div>
+28. </div>
+29. {% endblock %}
+
+
+et pour finir dans   layout.html
+1. <body>
+2.     <nav class="navbar navbar-expand bg-light border-bottom">
+3.         <div class="container">
+4.             <div class="navbar-nav">
+5.                 <a class="nav-link" href="{% url 'flights:index' %}">
+6.                     Vols
+7.                 </a>
+8.                 <a class="nav-link" href="{% url 'flights:airports' %}">
+9.                     Aéroports
+10.                 </a>
+11.                 <a class="nav-link" href="{% url 'flights:passengers' %}">
+12.                     Passagers
+13.                 </a>
+14.             </div>
+15.         </div>
+16.     </nav>
+17. 18.     <div class="container py-3">
+19.         <div class="d-flex align-items-center gap-2 mb-4 flex-wrap">
+20.             <span class="text-secondary">Créer :</span>
+21. 22.             <a class="btn btn-outline-primary btn-sm"
+23.                href="{% url 'flights:airport_create' %}">
+24.                 Un aéroport
+25.             </a>
+26. 27.             <a class="btn btn-outline-primary btn-sm"
+28.                href="{% url 'flights:flight_create' %}">
+29.                 Un vol
+30.             </a>
+31. 32.             <a class="btn btn-outline-primary btn-sm"
+33.                href="{% url 'flights:passenger_create' %}">
+34.                 Un passager
+35.             </a>
+36.         </div>
+37. 38.         <main>
+39.             {% block content %}{% endblock %}
+40.         </main>
+41.     </div>
+42. </body>
+43. </html>
+
+
+Vue d'ensemble
+  
+
+
+
+Création d'un passager
+  
+
+👑Comprendre select_related() et prefetch_related() 
+Dans flights/views.py, la vue index() utilise la requête suivante :
+1. flights = (
+2.     Flight.objects
+3.     .select_related("origin", "destination")
+4.     .prefetch_related("passengers")
+5.     .order_by("id")
+6. )
+Pourquoi utiliser select_related() et prefetch_related() ? Pour le comprendre, regardons les relations entre les modèles et la manière dont Django récupère les données dans la base de données.
+
+
+1. Les relations entre les modèles
+Nous travaillons avec trois modèles : Flight, Airport et Passenger. 
+Un vol possède un aéroport de départ et un aéroport d'arrivée. Dans le modèle Flight, ces deux relations sont des clés étrangères (ForeignKey) vers Airport.
+La relation entre les passagers et les vols est déclarée dans le modèle Passenger :
+1. class Passenger(models.Model):
+2.     name = models.CharField(max_length=100)
+3.     flights = models.ManyToManyField(
+4.         Flight,
+5.         related_name="passengers",
+6.         blank=True,
+7.     )
+8. 9.     def __str__(self):
+10.         return self.name
+
+
+Nous pouvons donc accéder aux relations dans les deux sens :
+- passenger.flights.all() donne les vols d'un passager ;
+- flight.passengers.all() donne les passagers d'un vol.
+
+
+🛟Mais pourquoi flight.passengers existe-t-il alors qu'aucun champ passengers n'est déclaré dans Flight ?
+
+
+🥷🏼C'est le rôle de related_name="passengers" : Django crée un accès inverse depuis Flight vers les passagers associés.
+2. Le problème des requêtes N+1
+Supposons que le template affiche les vols ainsi :
+1. {% for flight in flights %}
+2.     <p>
+3.         {{ flight.origin.code }} → {{ flight.destination.code }}
+4. 5.         {% for passenger in flight.passengers.all %}
+6.             {{ passenger.name }}
+7.         {% endfor %}
+8.     </p>
+9. {% endfor %}
+Pour chaque vol, le template accède à l'aéroport de départ, à l'aéroport d'arrivée et aux passagers.
+Sans optimisation, Django peut exécuter des requêtes SQL supplémentaires pour récupérer les objets liés. Avec une liste de nombreux vols, cela peut entraîner un grand nombre de requêtes.
+👩🏼‍🎓C'est le problème des requêtes N+1 : une première requête récupère la liste des objets, puis d'autres requêtes sont exécutées pour récupérer leurs relations.
+Django propose deux méthodes pour limiter ce problème : select_related() et prefetch_related().
+
+
+3. select_related() : récupérer les aéroports avec les vols
+Dans notre modèle, origin et destination sont des clés étrangères vers Airport.
+Nous utilisons :
+.select_related("origin", "destination")
+Cette méthode demande à Django d'effectuer les jointures SQL nécessaires pour récupérer les vols et leurs deux aéroports dans la même requête.
+Prenons un exemple simplifié.
+Table Flight
+id
+	origin_id
+	destination_id
+	1
+	1
+	2
+	2
+	1
+	3
+	Table Airport
+id
+	code
+	1
+	CDG
+	2
+	LHR
+	3
+	JFK
+	Pour afficher les codes des aéroports, Django doit relier chaque vol aux deux aéroports correspondants.
+Table Flight
+    |
+    | JOIN sur origin_id
+    | JOIN sur destination_id
+    v
+Table Airport
+
+
+Avec select_related("origin", "destination"), Django récupère les informations des aéroports grâce aux jointures SQL. Lorsque le template utilise flight.origin.code et flight.destination.code, les données nécessaires ont déjà été récupérées.
+
+
+👩🏼‍🎓À retenir : select_related() convient notamment aux relations ForeignKey et OneToOneField. Il permet de récupérer les objets liés dans la même requête SQL.
+1. flights = Flight.objects.select_related(
+2.     "origin", "destination"
+3. )
+4. prefetch_related() : récupérer les passagers séparément
+Les associations entre les passagers et les vols sont enregistrées dans une table intermédiaire, car Passenger.flights est un ManyToManyField.
+Pour récupérer les passagers associés aux vols, nous utilisons :
+.prefetch_related("passengers")
+Ici, passengers est le nom de la relation inverse défini par related_name="passengers".
+Contrairement à select_related(), Django récupère généralement les objets liés avec une requête SQL séparée. Il associe ensuite les résultats en mémoire.
+Requête 1
+Vols et aéroports
+|
+         select_related("origin", "destination")
+↓
+Vols avec leurs aéroports
+
+
+Requête 2
+Passagers associés aux vols
+              |
+     Utilisation de la table intermédiaire
+    ↓
+Passagers récupérés
+
+
+Association des résultats en mémoire
+          ↓
+Chaque vol est associé à ses passagers
+
+
+Considérons les associations suivantes :
+Table intermédiaire — nom indicatif :
+passenger_id
+	flight_id
+	10
+	1
+	11
+	1
+	11
+	2
+	
+
+Table Passenger
+id
+	name
+	10
+	Alice
+	11
+	Bob
+	Les associations indiquent que le vol 1 transporte Alice et Bob, tandis que le vol 2 transporte Bob.
+prefetch_related("passengers") permet à Django de récupérer ces passagers et de les associer aux vols correspondants. Le template peut alors utiliser flight.passengers.all sans déclencher une nouvelle requête pour chaque vol, dans le cadre de ce préchargement.
+👩🏼‍🎓prefetch_related() est particulièrement utile pour les relations plusieurs-à-plusieurs et les relations inverses qui peuvent renvoyer plusieurs objets.
+
+
+5. Pourquoi utiliser les deux méthodes ?
+Reprenons la requête complète :
+1. flights = (
+2.     Flight.objects
+3.     .select_related("origin", "destination")
+4.     .prefetch_related("passengers")
+5.     .order_by("id")
+6. )
+Méthode
+	Relation
+	Mécanisme
+	Nombre de requêtes typique
+	select_related("origin", "destination")
+	Flight → Airport
+	Jointure SQL
+	1
+	prefetch_related("passengers")
+	Flight → passengers
+	Requête séparée puis association en mémoire
+	1 supplémentaire
+	Dans cet exemple, les deux méthodes permettent généralement de récupérer les données nécessaires en deux requêtes SQL principales, au lieu de multiplier les requêtes lors de l'affichage.
+Le nombre exact de requêtes dépend toutefois des opérations effectuées dans la vue et dans le template.
+Remarquons surtout que prefetch_related("passengers") fonctionne depuis les objets Flight, même si le champ ManyToManyField est déclaré dans Passenger. C'est possible grâce à related_name="passengers".
+👩🏼‍🎓La règle à retenir
+* select_related() : les objets liés sont récupérés par des jointures SQL dans la même requête. À utiliser notamment avec ForeignKey et OneToOneField.
+* prefetch_related() : les objets liés sont récupérés séparément, puis associés en mémoire. À utiliser notamment avec les relations many-to-many et les relations inverses.
+👑Ces deux méthodes permettent d'optimiser les accès aux objets liés et d'éviter que le nombre de requêtes SQL augmente inutilement lorsque l'on parcourt une liste d'objets.
+
+
+
+
+________________
+[1] Nous conservons néanmoins Django Admin comme outil d'administration.

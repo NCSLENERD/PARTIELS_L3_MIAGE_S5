@@ -1,0 +1,26 @@
+# JS : suite
+2026-10-18 ['https://dupontl3.blogspot.com/2026/10/js-suite.html']
+
+
+API :  
+Créer ce site sur les studios Ghibli 
+
+ 
+
+Liste des projets sur une structure "étudiants" ! 
+
+Choix d'un projet : 
+
+ Grouper les étudiants
+
+Grouper les étudiants en accordéon
+
+
+
+LINKS:
+https://dupontdenis.github.io/filmsGhibli_Vanilla/index.html
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiJAKTw3aRB_riBvAfEoP9T549LisW-sj_94Q56L3lKUxrAHlVKKT_N6WT_KmYIZ-oDXbe5AieJ-sPRTAUq4Dy8myblW16S5eCsOfk2d2LmcFSoy8a6V60lTgtADfcGSF_IKb-Bp9Yvx3qno_wKNoBE8Ex1WEFtB_qLrvNQfihzUPIYmCJWFLqZWyiG058/w400-h216/image.png
+https://dupontdenis.github.io/introDOM-projet/
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjT7aO6jOGTKVGqfFPQ7HFa-nfO5R0LM2vX796G6vgfMskBTdORX1_AgmNai6r-Anf4Rd6tId4VLl1neSjEdvGGkwftu83Yk-oBcC67CcxeubzGzwUjtBFuAM3emyOr0ZvcaFtr1qf-IYoqelVM0_ZL-j8IgsWMsxGu9HC08ibXlk7Zx-FCrnSzeZ6Nr2Q/w400-h358/image.png
+https://docs.google.com/document/d/1FdGGymdmzsrh1x3JMWSjeDoUkRPt7rktvqinDiaWs1w/edit?usp=sharing
+https://docs.google.com/document/d/1Yd6-HmpRTWk0zsXkOE3P8x2B3xbrRWM0-zI-YkfTdUc/edit?usp=sharing

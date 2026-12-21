@@ -1,0 +1,23 @@
+# Exemple API avec nodejs
+2026-11-12 ['https://dupontl3.blogspot.com/2026/11/exemple-api-avec-nodejs.html']
+
+
+🔗 https://mypizzasapi.onrender.com/
+
+An educational project demonstrating modern JavaScript ES6 modules and asynchronous programming by interacting with a Pizza API.
+
+J'ai augmenté volontairement le temps d'accès aux données : 
+
+🍕 https://dupontdenis.github.io/useAPIPizzas/
+
+
+
+LINKS:
+https://mypizzasapi.onrender.com/
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjMVT1wgEV6mBh5isxXJtwkTeqKlDwBmEH3DULKBrUaKRApMGOOh2AvAsYI3Q8fLPR00FoSjSWMWnpzujrBT9_Fif5vsbHHXe0zYQccCiI2EO6zOnNxU0qYN1w0tPl4EUSk7rguBhiMq7WKjbX3Y1aCgq8UTCKZI0nMOnyk_480yh67B0S-7jkYFJy-7QRs/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjMVT1wgEV6mBh5isxXJtwkTeqKlDwBmEH3DULKBrUaKRApMGOOh2AvAsYI3Q8fLPR00FoSjSWMWnpzujrBT9_Fif5vsbHHXe0zYQccCiI2EO6zOnNxU0qYN1w0tPl4EUSk7rguBhiMq7WKjbX3Y1aCgq8UTCKZI0nMOnyk_480yh67B0S-7jkYFJy-7QRs/s1600/image.png
+https://dupontdenis.github.io/useAPIPizzas/
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgu-LR-VN3Wz_mec9a6w8Ii_j_rVvuJNG9HLoshw6DtxSR1_kPNMEgIk8hRfZxzzFUXf0jWZaRMJcoDP4yM4IZ_LVRcqXau2e-RE7y93H_eR-JZxFH3J6t24TUeGRGVLkdoGpC1FAHiuKVFpVp5TRRewU6hVV4CuoOPHC1odVgNYW0mcht3BhSxOnoL8GMd/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiZ2BPQFJ9qcwezvyMQ98NgAiSAG8_IsNKCOtE6PGRCirT8ZWFrilWnPXo9kZfuR11CFoL3eTj06mAIK3tIOllHUUamMC7wtY7jw3ZcZ37bCTVo7nkzDpwM5AwiHTyztjRe6gGRs9fdIjTzQvp7I9mnC1brdW5gR3XoV-QBh7T-0SL1SSS9b_BOtgj3xxgr/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiZ2BPQFJ9qcwezvyMQ98NgAiSAG8_IsNKCOtE6PGRCirT8ZWFrilWnPXo9kZfuR11CFoL3eTj06mAIK3tIOllHUUamMC7wtY7jw3ZcZ37bCTVo7nkzDpwM5AwiHTyztjRe6gGRs9fdIjTzQvp7I9mnC1brdW5gR3XoV-QBh7T-0SL1SSS9b_BOtgj3xxgr/s1600/image.png
+https://dupontdenis.github.io/useAPIPizzas/

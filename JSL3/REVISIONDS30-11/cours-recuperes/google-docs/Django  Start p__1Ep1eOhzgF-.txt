@@ -1,0 +1,1073 @@
+﻿Django : Start p.
+  Découvrir Django  
+Django, un framework web Python complet, rapide et structuré, conçu pour créer des applications web robustes. 
+lien → Django
+Prérequis 
+Il n'est pas nécessaire de maîtriser le langage Python ! 
+ → start with Python
+ 
+Progression du cours
+1. environnement virtuel
+2. projet
+3. application
+4. urls
+5. vues
+6. templates
+7. formulaires HTML
+8. formulaires Django
+9. validation
+10. redirection
+11. session
+
+
+
+
+Ce qu'il faudra retenir
+Architecture Django d'un projet learn et d'une application task
+Projet
+├── manage.py
+├── learn
+│
+├── tasks
+│      │
+│      ├── views.py
+│      ├── urls.py
+│      ├── templates
+│      └── ...
+
+
+Définitions
+Une route associe une URL à une vue.
+Une vue décide de l'affichage.
+Une vue transmet des données au template.
+Le template transforme ces données en HTML.
+Qui fait quoi ! 
+urls.py → choisit la vue
+views.py → prépare les données
+template → génère le HTML
+forms.py → valide les données
+models.py → communique avec la base
+
+
+________________
+Editeur et Extensions 
+Vous pouvez installer dans Visual Studio Code l'extension : vscode-icons
+  
+
+Vous devez installer : Python extension for Visual Studio Code
+Description: Python language support with extension access points for IntelliSense Python - Visual Studio Marketplace
+  
+
+Installation de Django
+🔧Vérifiez que vous avez installé Python ! 
+Mise en place
+Créez un répertoire et lancez VisualStudio code. 
+
+
+Créez un répertoire 📁django-server
+🪛Lancez dans un terminal : 
+C:\Users\DD>mkdir django-server
+C:\Users\DD>cd django-server 
+
+
+Lancez VisualStudio.
+🪛 Lancez  la commande code .
+C:\Users\DD\django-server>code .[1]
+
+
+Vérifiez que vous avez python. 
+🪛Toujours, dans un terminal lancez 
+$ py[2] --version // ou $ python --version
+ 
+  
+
+Création d'un environnement virtuel
+Un environnement virtuel est un environnement isolé qui vous permet de gérer les dépendances de votre projet Python séparément des autres projets. Cela permet d'éviter les conflits entre les dépendances des différents projets.
+
+
+$  py -m venv .venv
+La commande py -m venv .venv est utilisée pour créer un environnement virtuel dans Python sur Windows. 
+En détail : 
+* -m : Ce drapeau indique à Python d'exécuter un module en tant que script.
+* venv : Module permettant de créer des environnements virtuels.
+* .venv : Nom du répertoire dans lequel l'environnement virtuel sera créé.
+
+
+Après avoir exécuté cette commande, un nouveau répertoire nommé .venv sera créé dans votre répertoire de projet, contenant un environnement Python autonome.
+  
+
+Il convient ensuite d'activer l'environnement virtuel ! 
+
+
+Sous bash
+  
+
+$ source .venv/Scripts/activate
+(.venv) 
+dupon@dd MINGW64 ~/Desktop/DjangoServer
+$ Tapez un retour chariot pour vérifier la présence d'un tag (.venv)
+(.venv) // apparition de (.venv)
+
+
+Sous powerSheel
+  
+
+💥Vous allez certainement un warning à cause de restrictions.
+🛟Notez les restrictions (voir Get-ExecutionPolicy)
+
+
+🪛Lancez la commande : 
+> .venv\Scripts\Activate.ps1
+(.venv) PS C:\Users\dupon\Desktop\DjangoServer> 
+
+
+Remarque
+ Pour ne plus devoir activer l'environnement virtuel à chaque fois, on pourra dans le setting cocher la case in all terminal : Python>Terminal: Activate Environnement
+  
+
+
+
+Installez Django
+Lancez dans un terminal la commande
+$ py -m pip install Django
+Après avoir installé Django, vous pouvez démarrer un nouveau projet Django. 
+Voici les étapes pour créer et exécuter un nouveau projet Django.
+
+
+Créer un nouveau projet Django
+Un projet Django est une collection de configurations et d'applications[3] pour un site web particulier. Un projet peut contenir plusieurs applications, et il définit les paramètres globaux pour ces applications. 
+Un projet Django inclut généralement les éléments suivants :
+Fichiers de configuration : Les fichiers settings.py, urls.py, wsgi.py, et asgi.py qui définissent les paramètres globaux du projet, les routes URL, et les configurations pour le déploiement.
+Base de données : La configuration de la base de données et les migrations pour gérer les schémas de la base de données.
+Gestion des utilisateurs : Les configurations pour l'authentification et l'autorisation des utilisateurs.
+
+
+________________
+Un nouveau projet
+Pour créer un projet lancez la commande : 
+$ django-admin startproject myAPI .[4]   # notez le  .
+
+
+🪛Un nouveau répertoire nommé myAPI est créé, avec les fichiers nécessaires pour un projet Django.
+
+
+  
+
+A partir de maintenant, nous pouvons déjà lancer un serveur par défaut ! 
+
+
+Exécutez le serveur de développement avec la commande :
+$ py manage.py runserver
+
+
+💥Cela démarrera le serveur de développement Django, et vous pourrez accéder à votre nouveau projet en naviguant vers http://127.0.0.1:8000 dans votre navigateur web.
+  
+
+
+
+🥷BRAVO ! Fin de la première étape … On continue
+
+
+________________
+
+
+🚨Nous allons redémarrer de zéro et tenter de mémoriser les actions de création d'un projet et d'une application dans un environnement virtuel.
+
+
+Créer un nouveau projet Django et une application 
+Reprenez les commandes de début de cours pour créer un nouveau répertoire📁lecture3.
+C:\Users\DD>mkdir lecture3 
+C:\Users\DD>cd lecture3 
+
+
+🪛Lancez VisualStudio avec la commande code .
+C:\Users\DD\lecture3>code .[5]
+
+
+Dans un terminal, on enchaîne les commandes de création : 
+* d'un environnement virtuel,
+* de son activation, 
+* de l'installation de Django et 
+* de création d'un projet.
+> python -m venv .venv
+> .venv\Scripts\Activate.ps1
+> py -m pip install Django
+> django-admin startproject learn .
+
+
+Nous venons de créer un nouveau projet "learn" qui est une collection de configurations et d'applications pour un site web particulier. 
+
+
+🚨Un projet et une application sont deux concepts distincts mais complémentaires. 
+
+
+Nous allons créer notre première application ! 
+Une application
+Une application Django est un module Python qui fait quelque chose de spécifique. Elle peut être utilisée dans différents projets et contient des modèles, des vues, des templates, des URLs, des formulaires, et des tests.
+
+
+Si vous souhaitez créer une nouvelle application dans votre projet, vous utiliserez la commande suivante :
+> py manage.py startapp leNomDeVotreApplication
+
+
+Les étapes de Création d'une application 
+Vous pouvez commencer à développer votre projet Django dans son ensemble en suivant les étapes suivantes.
+🪛Création
+Supposons que nous ayons un projet "learn", mettons en place une application tasks[6]. 
+Exécutez la commande py manage.py startapp tasks
+$ py manage.py startapp tasks 
+
+
+🪛Enregistrez l'application dans le projet
+Il nous faut suivre maintenant les différentes instructions pour enregistrer cette application dans le projet.
+
+
+Dans le fichier    settings.py de votre projet "learn", installez la nouvelle application tasks.
+🔧Ajoutez 'tasks' dans la liste INSTALLED_APPS comme le montre la figure suivante.
+  
+
+On ajoute généralement le code en fin de liste.
+Remarque :  
+Dans settings.py, vous pouvez tout à fait remplacer 'tasks' par 'tasks.apps.TasksConfig', et c’est même la forme recommandée lorsque votre application possède un fichier apps.py avec une classe TasksConfig.
+
+
+🪛Enregistrez l'URL
+Django doit savoir quelle vue servir pour chaque URL. C’est littéralement du routing, comme dans tous les frameworks web.
+🛟Une route, c’est simplement l’adresse que l’utilisateur tape dans le navigateur. Sans ce routage, le serveur ne peut pas associer une requête à un traitement.
+
+
+On définit les path() dans urlpatterns pour configurer le routage HTTP avec ce code Django sait quelle vue exécuter lorsqu’un utilisateur demande une URL donnée. 
+Dans le fichier   urls.py de votre projet, ajoutez l'url tasks. 
+Dans la liste urlpatterns ajouter l'entrée  path('tasks/', include('tasks.urls')),
+
+
+  
+
+🔧Il faut penser à importer la fonction "include[7]". 
+🪛Définir les routes de l'application
+Nous déclarons maintenant le routage interne de l’application.
+Autrement dit : on dit à Django quelles vues doivent répondre à quelles URL.
+Dans le répertoire tasks créez[8] le fichier   tasks/urls.py.   
+Dans le fichier   tasks/urls.py, il nous faut importer différentes fonctions et indiquer par exemple, que pour un string vide on charge la fonction de vue index[9].
+path('', views.index, name='index'),
+
+
+Voici le code du fichier   tasks/urls.py
+  
+urls.py
+1. from django.urls import path
+2. 3. from . import views
+4. 5. app_name = 'tasks'
+6. 7. urlpatterns = [
+8.     path('', views.index, name='index'),
+9. ]
+
+
+Lig. 5 : 🚀On donne un nom unique à toutes les Urls (cela ressemble à un espace de noms). On peut ainsi avoir plusieurs applications avec plusieurs index.html. Chaque url sera unique en indiquant app-name:index (par exemple tasks:index.html). Nous reviendrons sur ce point plus tard.
+Lig. 8 : Cela signifie que lorsqu'un utilisateur visite l'URL racine de votre application (par exemple, http://yourdomain.com/tasks), la vue index du module views sera appelée. 
+Il nous faut maintenant créer la vue. 
+🪛Définition des Vues
+Une vue, c’est une fonction Python qui décide quoi faire quand une route est appelée. 
+
+
+🛟Notez pour ceux qui connaîtraient d'autres environnements comme Express[10], dans Django, une vue est une fonction ou une vue basée sur une classe qui prend une requête web et renvoie une réponse web. 
+Les vues sont définies dans le fichier   views.py et sont associées à des URL dans le fichier urls.py.
+On définit la vue dans le répertoire tasks. Voici un exemple de code   tasks/views.py.
+  
+views.py
+1. from django.shortcuts import render
+2. 3. tasks = ["learn python", "learn django", "learn react"]
+4. 5. # Create your views here.
+6. def index(request):
+7.     return render(request, "tasks[11]/index.html", {
+8.         "tasks": tasks
+9.     })
+
+
+Lig. 3 : On définit une liste de tâches à afficher
+Lig. 7 : On définit le template que l'on voudrait afficher ( ici un fichier html ) 
+Lig. 8 : On passe au template des informations (un contexte) que l'on appelle tasks ( = key) pour valeur  tasks ( = value) une variable python.
+🪛Définition des Templates
+Il nous faut créer un répertoire 📁tasks/templates/tasks[12] et ajouter un fichier  index.html.
+  
+
+🚀Django a un incroyable moteur de templates grâce auquel, on peut ajouter par exemple une boucle sur le contexte ( ["learn python", "learn django", "learn react"]). 
+
+
+Voici la syntaxe utilisée dans le template à retenir : 
+{{ ... }} = Afficher une valeur (variable, attribut, résultat filtré).
+{% ... %} = Exécuter une instruction de template (boucle, condition, héritage, inclusion, etc.).
+
+
+La syntaxe des templates
+{{ ... }} : les variables
+Les doubles accolades servent à afficher du contenu dynamique provenant du contexte envoyé par la vue.
+🛟Exemples : 
+* afficher une variable : {{ age }}
+* accéder à un attribut : {{ user.name }}
+* accéder à un index : {{ items.0 }}
+* appliquer un filtre : {{ message|upper }} 
+
+
+{% ... %} : les balises (tags)
+Les accolades %  servent à contrôler la logique du template : conditions, boucles, héritage, inclusion, blocs, URL, etc.
+🛟Exemple : 
+{% if user.is_staff %}
+    <p>Accès réservé au personnel.</p>
+{% endif %}
+
+
+Ce que {% %} peut faire
+* conditions : {% if %}
+* boucles : {% for %}
+* héritage : {% extends %}
+* blocs : {% block %}
+* inclusion : {% include %}
+* URL : {% url 'nom_route' %}
+
+
+Voici un exemple complet pour notre application :  
+  
+tasks/templates/tasks/index.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3. 4. <head>
+5.   <meta charset="UTF-8">
+6.   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+7.   <title>Document</title>
+8. </head>
+9. 10. <body>
+11.   <ul>
+12.     {% for task in tasks %}
+13.     <li> {{ task }} </li>
+14.     {% endfor %}
+15.   </ul>
+16. </body>
+17. </html>
+
+
+Lig. 12-14 : On utilise la boucle {% for %} pour itérer sur les tâches du contexte passé et rendre dynamique l'affichage en fonction du contexte.
+
+
+  
+
+
+
+🚀Il est temps de vérifier le comportement de notre route ! 
+
+
+Test
+On peut lancer le serveur avec la commande : 
+$ py manage.py runserver
+
+
+Ouvrez votre navigateur à l'adresse : http://localhost:8000/tasks/
+
+
+  
+
+Nous allons poursuivre notre apprentissage en mettant en place une interaction avec l'utilisateur ! 
+Interface utilisateur
+🪛Nous allons créer une nouvelle route : add. 
+
+
+🛟Comme nous l'avons fait précédemment, nous commençons par ajouter le chemin dans le fichier   tasks/urls.py de notre application.
+urls
+Modifiez le fichier   tasks/urls.py pour ajouter la route de nom add qui est liée à la vue add.
+  
+tasks/urls.py
+1. from django.urls import path
+2. 3. from . import views
+4. 5. app_name = 'tasks'
+6. 7. urlpatterns = [
+8.     path('', views.index, name='index'),
+9.     path('add', views.add, name='add')
+10. ]
+Lig. 9 : On ajoute une route de nom add.
+
+
+🪛Nous allons ajouter une vue. 
+🛟Les vues sont définies dans le fichier   tasks/views.py et sont associées à des URL dans le fichier   tasks/urls.py.
+
+
+views
+On définit donc la vue dans le répertoire tasks. Modifiez le fichier   tasks/views.py
+  
+tasks/views.py
+10. from django.shortcuts import render
+11. 12. tasks = ["learn python", "learn django", "learn react"]
+13. 14. # Create your views here.
+15. def index(request):
+16.     return render(request, "tasks/index.html", {
+17.         "tasks": tasks
+18.     })
+19. 20. def add(request):
+21.     return render(request, "tasks/add.html")
+
+
+lig. 20 : On indique le fichier template à afficher add.html.
+
+
+🪛Il nous faut finalement dans le répertoire 📁tasks/templates/tasks[13] et ajouter un fichier  add.html.
+
+
+Template
+On crée un fichier   add.html dans le répertoire templates/tasks. 
+🛟Voici le code du fichier   tasks/templates/tasks/add.html.
+
+
+  
+add.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3. 4. <head>
+5.   <meta charset="UTF-8">
+6.   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+7.   <title>Document</title>
+8. </head>
+9. 10. <body>
+11.   <h1>Add new Task</h1>
+12.   <form action="{% url 'tasks:add' %}" method="post">
+13.     <label for="task">Name</label>
+14.     <input type="text" name="task" id="task">
+15.     <button type="submit">Add Task</button>
+16.   </form>
+17. </body>
+18. 19. </html>
+
+
+Lig. 12 : La ligne crée un formulaire qui soumettra ses données à l'URL associée au modèle d'URL 'tasks:add' en utilisant la méthode POST. Cela vous permet de gérer la soumission du formulaire dans la fonction de vue correspondante.
+
+
+<form>
+Analysons le code de  <form action="{% url 'tasks:add' %}" method="post">
+
+
+La balise <form> est utilisée pour créer un formulaire HTML destiné à être saisi par l'utilisateur. Les formulaires sont utilisés pour recueillir les données de l'utilisateur et les envoyer à un serveur pour traitement.
+
+
+L'attribut action spécifie l'URL où les données du formulaire doivent être soumises. Dans ce cas, l'URL est générée dynamiquement à l'aide de la balise de gabarit de Django {% url 'tasks:add' %}.
+
+
+
+
+{% url 'tasks:add' %} est une balise de gabarit de Django qui génère une URL pour le modèle d'URL nommé 'tasks:add'.
+tasks:add' est le nom d'un motif d'URL défini dans votre fichier urls.py. Il vous permet de vous référer au motif d'URL par son nom plutôt que de coder en dur l'URL.
+La balise url template garantit que si le modèle d'URL change, il suffit de le mettre à jour dans le fichier urls.py, et toutes les références à ce modèle seront automatiquement mises à jour. (Je reviendrai sur ce principe)
+
+
+L'attribut method "post" spécifie la méthode HTTP à utiliser lors de la soumission du formulaire. Dans ce cas, il est défini sur post, ce qui signifie que les données du formulaire seront envoyées au serveur à l'aide de la méthode POST.
+La méthode POST est utilisée pour envoyer des données au serveur afin de créer/mettre à jour des ressources. 
+
+
+ {% url 'tasks:add' %} 
+Revenons sur l'intérêt de la balise url template.
+L'intérêt de la balise {% url 'tasks:add' %} dans Django est de permettre la génération dynamique des URL en se basant sur les noms des patterns de routes définis dans le fichier urls.py. Cela permet de rendre le code plus flexible et maintenable.
+Exemple
+Exemple de l'utilisation de {% url 'tasks:add' %}
+Supposons que vous avez défini une route dans votre fichier urls.py comme suit :
+1. from django.urls import path
+2. from . import views
+3. 4. app_name = 'tasks' 
+5. 6. urlpatterns = [
+7.     path('add/', views.add_task, name='add'),
+8. ]
+
+
+Dans votre template HTML, vous utilisez la balise {% url 'tasks:add' %} pour générer l'URL :
+1. <form action="{% url 'tasks:add' %}" method="post">
+2.   <!-- Form fields go here -->
+3. </form>
+
+
+Nous allons comprendre l'intérêt de ce code en changeant l'url ! 
+Changement de l'URL sans changer le code du template
+
+
+Supposons que vous décidiez de changer l'URL de 'add/' à 'create/'. Vous n'avez besoin de faire ce changement qu'une seule fois dans votre fichier urls.py :
+1. from django.urls import path
+2. from . import views
+3. 4. app_name = 'tasks'
+5. 6. urlpatterns = [
+7.     path("create/', views.add_task, name='add'), # URL changed from 'add/' to 'create/'
+8. ]
+
+
+Grâce à l'utilisation de la balise {% url 'tasks:add' %}, vous n'avez pas besoin de modifier le code dans votre template HTML. La balise génère automatiquement la nouvelle URL basée sur le nom du pattern 'add'.
+🚨Sécurité
+Comme souvent, un site nécessite un cookie CSRF lors de la soumission de formulaires. Ce cookie est nécessaire pour des raisons de sécurité, afin de s'assurer que votre navigateur n'est pas détourné par des tiers.
+🚀learn : https://docs.djangoproject.com/en/dev/ref/csrf/#how-to-use-it
+
+
+👿Exemple : Supposons que vous êtes sur le site d'une banque et que vous souhaitez ajouter une nouvelle tâche via un formulaire. Sans protection CSRF, un attaquant pourrait créer un site malveillant qui envoie des requêtes à votre insu.
+
+
+Pour protéger votre formulaire contre les attaques CSRF, vous devez inclure un jeton CSRF dans votre formulaire. En incluant le jeton CSRF dans vos formulaires, vous vous assurez que seules les requêtes provenant de votre site légitime sont acceptées, protégeant ainsi vos utilisateurs contre les attaques CSRF.
+
+
+Formulaire HTML avec Protection CSRF
+Pour protéger votre formulaire contre les attaques CSRF, vous devez inclure un jeton CSRF (Cross-Site Request Forgery) dans votre formulaire. Django fournit un moyen simple de le faire en ajoutant un simple tag {% csrf_token %} !
+
+
+{% csrf_token %} : Ce tag Django génère un jeton CSRF unique pour chaque session utilisateur. Ce jeton est inclus dans le formulaire et vérifié par le serveur lors de la soumission du formulaire.
+Lorsque l'utilisateur soumet le formulaire, le serveur vérifie que le jeton CSRF correspond à celui attendu pour cette session. Si le jeton est absent ou incorrect, la requête est rejetée.
+
+
+Ce logiciel de génération/vérification de jeton est un middleware.
+
+
+Rendez vous dans le fichier   learn/settings.py
+   
+On peut y voir une liste de middleware installés et en particulier le middleware Csrf.
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+Nous pouvons modifier  add.html avec le middleware csrf de la façon suivante : 
+  
+add.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3. 4. <head>
+5.   <meta charset="UTF-8">
+6.   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+7.   <title>Document</title>
+8. </head>
+9. 10. <body>
+11.   <h1>Add new Task</h1>
+12.   <form action="{% url 'tasks:add' %}" method="post">
+13.     {% csrf_token %}
+14.       <label for="task">Name</label>
+15.       <input type="text" name="task" id="task">
+16.       <button type="submit">Add Task</button>
+17.   </form>
+18. </body>
+19. 20. </html>
+
+
+Lig.13 : Ajout du jeton Cross-Site Request Forgery. Un jeton CSRF est un jeton unique et secret généré par le serveur et inclus dans les formulaires HTML. Ce jeton est vérifié par le serveur lors de la soumission du formulaire pour s'assurer que la requête provient de l'utilisateur authentifié et non d'un attaquant.
+Il est intéressant de vérifier que Django a ajouté un input caché.
+  
+
+	inspecter la source
+  
+
+	
+
+Ce jeton sera différent pour chaque utilisateur. Notez le type=hidden de <input> qui le rend invisible à l'utilisateur ! 
+
+
+🚀Améliorations du code
+Nous modifions le fichier   tasks/views.py et en particulier la fonction add.
+Idée générale
+Le formulaire vierge doit être affiché puis traité.
+* Ceci se formalise par : 
+Si l’utilisateur envoie un formulaire → on traite les données.
+Sinon                                                  → on affiche la page du formulaire.
+* Que l'on traduit par
+if request.method == "POST":
+    ...
+else:
+Voici le code de notre nouvelle fonction  tasks/views.py
+  
+views.py
+1. from django.shortcuts import render
+2. 3. tasks = ["learn python", "learn django", "learn react"]
+4. 5. # Create your views here.
+6. def index(request):
+7.     return render(request, "tasks/index.html", {
+8.         "tasks": tasks
+9.     })
+10. 11. def add(request):
+12.     if request.method == "POST":
+13.         task = request.POST.get("task")
+14.         tasks.append(task)
+15.         return render(request, "tasks/index.html", {
+16.             "tasks": tasks
+17.         })
+18.     else:  
+19.       return render(request, "tasks/add.html")
+Lig. 12-17 : On récupère la nouvelle tâche que l'on ajoute (append) à la liste pour ensuite l'afficher ! 
+Lig. 13 : request.POST est un dictionnaire Django qui contient toutes les données soumises via un formulaire HTTP POST. Les clés de ce dictionnaire sont les noms des champs du formulaire, et les valeurs sont les données saisies par l'utilisateur.
+Lig. 13 : La méthode get("task") est utilisée pour accéder à la valeur associée à la clé "task" dans le dictionnaire request.POST.
+Si le champ "task" n'existe pas dans request.POST, la méthode get renverra None au lieu de lever une exception, ce qui est utile pour éviter les erreurs si le champ est manquant.
+
+
+Exemple de saisie: Si l'utilisateur rentre comme valeur "learn mongoose"  la clé 'task' contient une liste avec la valeur saisie par l'utilisateur, ici ['learn mongoose'].
+1. <QueryDict: {
+2.     'task': ['learn mongoose'],
+3.     'csrfmiddlewaretoken': ['<valeur_du_token_csrf>']
+4. }>
+Nous allons améliorer l'écriture de nos templates. 
+🚀Layout template
+L'idée est  d'éviter la répétition du code commun entre fichiers   html.
+Commençons donc, par remarquer la structure commune des fichiers    index.html et   add.html. 
+🛟Le code commun correspond à ce qui n'est pas mis en avant dans les deux fichiers, comme par exemple <!DOCTYPE html> la balise <head>...  
+Nous allons tout naturellement définir un layout correspondant à cette structure commune. Cela évitera la répétition du code commun ! 
+Créez un fichier   templates/tasks/layout.html.
+  
+
+Il est tout de suite reconnu par Django avec l'apparition du drôle de logo ! 
+
+
+Le layout incarne la partie de code commune et index étend le code et remplace les blocs par le code définit. 
+Voici les codes des deux fichiers :   layout.html et   index.html
+  
+layout.html
+	  
+index.html
+	<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks</title>
+</head>
+
+
+<body>
+
+
+  {% block body %}
+  {% endblock %}
+
+
+</body>
+
+
+</html>
+
+
+	{% extends 'tasks/layout.html' %}
+
+
+{% block body %}
+<ul>
+  {% for task in tasks %}
+  <li>{{ task }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}
+
+
+	Le gestionnaire de template remplacera le code du bloc absent lors de l'héritage indiqué par {% extends name%}  
+________________
+De la même façon on écrira pour   add.html
+
+
+  
+layout
+	  
+add.html
+	<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks</title>
+</head>
+
+
+<body>
+
+
+  {% block body %}
+  {% endblock %}
+
+
+</body>
+
+
+</html>
+
+
+	{% extends 'tasks/layout.html' %}
+
+
+{% block body %}
+<h1>Add new Task</h1>
+<form action="{% url 'tasks:add' %}" method="post">
+  {% csrf_token %}
+  <label for="task">Name</label>
+  <input type="text" name="task" id="task">
+  <button type="submit">Add Task</button>
+</form>
+{% endblock %}
+
+
+	
+
+Un des intérêts des layouts est de mettre en commun des liens entre les différents fichiers. Ceci facilite la modification et l'ajout de nouveaux liens communs à l'ensemble des pages. Ces liens sont localisés dans un seul fichier.
+Par exemple, dans le code suivant, les liens dans la balise <nav> se retrouveront dans l'ensemble des fichiers ! 
+  
+layout.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3. 4. <head>
+5.   <meta charset="UTF-8">
+6.   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+7.   <title>Tasks</title>
+8. </head>
+9. 10. <body>
+11.   <nav>
+12.     <a href="{% url 'tasks:index' %}">Home</a>
+13.     <a href="{% url 'tasks:add' %}">Add Task</a>
+14.   </nav>
+15. 16.   {% block body %}
+17.   {% endblock %}
+18. 19. </body>
+20. 21. </html>
+Lig. 12-13 :  On utilise un espace de nom pour caractériser les adresses. Ainsi il peut y avoir plusieurs fichiers index.html dans différents espaces de noms.
+
+
+Amélioration du formulaire
+Remarque : Nous reviendrons plus en détail sur les formulaires dans le chapitre Django : formulaire
+Pour l'instant nous avons écrit le formulaire sous cette forme :
+1. <form action="{% url 'tasks:add' %}" method="post">
+2.   {% csrf_token %}
+3.   <label for="task">Name</label>
+4.   <input type="text" name="task" id="task">
+5.   <button type="submit">Add Task</button>
+6. </form>
+
+
+Nous allons découvrir un certain nombre de facilités que propose Django.  Facilité dans la création du formulaire ainsi que dans la vérification.
+
+
+Nous allons modifier le fichier   tasks/views.py
+
+
+  
+tasks/views.py
+1. from django import forms
+2. from django.shortcuts import render
+3. 4. tasks = ["learn python", "learn django", "learn react"]
+5. 6. # Create your views here.
+7. def index(request):
+8.     return render(request, "tasks/index.html", {
+9.         "tasks": tasks
+10.     })
+11. 12. class NewTaskForm(forms.Form):
+13.     task = forms.CharField(label="New Task")    
+14. 15. 16. def add(request):
+17.     return render(request, "tasks/add.html", {
+18.         "form": NewTaskForm()
+19.     })
+
+
+Lig. 1 : On importe le module de formulaires de Django. Forms permet de créer et de gérer des formulaires.
+Lig. 12 : On définit une nouvelle classe de formulaire appelée NewTaskForm qui hérite de forms.Form.
+Lig. 13 : Cette opération ajoute au formulaire un champ unique nommé task. Le champ est un CharField, ce qui signifie qu'il s'affiche comme une entrée de texte HTML. L'argument label spécifie le texte du label qui sera affiché à côté du champ de saisie.
+Lig.18 : On transmet au modèle un dictionnaire de contexte contenant une instance de NewTaskForm. La clé « form » du dictionnaire de contexte sera utilisée dans le modèle pour accéder à l'instance du formulaire.
+
+
+Il nous faut ajouter le formulaire dans le fichier  add.html
+  
+add.html
+1. {% extends 'tasks/layout.html' %}
+2. 3. {% block body %}
+4. <h1>Add new Task</h1>
+5. <form action="{% url 'tasks:add' %}" method="post">
+6.   {% csrf_token %}
+7.   {{ form }}
+8.   <button type="submit">Add Task</button>
+9. </form>
+10. {% endblock %}
+
+
+En rafraichissant la page ou en relançant le serveur, on a l'interface
+  
+
+Test
+Il devient très facile d'ajouter d'autres champs au formulaire.
+Nous allons modifier le fichier   tasks/views.py pour ajouter une priorité à la tâche.
+
+
+  
+tasks/views.py
+1. from django import forms
+2. from django.shortcuts import render
+3. 4. tasks = ["learn python", "learn django", "learn react"]
+5. 6. # Create your views here.
+7. def index(request):
+8.     return render(request, "tasks/index.html", {
+9.         "tasks": tasks
+10.     })
+11. 12. class NewTaskForm(forms.Form): 
+13.     task = forms.CharField(label="New Task")  
+14.     priority = forms.IntegerField(label="Priority", min_value=1, max_value=5)[14]
+15. 16. def add(request):
+17.     return render(request, "tasks/add.html", {
+18.         "form": NewTaskForm()
+19.     })
+
+
+Lig. 14 : On indique une priorité en imposant une validation.
+
+
+  
+
+Validation côté serveur
+ Nous allons ajouter la soumission du formulaire dans le fichier   tasks/views.py
+1.  from django import forms
+2. from django.shortcuts import render
+3. 4. tasks = ["learn python", "learn django", "learn react"]
+5. 6. # Create your views here.
+7. def index(request):
+8.     return render(request, "tasks/index.html", {
+9.         "tasks": tasks
+10.     })
+11. 12. class NewTaskForm(forms.Form): 
+13.     task = forms.CharField(label="New Task")  
+14.     priority = forms.IntegerField(label="Priority", min_value=1, max_value=5)
+15. 16. 17. def add(request):
+18.     if request.method == "POST":
+19.         form = NewTaskForm(request.POST)
+20.         if form.is_valid():
+21.             task = form.cleaned_data["task"]
+22.             tasks.append(task)
+23.         else:
+24.             return render(request, "tasks/add.html", {
+25.                 "form": form
+26.             })
+27.     return render(request, "tasks/add.html", {
+28.         "form": NewTaskForm()
+29.     })
+
+
+Nous reviendrons en détail par la suite sur le code. Indiquons simplement qu'en
+Lig.23 : Le bloc else gère le cas où le formulaire n'est pas valide. Ceci permet de redonner les valeurs saisies au formulaire avec des erreurs signées à l'utilisateur.
+
+
+Test
+Mettez une priorité égale à 15, nous avons un message côté client ! 
+  
+
+Si vous mettez une priorité égale à 5, tout est conforme, la tâche est ajoutée.
+
+
+Pour tester la validation côté serveur, modifiez maintenant dans le fichier views la priorité (de 1 à 3).
+  
+
+
+
+🚨Sans rien relancer dans le navigateur, allez sur la page add et mettez la valeur 4 ! 
+Le client ayant encore une ancienne version (avec max = 5) ne connaît pas cette contrainte et laisse passer la valeur 4 ! 
+Mais en soumettant le formulaire, c'est le serveur qui me renvoie les valeurs saisies avec en prime un message d'erreur ! 
+  
+
+
+
+Nous pouvons revenir plus en détail à une version simplifiée (sans priorité).
+1. def add(request):
+2.     if request.method == "POST":
+3.         form = NewTaskForm(request.POST)
+4.         if form.is_valid():
+5.             task = form.cleaned_data["task"]
+6.             tasks.append(task)
+7.         else:
+8.             return render(request, "tasks/add.html", {
+9.                 "form": form
+10.             })
+11.     return render(request, "tasks/add.html", {
+12.         "form": NewTaskForm()
+13.     })
+lig. 1 : Ceci définit une fonction de vue nommée add qui prend un objet de requête comme paramètre. Cette fonction gère à la fois l'affichage du formulaire et le traitement des soumissions.
+Lig. 2 : Cette fonction vérifie si la méthode de requête est POST, ce qui indique que le formulaire a été soumis. Si la méthode de requête n'est pas POST, cela signifie que l'utilisateur accède au formulaire pour la première fois (requête GET).
+Lig. 3 : Ceci crée une instance de NewTaskForm en utilisant les données soumises dans la requête POST. 
+request.POST contient les données du formulaire soumises par l'utilisateur.
+Lig. 4 : On vérifie que le formulaire est valide. Django gère automatiquement la validation du formulaire en fonction des champs définis dans la classe de formulaire.
+Lig.5 : Si le formulaire est valide, les données nettoyées (c'est-à-dire les données validées et assainies) sont accessibles à l'aide de form.cleaned_data. La valeur du champ task est extraite et ajoutée à la liste des tâches.
+Lig.7-9 : Si le formulaire n'est pas valide, le formulaire (y compris les erreurs de validation) est rendu à l'utilisateur.  On Rend le formulaire pour une requête GET ou après le traitement d'une requête POST
+Lig. 11 : Si la méthode de requête n'est pas POST (c'est-à-dire qu'il s'agit d'une requête GET), ou après avoir traité une requête POST valide, le formulaire est rendu. Dans le cas d'une requête GET, une instance de formulaire vide est créée et transmise au modèle. Cela garantit que le formulaire est affiché lorsque l'utilisateur accède pour la première fois à la page ou après avoir ajouté avec succès des tâches.
+Pour résumer
+Nous avons mis en place une approche qui permet de s'assurer que le formulaire est correctement géré à la fois pour l'affichage et le traitement des soumissions :
+Requête GET : Lorsque l'utilisateur accède pour la première fois à la page, un formulaire vide est affiché.
+Requête POST : Lorsque le formulaire est soumis, les données du formulaire sont validées.
+→ Si le formulaire est valide, la tâche est ajoutée à la liste et l'utilisateur doit être redirigé (bien que dans cet exemple, la redirection ne soit pas explicitement montrée).
+→ Si le formulaire n'est pas valide, le formulaire contenant des erreurs est rendu à l'utilisateur pour qu'il le corrige.
+
+
+Revenons à la redirection que nous avons évoquée précédemment.
+Redirection
+Après la soumission, nous voudrions voir la page de tâches. Nous allons modifier le fichier   tasks/views.py pour ajouter une priorité à la tâche.
+
+
+  
+tasks/views.py
+1. from django import forms
+2. from django.http import HttpResponseRedirect
+3. from django.shortcuts import render
+4. from django.urls import reverse
+5. 6. tasks = []
+7. 8. # Create your views here.
+9. def index(request):
+10.     return render(request, "tasks/index.html", {
+11.         "tasks": tasks
+12.     })
+13. 14. class NewTaskForm(forms.Form): 
+15.     task = forms.CharField(label="New Task")  
+16. 17. 18. def add(request):
+19.     if request.method == "POST":
+20.         form = NewTaskForm(request.POST)
+21.         if form.is_valid():
+22.             task = form.cleaned_data["task"]
+23.             tasks.append(task)
+24.             return HttpResponseRedirect(reverse("tasks:index"))
+25.         else:
+26.             return render(request, "tasks/add.html", {
+27.                 "form": form
+28.             })
+29.     return render(request, "tasks/add.html", {
+30.         "form": NewTaskForm()
+31.     })
+
+
+Lig. 24 : La fonction reverse de Django est utilisée pour rechercher l'URL d'une vue par son nom et la retourner sous forme de chaîne. Cette fonction est particulièrement utile pour générer des URL de manière dynamique et s'assurer que vos URLs sont cohérentes et faciles à maintenir.
+Elle prend le nom d'un motif d'URL et renvoie l'URL correspondante sous forme de chaîne.
+Par exemple : 
+Dans Django, si vous avez une URL nommée tasks:index comme par exemple :
+path("", views.index, name="index") et que votre application tasks est incluse avec path("tasks/", include("tasks.urls", namespace="tasks")) alors
+reverse("tasks:index") renvoie : "/tasks/"
+
+
+Plus en détail : 
+💥Exemple de configuration d'URL
+Supposons que vous ayez la configuration d'URL suivante dans votre fichier urls.py :
+urlpatterns = [
+    path('', views.index, name='index'),
+    path('add/', views.add, name='add'),
+]
+et que nous modifions le chemin "" par "home"
+
+
+urlpatterns = [
+    path('home/', views.index, name='index'),
+    path('add/', views.add, name='add'),
+]
+En utilisant reverse("index"), vous vous assurez que votre fonction de vue reste inchangée même si le modèle d'URL pour la vue d'index change. La fonction reverse génère dynamiquement l'URL correcte en fonction du nom du modèle d'URL.
+Ceci qui rend votre code plus facile à maintenir et moins sujet aux erreurs lorsque les modèles d'URL sont mis à jour.
+
+
+👹Session
+L'idée est d'avoir une liste de tâches par utilisateur ! 
+Nous ne voulons plus déclarer des tasks de façon globale ! 
+Nous allons modifier le fichier   tasks/views.py pour ajouter une priorité à la tâche.
+
+
+  
+tasks/views.py
+1. from django import forms
+2. from django.http import HttpResponseRedirect
+3. from django.shortcuts import render
+4. from django.urls import reverse
+5. 6. # Create your views here.
+7. def index(request):
+8.     if "tasks" not in request.session:
+9.         request.session["tasks"] = []   
+10. 11.     tasks = request.session["tasks"]
+12.     
+13.     return render(request, "tasks/index.html", {
+14.         "tasks": tasks
+15.     })
+16. 17. class NewTaskForm(forms.Form): 
+18.     task = forms.CharField(label="New Task")  
+19. 20. 21. def add(request):
+22.     if request.method == "POST":
+23.         form = NewTaskForm(request.POST)
+24.         if form.is_valid():
+25.             task = form.cleaned_data["task"]
+26.             request.session["tasks"] += [task]
+27.             return HttpResponseRedirect(reverse("tasks:index"))
+28.         else:
+29.             return render(request, "tasks/add.html", {
+30.                 "form": form
+31.             })
+32.     return render(request, "tasks/add.html", {
+33.         "form": NewTaskForm()
+34.     })
+
+
+🪛Il nous faut mettre à jour les tables. exécuter les commandes : 
+1. > python manage.py makemigrations
+2. > python manage.py migrate
+
+
+Testez le code avec par exemple une navigation privée pour vérifier que les listes sont distinctes
+  
+
+
+
+Réglons un détail de l'affichage.
+Amélioration
+Au démarrage, la liste de tâches est vide. 
+
+
+  
+
+Il nous faut ajouter le formulaire dans le fichier  index.html
+  
+index.html
+1. {% extends 'tasks/layout.html' %}
+2. 3. {% block body %}
+4. <ul>
+5.   {% for task in tasks %}
+6.   <li>{{ task }}</li>
+7.   {% empty %}
+8.   <li>No tasks yet.</li>
+9.   {% endfor %}
+10. </ul>
+11. {% endblock %}
+
+
+
+
+________________
+Annexe : Get-ExecutionPolicy
+🪛First, ensure that you are using an administrative shell - you can also install as a non-admin, check out Non-Administrative Installation.
+Pour ouvrir powershell comme administrateur, tapez la touche Démarrer (icon window).
+Rechercher "windows powerShell"
+  
+
+  
+
+Dans le partie de droite sélectionnez : Exécuter en tant qu'administrateur
+🪛With PowerShell, you must ensure Get-ExecutionPolicy 
+Tapez dans le terminale Get-ExecutionPolicy
+PS C:\WINDOWS\system32>  Get-ExecutionPolicy
+Restricted
+s'il y a Restriction tapez
+PS C:\WINDOWS\system32>Set-ExecutionPolicy AllSigned
+Copiez le code indiqué et exécuté.
+  
+
+  
+
+
+
+
+
+________________
+[1] notez le point .
+[2] Pour les mac : testez python3 
+[3] Nous allons créer prochainement une application dans le projet.
+[4] L'utilisation de la commande . (le point) est utile lorsque vous souhaitez configurer un projet Django dans un répertoire existant, par exemple lorsque vous avez déjà créé un répertoire pour votre projet et que vous souhaitez initialiser les fichiers du projet Django dans ce répertoire.
+[5] notez le point .
+[6] Vous pouvez supprimer l'application myapp avec la commande :  rm -r myapp
+[7]  include est une fonction utilisée pour inclure d'autres configurations d'URL.
+[8] Une app Django n’a besoin d’un urls.py que si elle expose des vues, c'est pour cela que django ne le crée pas par défaut.
+[9] Une fonction de vue est une fonction Python acceptant une requête web et renvoyant une réponse web. 
+[10] Dans Node.js, en particulier avec le framework Express, une vue est typiquement une fonction de traitement de route qui traite les requêtes HTTP et renvoie les réponses. Ces gestionnaires sont définis dans des fichiers de routes et sont associés à des URL à l'aide des méthodes app.get, app.post, etc.
+[11] C'est une convention d'indiquer le répertoire tasks.
+[12] Créer templates/tasks est une convention d'écriture.
+[13] Créer templates/tasks est une convention d'écriture.
+[14] Ajoutez pour le tester la propriété : due_date = forms.DateField(label="Due Date", widget=forms.DateInput(attrs={'type': 'date'}))

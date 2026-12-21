@@ -1,0 +1,18 @@
+# Django : modèle
+2026-10-11 ['https://dupontl3.blogspot.com/2026/10/django-modele.html']
+
+
+ 👑Créer un projet Django pour modéliser les personnes, les professeurs, les étudiants et les cours avec ForeignKey et ManyToManyField, puis tester les relations et les requêtes dans le shell.
+Découvrir l’interface admin pour gérer les données, personnaliser l’affichage et les recherches, puis faire évoluer les modèles pour distinguer les rôles.
+
+1. Installer Django, créer le projet et l’application.
+2. Définir les modèles et les relations entre personnes et cours.
+3. Effectuer les migrations et tester les données dans le shell.
+4. Explorer les relations inverses, les filtres et les annotations.
+5. Configurer l’interface admin : affichage, recherche, filtres et sélection des étudiants.
+6. Faire évoluer la modélisation pour distinguer professeurs et étudiants, avec des modèles séparés ou un système de rôles.
+
+Lecture → Modélisation avec Django
+
+LINKS:
+https://docs.google.com/document/d/1vK64H_Q7dFiXE1H3aLGMf1mAffY-podLPAMRM6elEho/edit?usp=sharing

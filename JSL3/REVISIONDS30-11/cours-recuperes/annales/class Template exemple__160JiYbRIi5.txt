@@ -1,0 +1,341 @@
+﻿Class Template 
+1. Introduction
+Nous avons vu dans le projet calendrier l'importance de l'utilisation d'un template[1].
+Nous allons modifier le code en introduisant la notion de Classe[2].
+
+
+2. Pré-requis
+   1. L'idée générale
+Nous rappelons sur un cas trivial l'objectif de la transformation d'un donnée en vue de son affichage dynamique.
+1. Les données du tableau sont stockées dans un tableau d'objets.
+2. Le template défini la forme générale du résultat
+3. Le résultat sera une balise <li>
+A : Données
+	B : template
+	C : résultat
+	[{id:1,
+ text:"un"}
+]
+	<li data-id="${item.id}">
+    ${item.text}
+</li>
+	<li data-id="1">
+    un
+</li>
+	Les couleurs mettent en avant la chaîne de transformation.
+
+
+L'analyse plus en détail montre que nous réduisons[3] les données en un string représentant le résultat à afficher[4].
+   2. Exemple : le calendrier
+Reprenons en détail, l'écriture de nos transformations d'un tableau de valeurs d'un mois pour l'afficher.
+Voici la représentation du mois d'octobre 2020.
+  
+
+Voici le code permettant de réaliser la transformation.
+🥷Le template permet de définir un modèle assez complexe.
+1. const defaultTemplate = `
+2.       <li data-id="{{id}}" class="{{completed}} {{month}}">
+3.         <div class="view">
+4.           <input class="toggle" type="checkbox" {{checked}} />
+5.           <label>{{title}}</label>
+6.         </div>
+7.       </li>
+8.     `
+
+
+Le cœur de la transformation consiste à remplacer les valeurs du template par les données du tableau et à concaténer le résultat.
+9. reduce = function (data) {
+10.     let view = '';
+11. 12.     for (let d of data) {
+13. 14.         let template = defaultTemplate;
+15. 16.         template = template.replace('{{id}}', d.id);
+17.         template = template.replace('{{title}}', d.title);
+18.         template = template.replace('{{completed}}', d.completed);
+19.         template = template.replace('{{month}}', d.month);
+20.         template = template.replace('{{checked}}', d.checked);
+21. 22.         view = view + template
+23.     }
+24. 25.     return view
+26. }
+
+
+3. Class Template
+Regroupons dans un objet, les méthodes indispensables à un template. 
+🪛Nous allons définir différentes classes.
+🔩Forme basique
+Voici dans sa forme basique, la définition de la classe Template.
+On peut noter l'absence de constructeur.
+
+
+1. class Template {
+2.         item List( items ) {
+3.                 return items.reduce((acc, item) => acc + `
+4.                                  <li data-id="${item.id}">${item.text}</li>`, '');
+5.         }
+6. }
+Lig.3 : Nous définissons une méthode itemList. Le paramètre de la méthode est un tableau d'objets représentant les objets à afficher dans la page.
+Lig.4 : la réduction de notre tableau permet de définir un string initialement vide '' qui accumule pour chaque élément du tableau sa transformation en un <li>
+Lig.5 : Le template est <li data-id="${item.id}">${item.text}</li>
+
+
+Voici un cas d'utilisation de notre classe.
+1. const v = [{id:1,text:"un"}],
+2.       t = new Template();
+3. 4. let list = document.querySelector(".test");
+5. list.insertAdjacentHTML("beforeend",t.itemList(v));
+
+
+Lig.1 : Un tableau d'un seul objet à afficher.
+Lig.2 : Déclaration d'une instance de notre classe Template.
+Li.4-5 : Affichage de notre string obtenu par réduction dans le DOM.
+
+
+https://codepen.io/dupontcodepen/pen/bGeBbMQ
+
+
+4. version
+Nous pourrions déclarer un constructeur.
+1.   constructor( template ){
+2.       this.defaultTemplate = `<li data-id="{{id}}">{{text}}</li>`;
+3.       this.template = template || this.defaultTemplate;
+4.   }  
+Lig. 3 : On utilise l'opérateur ||.  template est soit le template passé à la classe soit un template par défaut. L'idée de permettre de passer le template en paramètre est très séduisante.  Si le paramètre est undefined, nous pouvons assurer une transformation par défaut. 
+
+
+Mais dans le cas où l'utilisateur passe son propre template, on ne peut plus utiliser la transformation par défaut. La transformation va dépendre du template passé par l'utilisateur. Cela va compliquer la transformation ! 
+
+
+Commençons par prendre un exemple simple pour illustrer la généricité de notre méthode.
+1️⃣Cas du paramètre par défaut
+Données
+	transformation défaut
+	résultat
+	 { titre: "Js", contenu: "for ever" }
+ 
+	<li data-titre="{{titre}}">
+{{contenu}}
+</li>
+	<li data-titre="Js">
+for ever</li>
+
+
+	
+
+2️⃣Cas générique
+Données
+	transformation passé en paramètre
+	résultat
+	{ titre: "Js",
+  contenu: "for ever" }
+
+
+
+
+	<div> 
+    <h1> {{titre}} </h1>   
+    <p>{{contenu}}</p>
+</div>
+	<div> 
+   <h1> Js  </h1> 
+   <p>for ever</p> 
+</div>
+<div> 
+	
+
+Dans le cas d'un tableau de données, il faudra faire une boucle.
+1️⃣Cas du paramètre par défaut
+Données
+	transformation défaut
+	résultat
+	 { titre: "Js", contenu: "for ever" },
+   { titre: "CSS", contenu: "Grid" }
+ 
+	<li data-titre="{{titre}}">
+{{contenu}}
+</li>
+	<li data-titre="Js">
+for ever</li>
+<li data-titre="CSS">
+Grid</li>
+	
+
+2️⃣Cas générique
+Données
+	transformation passé en paramètre
+	résultat
+	[
+{ titre: "Js",
+  contenu: "for ever" },
+{ titre: "CSS",
+  contenu: "Grid" 
+}
+],
+
+
+	<div> 
+    <h1> {{titre}} </h1>   
+    <p>{{contenu}}</p>
+</div>
+	<div> 
+   <h1> Js  </h1> 
+   <p>for ever</p> 
+</div>
+<div> 
+   <h1> CSS </h1>
+   <p> Grid </p>
+</div>
+
+
+	
+
+Nous allons tenter de trouver le code pour faire cette transformation. Nous devons adapter notre code initial. Toute la difficulté est que nous ne connaissons pas les attributs à remplacer puisqu'ils sont fournis par l'utilisateur. Le template est un paramètre.
+🥷How to !
+🆘Object.keys est un formidable outils pour faciliter l'écriture de notre transformation.
+
+
+Rappels : 
+Object.keys() - JavaScript | MDN
+  
+
+
+
+🔧Pour obtenir les attributs de l'objet cours, on écrit le code suivant
+1. const cours = { titre: "Js", contenu: "for ever", UCTS: 20 };
+2. 3. for (let key of Object.keys(cours)){
+4.   console.log(`  ${key}`)
+5. }
+En action
+
+
+🪛Analyse du code
+Examinons le code    de la transformation suivante : 
+1.  itemList(items) {
+2.     let view = "";
+3. 4.     for (let item of items) {
+5.       let template = this.template;
+6. 7.       for (let key of Object.keys(item)) {
+8.         console.log(template, key);
+9.         template = template.replace(`{{${key}}}`, item[key]);
+10.       }
+11. 12.       view = view + template;
+13.     }
+14. 15.     return view;
+16.   }
+17. }
+
+
+Lig. 4-12 : Pour chaque élément du tableau à transformer nous concatenons la vue avec le résultat de la transformation.
+Lig. 15 : Nous renvoyons la vue. La vue doit être intégrée au DOM.
+
+
+Exemple
+Données : Si le tableau à afficher contient deux objets
+1.  [{ titre: "Js", contenu: "for ever" },  { titre: "CSS", contenu: "Grid"} ]
+
+
+Transformation : Pour une transformation donnée par l'utilisateur
+1. <div> <h1> {{titre}} </h1> <p>{{contenu}}</p> </div>
+
+
+Vue : le résultat a affiché sera : 
+1. "<div> <h1> Js </h1> <p>for ever</p> </div><div> <h1> CSS </h1> <p>Grid</p> </div>"
+
+
+Mais, revenons à la partie centrale du code qui nous permet de rendre notre transformation générique.
+
+
+L'idée de base est que les données contiennent les propriétés à remplacer lors de la transformation.
+
+
+Reprenons le tableau à transformer pour l'affichage : 
+1.  [{ titre: "Js", contenu: "for ever" },  { titre: "CSS", contenu: "Grid"} ]
+Voici sa représentation 
+  
+
+Nous voyons clairement que nous devons afficher le titre et le contenu qui sont les propriétés des objets du tableau.
+🚀Object.keys
+La méthode Object.keys()[5] renvoie un tableau contenant les noms des propriétés propres à un objet.
+1. const book =  { titre: "Js", contenu: "for ever" }
+2. let keys = Object.keys(book);
+
+
+  
+
+⇝python
+
+
+Nous pouvons ainsi parcourir par les clefs l'objet et l'afficher
+1. for (const prop of Object.keys(book)) {
+2.   console.log(`${prop}: ${book[prop]}`);
+3. }
+⇝python
+
+
+remarque : le code précédent peut être réécrit avec Object.entries[6]
+1. for (const [key, value] of Object.entries(book)) {
+2.   console.log(`${key}: ${value}`);
+3. }
+
+
+Une fois armé de ces nouvelles connaissances, examinons à nouveau le code de la transformation.
+
+
+1.  itemList(items) {
+2.     let view = "";
+3. 4.     for (let item of items) {
+5.       let template = this.template;
+6. 7.       for (let key of Object.keys(item)) {
+8.         console.log(template, key);
+9.         template = template.replace(`{{${key}}}`, item[key]);
+10.       }
+11. 12.       view = view + template;
+13.     }
+14. 15.     return view;
+16.   }
+17. }
+
+
+En particulier lig.7-9
+7. for (let key of Object.keys(item)) {
+8.         template = template.replace(`{{${key}}}`, item[key]);
+9. }
+
+
+🚀Dans le cas du template suivant : 
+1. <div> <h1> {{titre}} </h1> <p>{{contenu}}</p> </div>
+et des objets de la forme suivante : 
+1.  { titre: "Js", contenu: "for ever" }
+
+
+La lig.8 permet de remplacer {{titre}} par la valeur "JS" et {{contenu}} par la valeur "for ever".
+  
+
+
+
+Lig. 4 : Le remplacement est réalisé pour chaque objet du tableau dans la boucle.
+
+
+⏩Code
+
+
+En action 
+Voici un autre exemple montrant la généricité de la Class ⏩code
+Pensez à passer sur les titres Js ou CSS
+  
+
+
+
+On peut réécrire le code avec Objet.entries pour éviter de passer par item(key).
+
+
+🔧To DO : essayez de réécrire le code ⏩code avec Object.entries()
+https://codepen.io/SuperDupont/pen/poGLdPr
+
+
+________________
+[1] Projet : Affichage d'un calendrier ⥲lien
+[2] Vidéo : Class
+[3] Nous pouvons réécrire la boucle en utilisant reduce ⥟en action
+[4] Voici le principe sur un exemple plus basique ⥬lien
+[5] MDN
+[6]  Notez également Object.entrie MDN

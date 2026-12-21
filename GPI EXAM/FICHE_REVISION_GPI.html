@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche de révision GPI</title>
+<style>
+  :root { --ink:#1c2430; --muted:#5b6675; --line:#d9dee6; --bg:#f6f7f9; --card:#fff; --accent:#1f5fae; --warn:#a85a00; --ok:#1d7a4a; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 system-ui, "Segoe UI", Roboto, Arial, sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width: 920px; margin: 0 auto; padding: 24px 18px 80px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  h2 { font-size: 1.4rem; margin: 44px 0 12px; padding-top: 14px; border-top: 3px solid var(--accent); }
+  h3 { font-size: 1.08rem; margin: 24px 0 8px; color: var(--accent); }
+  p, li { max-width: 78ch; }
+  ul, ol { padding-left: 1.3em; margin: 6px 0 12px; }
+  li { margin: 3px 0; }
+  .sub { color: var(--muted); margin: 0 0 18px; }
+  nav { background: var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin: 18px 0; }
+  nav a { color: var(--accent); text-decoration:none; display:inline-block; margin: 2px 14px 2px 0; }
+  .box { background: var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:6px; padding:10px 14px; margin:12px 0; }
+  .warn { border-left-color: var(--warn); }
+  .ok { border-left-color: var(--ok); }
+  .def { font-style: italic; }
+  .wrap { overflow-x:auto; }
+  table { border-collapse: collapse; width:100%; margin: 10px 0 16px; background:var(--card); font-size: .95rem; }
+  th, td { border:1px solid var(--line); padding:6px 9px; text-align:left; vertical-align:top; }
+  th { background:#eaf0f8; }
+  .f { font-family: ui-monospace, Consolas, monospace; background:#eef1f5; padding:1px 5px; border-radius:4px; font-size:.95em; }
+  details { background: var(--card); border:1px solid var(--line); border-radius:6px; margin:8px 0; padding: 0 14px; }
+  summary { cursor:pointer; padding:10px 0; font-weight:600; }
+  details[open] { padding-bottom: 10px; }
+  .tag { display:inline-block; font-size:.75rem; font-weight:600; padding:1px 7px; border-radius:10px; background:#eaf0f8; color:var(--accent); vertical-align:middle; }
+  @media print { body{background:#fff} details{break-inside:avoid} nav{display:none} }
+</style>
+</head>
+<body>
+<main>
+
+<h1>Fiche de révision GPI</h1>
+<p class="sub">Gestion de Projets Informatiques, A. Montes. Construite à partir de tes cours (Ch1, 2, 4, 5, 6, 10), de l'article de 1986, des TD et des annales. Les passages entre « guillemets » sont mot pour mot ceux des slides.</p>
+
+<div class="box ok">
+<strong>Format de demain</strong> (d'après « exemple de questions ») : des <strong>questions de cours</strong> à restituer (listes, définitions, parfois sous forme de tableau) et des <strong>questions ouvertes</strong> où tu réponds à un mail en 10 lignes maximum. Les annales y ajoutent un QCM, un exercice Gantt/PERT et un exercice de burndown.<br>
+<strong>Ordre de révision conseillé</strong> : les encadrés « question de cours type » de chaque section, puis la section 8 (réponses modèles), puis les exercices (sections 5 et 7).
+</div>
+
+<nav>
+<a href="#ch1">1. Généralités</a>
+<a href="#ch2">2. Cycle de vie</a>
+<a href="#ch4">3. Estimations et coûts</a>
+<a href="#ch5">4. Risques</a>
+<a href="#ch6">5. PERT / CPM</a>
+<a href="#agile">6. Agilité et Scrum</a>
+<a href="#exo-scrum">7. Exercices Scrum corrigés</a>
+<a href="#modeles">8. Réponses modèles</a>
+<a href="#qcm">9. QCM des annales</a>
+<a href="#sigles">Lexique des sigles</a>
+</nav>
+
+<details id="sigles" open><summary>Lexique des sigles (à connaître : le prof les emploie sans les expliquer)</summary>
+<div class="wrap"><table>
+<tr><th>Sigle</th><th>Signification</th><th>En une phrase</th></tr>
+<tr><td colspan="3"><strong>Organismes, normes, certifications</strong></td></tr>
+<tr><td>PMI</td><td>Project Management Institute</td><td>Association américaine (fondée en 1969), référence mondiale en gestion de projet. C'est elle qui publie le PMBoK et les certifications PMP.</td></tr>
+<tr><td>PMBoK</td><td>Project Management Body of Knowledge</td><td>Le guide de référence du PMI : l'ensemble des bonnes pratiques de gestion de projet.</td></tr>
+<tr><td>ISO</td><td>International Organization for Standardization</td><td>Organisme international de normalisation. ISO 9000 = normes sur la qualité ; ISO 21500 = norme sur la gestion de projet.</td></tr>
+<tr><td>AFNOR</td><td>Association française de normalisation</td><td>L'équivalent français de l'ISO.</td></tr>
+<tr><td>PMP / CAPM</td><td>Project Management Professional / Certified Associate in Project Management</td><td>Certifications du PMI : PMP pour les chefs de projet expérimentés, CAPM pour les débutants.</td></tr>
+<tr><td>PgMP / PfMP</td><td>Program Management Professional / Portfolio Management Professional</td><td>Certifications PMI pour gérer un programme / un portefeuille.</td></tr>
+<tr><td>PMI-RMP / PMI-SP</td><td>Risk Management Professional / Scheduling Professional</td><td>Certifications PMI spécialisées : risques / planification.</td></tr>
+<tr><td>Prince2</td><td>PRojects IN Controlled Environments</td><td>Méthode de gestion de projet britannique, très utilisée en Europe.</td></tr>
+<tr><td>IPMA</td><td>International Project Management Association</td><td>Association internationale qui certifie sur 4 niveaux (D, C, B, A).</td></tr>
+<tr><td>RGPD</td><td>Règlement général sur la protection des données</td><td>Loi européenne sur les données personnelles (exemple de projet né d'une évolution réglementaire).</td></tr>
+<tr><td colspan="3"><strong>Organisation du projet</strong></td></tr>
+<tr><td>MOA (ou MOO)</td><td>Maîtrise d'ouvrage (maître d'ouvrage)</td><td>Le client / demandeur : celui qui a le besoin et paie.</td></tr>
+<tr><td>MOE</td><td>Maîtrise d'œuvre</td><td>Celui qui réalise le projet pour la MOA.</td></tr>
+<tr><td>AMOA</td><td>Assistance à maîtrise d'ouvrage</td><td>Aide la MOA à exprimer son besoin (analyste, consultant).</td></tr>
+<tr><td>CODIR</td><td>Comité de direction</td><td>La direction de l'entreprise : vision stratégique, décide si le projet se fait.</td></tr>
+<tr><td>COPIL</td><td>Comité de pilotage</td><td>Suit l'avancement du projet et tranche les conflits.</td></tr>
+<tr><td>Go / No Go</td><td>« On y va / on n'y va pas »</td><td>Décision de lancer ou non le projet (ou la phase suivante).</td></tr>
+<tr><td>ROI</td><td>Return On Investment (retour sur investissement)</td><td>Ce que le projet rapporte par rapport à ce qu'il coûte.</td></tr>
+<tr><td>R&amp;D</td><td>Recherche et développement</td><td>Projets d'innovation, très incertains.</td></tr>
+<tr><td colspan="3"><strong>Planification et estimation</strong></td></tr>
+<tr><td>WBS / OTP</td><td>Work Breakdown Structure / Organigramme des tâches du projet</td><td>Le découpage du projet en tâches, sous forme d'arbre.</td></tr>
+<tr><td>Gantt</td><td>(nom de Henry Gantt, pas un sigle)</td><td>Diagramme en barres horizontales : les tâches dans le temps.</td></tr>
+<tr><td>PERT</td><td>Program Evaluation and Review Technique</td><td>Graphe des tâches avec durées probabilistes (3 estimations par tâche).</td></tr>
+<tr><td>CPM</td><td>Critical Path Method (méthode du chemin critique)</td><td>Même graphe avec une seule durée par tâche ; sert à trouver le chemin critique.</td></tr>
+<tr><td>ES / EF</td><td>Early Start / Early Finish</td><td>Début au plus tôt / fin au plus tôt d'une tâche.</td></tr>
+<tr><td>LS / LF</td><td>Late Start / Late Finish</td><td>Début au plus tard / fin au plus tard d'une tâche.</td></tr>
+<tr><td>MT / ML</td><td>Marge totale / marge libre</td><td>Retard possible sans décaler la fin du projet / sans décaler les tâches suivantes.</td></tr>
+<tr><td>dO / dPP / dP</td><td>Durée optimiste / plus probable / pessimiste</td><td>Les 3 durées de l'estimation à trois points.</td></tr>
+<tr><td>COCOMO</td><td>COnstructive COst MOdel</td><td>Formule qui estime la charge à partir du nombre de lignes de code.</td></tr>
+<tr><td>Kloc</td><td>Kilo lines of code</td><td>Milliers de lignes de code (50 Kloc = 50 000 lignes).</td></tr>
+<tr><td>EI, EO, EQ, ILF, EIF</td><td>External Inputs, External Outputs, External Queries, Internal Logical Files, External Interface Files</td><td>Les 5 éléments comptés dans les points de fonction : entrées, sorties, requêtes, fichiers internes, fichiers externes.</td></tr>
+<tr><td>personnes×mois (p·mois)</td><td>Unité de charge</td><td>Travail d'une personne pendant un mois.</td></tr>
+<tr><td colspan="3"><strong>Agilité et Scrum</strong></td></tr>
+<tr><td>PO</td><td>Product Owner</td><td>Représente le client, gère et priorise le backlog.</td></tr>
+<tr><td>SM</td><td>Scrum Master</td><td>Garant de la méthode, facilitateur, protège l'équipe.</td></tr>
+<tr><td>US</td><td>User Story</td><td>Besoin écrit du point de vue de l'utilisateur : « En tant que…, je veux…, afin de… ».</td></tr>
+<tr><td>PBI</td><td>Product Backlog Item</td><td>Un élément du backlog (une story, un bug, une tâche…).</td></tr>
+<tr><td>PBR</td><td>Product Backlog Refinement</td><td>Réunion d'affinage : détailler, découper et estimer les stories à venir.</td></tr>
+<tr><td>MVP</td><td>Minimum Viable Product</td><td>Le minimum utilisable qu'on peut mettre en production.</td></tr>
+<tr><td>DoD</td><td>Definition of Done</td><td>Liste de critères qu'un travail doit remplir pour être déclaré « terminé ».</td></tr>
+<tr><td>SP (SP0, SP1…)</td><td>Sprint</td><td>Itération de durée fixe (2 à 4 semaines).</td></tr>
+<tr><td>INVEST</td><td>Independent, Negotiable, Valuable, Estimable, Small, Testable</td><td>Les 6 qualités d'une bonne user story.</td></tr>
+<tr><td>PROUVE</td><td>Public, Réduit, Ordonné, Unique, Vivant, Émergent</td><td>Les 6 qualités d'un bon backlog.</td></tr>
+<tr><td>XP</td><td>eXtreme Programming</td><td>Méthode agile centrée sur les pratiques de code (tests, binôme…).</td></tr>
+<tr><td>RAD</td><td>Rapid Application Development</td><td>Méthode itérative de 1991 (James Martin), ancêtre de l'agile.</td></tr>
+<tr><td>DSDM</td><td>Dynamic Systems Development Method</td><td>Méthode agile britannique de 1994.</td></tr>
+<tr><td>SAFe</td><td>Scaled Agile Framework</td><td>Agilité à grande échelle (plusieurs équipes).</td></tr>
+<tr><td>DevOps</td><td>Development + Operations</td><td>Rapprocher développement et exploitation : intégration et livraison continues.</td></tr>
+<tr><td>WIP</td><td>Work In Progress</td><td>Travail en cours (Kanban) : éléments commencés mais pas finis.</td></tr>
+<tr><td>HBR</td><td>Harvard Business Review</td><td>Revue où est paru l'article de 1986.</td></tr>
+<tr><td>OOPSLA</td><td>Object-Oriented Programming, Systems, Languages &amp; Applications</td><td>Conférence où Scrum a été présenté en 1996.</td></tr>
+<tr><td colspan="3"><strong>Qualité et Lean</strong></td></tr>
+<tr><td>PDCA</td><td>Plan, Do, Check, Act</td><td>Roue de Deming : planifier, faire, vérifier, ajuster, et recommencer.</td></tr>
+<tr><td>5S</td><td>Seiri, Seiton, Seiso, Seiketsu, Shitsuke</td><td>Méthode japonaise : trier, ranger, nettoyer, standardiser, maintenir.</td></tr>
+<tr><td>Muda / Muri / Mura</td><td>(japonais)</td><td>Gaspillage / surcharge / irrégularité : les 3 ennemis du Lean.</td></tr>
+<tr><td>Kaizen</td><td>(japonais : « changer pour le mieux »)</td><td>Amélioration continue.</td></tr>
+<tr><td>QQOQCCP</td><td>Qui ? Quoi ? Où ? Quand ? Comment ? Combien ? Pourquoi ?</td><td>Grille de questions pour décrire complètement un problème.</td></tr>
+<tr><td>KPI</td><td>Key Performance Indicator</td><td>Indicateur clé de performance.</td></tr>
+</table></div>
+</details>
+
+<!-- ============================================================ -->
+<h2 id="ch1">1. Généralités (Ch1)</h2>
+
+<h3>Définitions d'un projet</h3>
+<ul>
+<li><strong>PMI</strong> (Project Management Institute, l'association américaine de référence en gestion de projet), définition de 2017 : <span class="def">« Un projet est une initiative temporaire entreprise dans le but de créer un produit, un service ou un résultat unique. »</span> Mots-clés : <strong>temporaire</strong> (un début et une fin), <strong>unique</strong>, <strong>livrable</strong>.</li>
+<li><strong>ISO 9000</strong> (ISO = organisme international de normalisation ; la série 9000 porte sur la qualité) : « Processus unique, qui consiste en un ensemble d'activités coordonnées et maîtrisées comportant des dates de début et de fin, entrepris dans le but d'atteindre un objectif conforme à des exigences spécifiques, incluant des contraintes de délais, de coûts et de ressources ».</li>
+<li><strong>AFNOR</strong> (Association française de normalisation) : « action spécifique, nouvelle, qui structure méthodiquement et progressivement une réalité à venir, pour laquelle on n'a pas encore d'équivalent » (idée d'innovation).</li>
+<li>Étymologie : <em>projectum</em>, « jeter en avant ». Trois sens : une intention, un travail préparatoire, une réalisation.</li>
+</ul>
+
+<h3>Les 7 caractéristiques d'un projet</h3>
+<p>Unicité · durée limitée · objectifs (qualité, performance…) · innovation (« toujours présente ») · risque et incertitude · contraintes (délai, coût, compétences) · irréversibilité.</p>
+
+<h3>Projet contre opération</h3>
+<div class="wrap"><table>
+<tr><th>Opération</th><th>Projet</th></tr>
+<tr><td>Répétitive, réversible, stabilisée</td><td>Non répétitif, irréversible, non stabilisé</td></tr>
+<tr><td>Faible incertitude</td><td>Forte incertitude</td></tr>
+<tr><td>Variables endogènes (internes)</td><td>Variables exogènes (contexte, parties prenantes, aléas)</td></tr>
+<tr><td>Cash-flow positifs</td><td>Cash-flow négatifs</td></tr>
+</table></div>
+
+<h3>Le triangle projet</h3>
+<ul>
+<li>Trois côtés : <strong>délai</strong> (temps), <strong>coût</strong> (budget), <strong>périmètre et qualité</strong> (portée, scope). Toucher à l'un déplace les autres : le chef de projet est « tiraillé » entre les trois.</li>
+<li><strong>Design to cost</strong> : le périmètre est ajusté au <strong>budget</strong> disponible.</li>
+<li><strong>Time-boxing</strong> : le périmètre est ajusté au <strong>délai</strong>.</li>
+<li>La concurrence peut contraindre les trois dimensions en même temps.</li>
+</ul>
+
+<h3>Gestion de projet</h3>
+<ul>
+<li>PMBoK (Project Management Body of Knowledge, le guide de référence du PMI) : « application de connaissances, de compétences, d'outils et de techniques aux activités d'un projet afin d'en satisfaire les exigences ».</li>
+<li>Six contraintes en concurrence : périmètre, échéancier, coût, qualité, ressources, risques.</li>
+<li>Part normale de gestion de projet : <strong>15 %</strong> (150 h sur 1000 h). Trop peu : manque de contrôle. Trop : bureaucratie.</li>
+<li>Origines d'un projet : marché, évolution technologique, évolution réglementaire (RGPD, le règlement européen sur les données personnelles), demande client (appel d'offres), demande interne.</li>
+</ul>
+
+<h3>Les 4 rôles (modèle PMI du cours) <span class="tag">question de cours type</span></h3>
+<div class="wrap"><table>
+<tr><th>Rôle</th><th>Définition du cours</th></tr>
+<tr><td><strong>Sponsor</strong></td><td>« Une personne qui fournit un soutien ou obtient les fonds nécessaires au projet. Quelqu'un qui a un intérêt direct dans le projet. » Souvent le commanditaire : aide au cadrage, aux ressources, aux arbitrages, relais vers la hiérarchie.</td></tr>
+<tr><td><strong>Chef de projet</strong></td><td>« Travaille avec l'équipe pour élaborer un échéancier et discuter des risques potentiels. En charge de s'assurer que le projet est terminé à temps, dans les limites du budget et en accord avec les échéances. »</td></tr>
+<tr><td><strong>Membres de l'équipe</strong></td><td>« Personnes nommées et/ou volontaires qui travaillent ensemble pour mener à bien les tâches et produire les livrables du projet. »</td></tr>
+<tr><td><strong>Parties prenantes</strong></td><td>« Individus ou organisations qui ont un impact positif ou négatif sur le projet et ses livrables. » Internes : utilisateurs, direction, services supports, experts, syndicats. Externes : clients, fournisseurs, investisseurs, organismes publics.</td></tr>
+</table></div>
+
+<h3>MOA (maîtrise d'ouvrage) et MOE (maîtrise d'œuvre)</h3>
+<p>En clair : la <strong>MOA</strong> est le client qui commande et paie (il dit <em>quoi</em>) ; la <strong>MOE</strong> est celui qui fabrique (il dit <em>comment</em>). Comparaison du bâtiment : la MOA est le propriétaire qui fait construire sa maison, la MOE est l'architecte et l'entreprise de construction.</p>
+<div class="wrap"><table>
+<tr><th></th><th>MOA / MOO — maîtrise d'ouvrage (Project Owner)</th><th>MOE — maîtrise d'œuvre (Project Manager)</th></tr>
+<tr><td>Rôle</td><td>Porte le <strong>besoin</strong> : exprime le besoin (cahier des charges), s'assure du budget, détient la connaissance métier, est en lien avec les utilisateurs, tranche les questions fonctionnelles.</td><td>Réalise : propose les solutions (le « comment »), pilote le projet, « garantit le résultat et l'avancement », développe, livre et installe.</td></tr>
+<tr><td>Spécifications</td><td>Validation</td><td>Rédaction</td></tr>
+<tr><td>Développement, intégration</td><td>Suivi, contrôle</td><td>Totalité des travaux</td></tr>
+<tr><td>Recette, formation</td><td>Totalité des travaux</td><td>Assistance à la MOA</td></tr>
+</table></div>
+<p>Chaîne : utilisateurs finaux → MOA (cahier des charges) → MOE (pilotage) → développeurs et prestataires.</p>
+<ul>
+<li><strong>CODIR</strong> (comité directeur) : garant de la vision stratégique, valide la faisabilité, choisit les acteurs.</li>
+<li><strong>COPIL</strong> (comité de pilotage) : contrôle l'avancement et les ressources, <strong>arbitre les conflits</strong> entre acteurs.</li>
+</ul>
+
+<h3>Leader ou manager</h3>
+<ul>
+<li><strong>Manager seul</strong> : pouvoir de position, de récompense, punitif, pression, culpabilité.</li>
+<li><strong>Leader seul</strong> : pouvoir de référence, charismatique, relationnel.</li>
+<li><strong>Les deux</strong> : information, situationnel, expertise, séduction.</li>
+<li>Six styles de leadership : laissez-faire, transactionnel, démocratique, leader-serviteur, transformationnel, charismatique.</li>
+<li>Qualités du chef de projet : organisation, vision d'ensemble, compréhension technique générale (sans être expert), leadership, décision, communication, négociation, gestion des conflits, résistance au stress.</li>
+<li>Quatre valeurs éthiques du PMI : responsabilité, respect, impartialité, honnêteté.</li>
+</ul>
+
+<h3>Projet, programme, portefeuille</h3>
+<div class="wrap"><table>
+<tr><th></th><th>Projet</th><th>Programme</th><th>Portefeuille</th></tr>
+<tr><td>Définition</td><td>Équipe temporaire pour un résultat unique</td><td>Ensemble de projets <strong>liés entre eux</strong>, gérés de manière coordonnée, pour des bénéfices impossibles à obtenir séparément</td><td>Ensemble de projets et programmes regroupés pour atteindre des <strong>objectifs stratégiques</strong></td></tr>
+<tr><td>Liens entre composants</td><td>—</td><td>Oui</td><td>Pas nécessairement</td></tr>
+<tr><td>Rôle</td><td>Créer un produit ou un service</td><td>Gérer les interdépendances, les conflits de ressources, les risques communs</td><td>Sélectionner, prioriser, arrêter les doublons, allouer les ressources, améliorer le ROI (retour sur investissement)</td></tr>
+</table></div>
+
+<h3>Typologie des projets</h3>
+<ul>
+<li>Petit : ≤ 10 personnes, quelques semaines. Moyen : 10 à 100, des mois. Grand : &gt; 100, des années.</li>
+<li>Critères : nombre d'objectifs, de personnes, de décisionnaires, taille du code, dépendances, existant, maintenance. <strong>Le budget n'est pas un bon critère.</strong></li>
+<li>Au-delà de 10 personnes, les coûts de coordination et de communication augmentent sensiblement.</li>
+<li>Maintenance et gestion de versions : chaque branche maintenue en plus de la branche principale (trunk) impose de reporter les corrections. « La gestion des versions et le support peuvent avoir un impact considérable sur la gestion et le coût du projet. »</li>
+<li>Classes de développement : nouveau développement (75 % de neuf), évolution majeure (25 à 75 %), mineure (5 à 25 %), conversion (&lt; 5 %), maintenance.</li>
+</ul>
+
+<h3>Histoire et certifications (pour les QCM)</h3>
+<ul>
+<li>Adamiecki 1896 · Gantt 1910 · PERT années 1950 · WBS 1962 · <strong>PMI 1969</strong> (PMBOK) · Lean et Kanban années 80-90 · manifeste agile 2001.</li>
+<li><strong>PMP</strong> (Project Management Professional, certification du PMI, la plus reconnue) · <strong>CAPM</strong> (Certified Associate in Project Management, PMI, pour les débutants) · <strong>Prince2</strong> (PRojects IN Controlled Environments, méthode britannique, Europe) · <strong>ISO 21500</strong> (norme internationale sur la gestion de projet) · <strong>IPMA</strong> (International Project Management Association, niveaux D à A) · <strong>PgMP</strong> (programmes), <strong>PfMP</strong> (portefeuilles), <strong>PMI-RMP</strong> (risques), <strong>PMI-SP</strong> (planification) · <strong>Scrum Alliance</strong> (certifications Scrum).</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="ch2">2. Cycle de vie du projet (Ch2)</h2>
+
+<div class="box">
+<strong>Définition</strong> : « Le cycle de vie d'un projet décrit les phases successives par lesquelles un projet passe de son démarrage à sa clôture. Il sert à structurer, planifier et contrôler le projet. »
+Les phases sont délimitées par des <strong>jalons</strong> ; le passage d'une phase à l'autre est validé par des <strong>revues</strong>.
+</div>
+
+<h3>Les 4 phases : contenu et livrables <span class="tag">question de cours type</span></h3>
+<div class="wrap"><table>
+<tr><th>Phase</th><th>Contenu</th><th>Livrables</th></tr>
+<tr><td><strong>1. Initialisation</strong></td><td>Définir le projet et les besoins, fixer les objectifs, obtenir l'autorisation de démarrer (<strong>Go / No Go</strong> : la décision de lancer ou non le projet).</td><td>Cahier des charges, étude de faisabilité, <strong>charte de projet</strong>.</td></tr>
+<tr><td><strong>2. Planification</strong> (organisation et préparation)</td><td>Affiner le périmètre et les objectifs, identifier les risques, découper en tâches (WBS), ordonnancer, estimer, construire le Gantt, affecter les ressources.</td><td>Plan de projet, WBS, planning (Gantt), analyse et registre des risques.</td></tr>
+<tr><td><strong>3. Exécution</strong> (et maîtrise)</td><td>Réaliser le travail du plan : conception, développement, tests. Suivre, passer en revue et corriger : état d'avancement, risques, changements, obstacles.</td><td>Spécifications, code source, plans et rapports de tests, bilan de validation, tableau de bord.</td></tr>
+<tr><td><strong>4. Clôture</strong></td><td>Clore formellement, vérifier que les objectifs sont atteints, obtenir l'approbation, livrer.</td><td>Recette et certificat d'achèvement, rapport de clôture (bilan, leçons apprises), transfert de connaissances, clôture des contrats, rétrospective.</td></tr>
+</table></div>
+<ul>
+<li>« Ces 4 étapes sont toujours présentes », quelle que soit la méthode.</li>
+<li>Piège : <strong>4 phases mais 5 groupes de processus</strong> (initialisation, planification, exécution, <strong>maîtrise</strong>, clôture) et 10 domaines de connaissance.</li>
+<li>Cycle <strong>prédictif</strong> (on planifie largement au début puis on exécute), <strong>adaptatif / agile</strong> (le produit est développé progressivement par itérations), <strong>hybride</strong> (les deux).</li>
+<li>Un projet peut n'être qu'une partie du cycle de vie d'un <strong>produit</strong> (introduction, croissance, maturité, retrait).</li>
+</ul>
+
+<h3>Jalon et livrable</h3>
+<ul>
+<li><strong>Jalon</strong> : « événement clé d'un projet, date importante, réalisation concrète, acte d'une décision ». Il termine souvent une phase. Exemples : spécification approuvée, fin des tests système, livraison.</li>
+<li><strong>Livrable</strong> : résultat produit par le projet.
+  <ul>
+  <li>Livrables <strong>produit</strong> : logiciel, plans, maquettes, prototypes, mises à jour.</li>
+  <li>Livrables <strong>projet</strong> : charte, planning, bilan, rapports d'avancement, comptes rendus.</li>
+  </ul></li>
+</ul>
+
+<h3>La charte projet</h3>
+<div class="box">
+« Document synthétique qui permet de cadrer le projet de manière claire, précise et concise. Il est partagé avec l'ensemble des acteurs projet, afin de faciliter la communication et la collaboration. » Elle est <strong>validée par les parties prenantes</strong> et clôt l'initialisation.
+</div>
+<p>Contenu : résumé du projet · buts, objectifs et résultats attendus · <strong>portée</strong> (ce qui est dans le projet et ce qui n'y est pas) · jalons · livrables · estimation des coûts et financement · dépendances · risques, hypothèses et contraintes · gouvernance, équipe, rôles et responsabilités.</p>
+<p>C'est exactement le plan du TD1 (cadrage CarElec). Dans son corrigé, le prof insiste sur des objectifs <strong>mesurables</strong>, avec un critère d'évaluation chiffré pour chacun.</p>
+
+<h3>Le WBS</h3>
+<ul>
+<li>WBS = Work Breakdown Structure = OTP (organigramme des tâches du projet) : <strong>décomposition hiérarchique</strong> du travail, de haut en bas : projet → phases ou livrables → lots de travaux (work packages) → tâches.</li>
+<li>Deux découpages possibles : <strong>par phase</strong> ou <strong>par livrable</strong>.</li>
+<li>Le WBS ne contient <strong>pas</strong> l'ordre des tâches : les liens entre tâches sont dans le planning.</li>
+<li>On arrête de découper quand la tâche peut être estimée, planifiée, attribuée, suivie et acceptée comme un résultat. En pratique : <strong>1 à 10 jours</strong>, <strong>1 ou 2 ressources</strong>, et le WBS couvre <strong>100 %</strong> du travail.</li>
+</ul>
+
+<h3>Planification</h3>
+<ul>
+<li>Enchaînement : objectifs → phases → livrables → tâches → dépendances → estimation → Gantt → affectation des ressources.</li>
+<li>Quatre types de liens : <strong>fin-début</strong> (le plus courant), fin-fin, début-début, début-fin. S'y ajoutent le lien avec retard et la dépendance externe.</li>
+<li>Le <strong>Gantt</strong> représente le planning dans le temps ; le graphe <strong>PERT/CPM</strong> représente l'enchaînement et sert à trouver le chemin critique.</li>
+<li>Danger d'anticiper : coder avant l'approbation des spécifications impose une reprise ; tester avant la fin du design crée un flux de défauts supplémentaire et décale la date.</li>
+<li>Affectation selon la criticité de la tâche, la disponibilité et la compétence. En agile, l'équipe se répartit elle-même les tâches.</li>
+</ul>
+
+<h3>Suivi, tableau de bord, communication</h3>
+<ul>
+<li>Suivre : l'état d'avancement (% des tâches, objectifs atteints ou en retard, actions correctives, obstacles), les <strong>risques</strong> (registre tenu à jour), les <strong>changements</strong> (documenter, évaluer l'impact, puis approuver, rejeter ou reporter).</li>
+<li>Tableau de bord : vert = dans les clous ; jaune = à risque, plan d'atténuation en cours ; rouge = à risque, pas de plan.</li>
+<li>Réunion d'équipe <strong>hebdomadaire</strong> (état, actions, obstacles, risques) ; réunion client à une fréquence fixée avec lui.</li>
+<li>Correspondances classique / agile : WBS ↔ backlog, Gantt ↔ burndown, point d'avancement ↔ sprint review.</li>
+<li>Phrase du prof : « Vous devez livrer ce que le client souhaite. Ni plus. Ni moins. »</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="ch4">3. Estimations, charges et coûts (fichier « Ch4 »)</h2>
+
+<h3>Charge, durée, capacité</h3>
+<div class="box"><span class="f">Durée = charge / capacité</span> &nbsp; La charge est une quantité de travail (personnes × temps). « Le coût est lié à la charge de travail. »</div>
+<ul>
+<li>2 personnes pendant 2 mois = 1 personne pendant 4 mois = 4 personnes×mois.</li>
+<li>60 personnes×mois peut être 120 personnes pendant 2 semaines, 5 personnes pendant 1 an, etc.</li>
+<li>Facteurs qui influencent la durée : complexité, dépendances, expertise de l'équipe, performances individuelles, disponibilité, imprévus.</li>
+</ul>
+
+<h3>Les méthodes d'estimation <span class="tag">question de cours type</span></h3>
+<ul>
+<li><strong>Jugement à dire d'expert</strong> : personnes ayant une expertise du domaine ou une expérience de projets similaires.</li>
+<li><strong>Analogie</strong> : données historiques d'un projet similaire. Grossière, peu coûteuse, fiable si l'équipe connaît ce type de projet.</li>
+<li><strong>Paramétrique</strong> : formules sur des paramètres clés (COCOMO, points de fonction).</li>
+<li><strong>Analytique</strong> : somme des estimations des tâches du WBS.</li>
+<li><strong>Trois points</strong> : optimiste, plus probable, pessimiste.</li>
+<li><strong>Planning poker</strong> en agile (voir section 6).</li>
+<li>Avec l'IA : apprentissage sur une base de projets passés (demande beaucoup de données).</li>
+</ul>
+<p>L'estimation s'affine au fil du projet : approximative à l'initialisation, affinée à la planification, refaite si besoin pendant l'exécution. Cône d'incertitude : forte au début (analogie), faible ensuite (WBS détaillé, poker planning).</p>
+
+<h3>Estimation à trois points</h3>
+<div class="box">
+dO = optimiste, dPP = plus probable, dP = pessimiste<br>
+Triangulaire : <span class="f">dE = (dO + dPP + dP) / 3</span><br>
+Bêta (PERT) : <span class="f">dE = (dO + 4·dPP + dP) / 6</span>
+</div>
+
+<h3>COCOMO simple</h3>
+<p>COCOMO = COnstructive COst MOdel (Barry Boehm). Il estime la charge à partir de la taille du code en <strong>Kloc</strong> (kilo lines of code, milliers de lignes : 50 Kloc = 50 000 lignes).</p>
+<div class="box"><span class="f">Charge = a · Kloc^b</span> (personnes×mois) &nbsp;puis&nbsp; <span class="f">Durée = c · Charge^d</span> (mois) &nbsp;puis&nbsp; <span class="f">équipe = Charge / Durée</span></div>
+<div class="wrap"><table>
+<tr><th>Type</th><th>Taille</th><th>Charge</th><th>Durée</th></tr>
+<tr><td>Simple (organique) : petite équipe, domaine connu</td><td>&lt; 50 Kloc</td><td>2,4 · Kloc^1,05</td><td>2,5 · C^0,38</td></tr>
+<tr><td>Moyen (semi-détaché) : expérience limitée</td><td>50 à 300 Kloc</td><td>3 · Kloc^1,12</td><td>2,5 · C^0,35</td></tr>
+<tr><td>Complexe (embarqué) : contraintes fortes, lié au matériel</td><td>&gt; 300 Kloc</td><td>3,6 · Kloc^1,2</td><td>2,5 · C^0,32</td></tr>
+</table></div>
+<details><summary>Exemple du TD4 : 50 000 lignes, modèle simple</summary>
+<p>Charge = 2,4 × 50^1,05 ≈ <strong>146 personnes×mois</strong>. Durée = 2,5 × 146^0,38 ≈ <strong>16,6 mois</strong>. Équipe ≈ 146 / 16,6 ≈ <strong>9 personnes</strong>.</p>
+<p>Pertinence : modèle statistique rapide mais peu précis, calé sur une soixantaine de projets anciens ; il ne tient pas compte de l'équipe et suppose de connaître la taille du code à l'avance. À prendre comme un ordre de grandeur.</p>
+</details>
+
+<h3>Autres modèles</h3>
+<ul>
+<li><strong>Norden / Rayleigh</strong> : l'effectif d'un projet suit une courbe en cloche asymétrique : peu de monde au début, maximum pendant la réalisation et les tests, puis décroissance.</li>
+<li><strong>Putnam</strong> : la relation entre effectif et durée n'est pas linéaire. « Ajouter des ressources ne permet pas de réduire proportionnellement la durée du projet. » Durée minimale ≈ 0,75 × durée nominale : en dessous, c'est la « région impossible », quel que soit le budget.</li>
+<li><strong>Points de fonction</strong> (Albrecht, IBM, 1979) : mesure la taille fonctionnelle, indépendamment du langage et du nombre de lignes. Cinq types : entrées (EI), sorties (EO), requêtes (EQ), fichiers internes (ILF), fichiers externes (EIF). Exemple : 42 points, à 5 points par mois et par développeur → 8,4 personnes×mois → 4,2 mois à deux.</li>
+<li><strong>Courbe en S</strong> : avancement cumulé (budget consommé, tâches finies, tests passés) : lent au début, rapide au milieu, lent à la fin.</li>
+</ul>
+
+<h3>Coûts, marges et réserves</h3>
+<ul>
+<li><strong>Directs</strong> (attribuables au projet : salaires de l'équipe, licences dédiées) ou <strong>indirects</strong> (partagés : loyer, administration), répartis par une clé de répartition.</li>
+<li><strong>Fixes</strong> (audit de sécurité) ou <strong>variables</strong> (consommation cloud).</li>
+<li><strong>Marge sur les durées</strong> : un pourcentage ou une durée (« sprint de marge »), idéalement fondée sur l'analyse des risques. Toute marge réduit la rentabilité.</li>
+<li><strong>Réserves budgétaires</strong> : réserve pour <strong>risque identifié</strong> et réserve pour <strong>aléas</strong> (risques imprévisibles).</li>
+<li>Bonne pratique : dire comment l'estimation a été faite, avec quelles hypothèses, et donner une fourchette (± 15 % par exemple).</li>
+</ul>
+
+<details><summary>Exemple du TD4 : moyenne, écart-type et trois points</summary>
+<p>Dix projets passés : moyenne = <strong>2175 personnes×heures</strong>, écart-type ≈ <strong>400</strong> (401 sur la population, 423 sur l'échantillon). La moyenne seule ne suffit pas, il faut la dispersion. Hypothèse gaussienne : environ 68 % de chances d'être entre 2175 − 400 et 2175 + 400, soit entre 1775 et 2575 environ.</p>
+<p>Trois points sur les 8 lots : totaux optimiste 1576, plus probable 1896, pessimiste 2620. Triangulaire : (1576 + 1896 + 2620) / 3 ≈ <strong>2031</strong>. Bêta : (1576 + 4 × 1896 + 2620) / 6 ≈ <strong>1963</strong>. Les méthodes se recoupent autour de 2000 à 2200 ; avant de s'engager, on retient une valeur prudente avec une marge.</p>
+</details>
+
+<details><summary>Exercices de charge des annales (FCT, correctifs)</summary>
+<ul>
+<li>FCT : temps de correction d'un défaut (notion définie dans le sujet d'examen, pas dans les slides).</li>
+<li><strong>Avril 2026</strong> : 25 bugs corrigés en 20 jours par 8 designers. L'équipe met <strong>0,8 jour par bug</strong> (20 ÷ 25). FCT moyen par designer : 8 × 20 ÷ 25 = <strong>6,4 jours×personne par bug</strong>.</li>
+<li><strong>Rattrapage 2024</strong> : 4 semaines × 2 défauts = 8 bugs × 7 jours = <strong>56 jours×personne</strong> de correction. Pour tout corriger en 20 jours : 56 ÷ 20 = 2,8, donc <strong>3 designers</strong>.</li>
+</ul>
+</details>
+
+<!-- ============================================================ -->
+<h2 id="ch5">4. Gestion des risques (Ch5)</h2>
+
+<div class="box">
+<strong>Définition</strong> : « Un risque du projet est un événement ou une condition possible dont la concrétisation aurait un impact <strong>positif ou négatif</strong> sur un ou plusieurs objectifs du projet. »
+Le risque est « inhérent à la notion de projet » ; sa gestion n'est « en aucun cas facultative ».
+</div>
+
+<h3>Démarche</h3>
+<ol>
+<li><strong>Identifier</strong> chaque risque : ses déclencheurs, sa nature (technique, sociale, économique, humaine), ses conséquences (retard, surcoût, changement de spécifications).</li>
+<li><strong>Évaluer</strong> : probabilité, gravité, détectabilité, puis criticité.</li>
+<li><strong>Traiter</strong> : choisir une stratégie et une action.</li>
+<li><strong>Suivre</strong> : registre des risques tenu à jour, réévaluation fréquente pendant tout le projet.</li>
+</ol>
+
+<h3>Les trois critères et la criticité <span class="tag">question de cours type</span></h3>
+<div class="box"><span class="f">Criticité = probabilité × gravité × détectabilité</span></div>
+<div class="wrap"><table>
+<tr><th>Critère</th><th>Échelle du cours</th></tr>
+<tr><td><strong>Probabilité</strong> d'occurrence</td><td>1 très peu probable · 2 rare · 3 occasionnel · 4 fréquent</td></tr>
+<tr><td><strong>Gravité</strong> des conséquences (coût, délai, performances)</td><td>1 mineure · 2 sans gravité · 3 majeure · 4 catastrophique pour le projet · 5 dépasse le projet (personnes, entreprise)</td></tr>
+<tr><td><strong>Détectabilité</strong> : « possibilité de prévoir le risque à l'avance et dans un délai donné »</td><td>1 détectable très tôt · 2 détectable tôt · 3 faiblement détectable · 4 non détectable</td></tr>
+</table></div>
+<p><strong>Piège</strong> : l'échelle de détectabilité est inversée. Plus le risque est difficile à voir venir, plus la note est haute, donc plus la criticité monte.</p>
+<p>Niveaux : 1 à 4 très faible · 5 à 8 faible · 9 à 12 moyenne · 13 à 16 forte · <strong>17 et plus très forte</strong> (la décision remonte : interrompre le projet, l'assurer…). Exemples : 2×3×2 = 12 (moyenne) ; 3×3×3 = 27 (très forte).</p>
+
+<h3>Les 4 stratégies <span class="tag">question de cours type</span></h3>
+<div class="wrap"><table>
+<tr><th>Stratégie</th><th>Principe</th><th>Action</th></tr>
+<tr><td><strong>Évitement</strong></td><td>Supprimer le risque</td><td>Modifier le projet ou ne pas le faire</td></tr>
+<tr><td><strong>Réduction</strong></td><td>Réduire l'impact ou la probabilité</td><td>Actions préventives : prototype, tests</td></tr>
+<tr><td><strong>Transfert</strong></td><td>Confier le risque à un tiers</td><td>Assurance, sous-traitance</td></tr>
+<tr><td><strong>Acceptation</strong></td><td>Vivre avec le risque et le surveiller</td><td>Passive : rien de prévu. Active : plan de secours (budget de réserve, ressources, solution de repli)</td></tr>
+</table></div>
+
+<h3>Outils et protections</h3>
+<ul>
+<li><strong>Registre des risques</strong> : numéro, risque, probabilité, gravité, détectabilité, criticité, impacts, action de réduction, responsable.</li>
+<li><strong>Matrice des risques</strong> : probabilité × impact, zones verte, orange et rouge.</li>
+<li>Protections : réserve pour aléas (budget et planning) pour les risques qui émergent, budget dédié pour les risques identifiés, sprint de marge, revue fréquente des signes avant-coureurs, scénarios de contournement.</li>
+<li>Risques de variabilité : méthodes statistiques, PERT, sécuriser le chemin critique. Risques techniques : prototypage, expert.</li>
+<li>Typologie (Ch2) : internes, externes, budget, planning, qualité, opérationnels, organisationnels, stratégiques.</li>
+</ul>
+
+<h3>Dette technique</h3>
+<ul>
+<li>« Quand la rapidité d'un projet prime sur la qualité » : solution partielle, code non optimisé, tests incomplets, pour rattraper un retard.</li>
+<li>« À éviter, mais peut s'avérer utile dans certains cas. »</li>
+<li>Si elle est inévitable, elle doit être <strong>identifiée, estimée et mise dans le backlog</strong> pour être remboursée. En Scrum, le travail inachevé en fin de sprint est reporté ou noté comme dette technique.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="ch6">5. PERT / CPM (Ch6)</h2>
+
+<h3>PERT contre CPM</h3>
+<div class="wrap"><table>
+<tr><th></th><th>PERT</th><th>CPM</th></tr>
+<tr><td>Origine</td><td>1958, Booz Allen Hamilton pour l'US Navy (projet Polaris)</td><td>Années 50, DuPont et Remington Rand</td></tr>
+<tr><td>Sigle</td><td>Program Evaluation and Review Technique</td><td>Critical Path Method</td></tr>
+<tr><td>Modèle</td><td><strong>Probabiliste</strong> : 3 estimations par tâche, loi Bêta</td><td><strong>Déterministe</strong> : 1 estimation par tâche</td></tr>
+<tr><td>Objectif</td><td>Le temps</td><td>Le compromis temps / coût</td></tr>
+<tr><td>Adapté à</td><td>Tâches peu prévisibles, projets non répétitifs (R&amp;D)</td><td>Tâches prévisibles, projets répétitifs (construction)</td></tr>
+<tr><td>Crashing</td><td>Non</td><td>Oui (raccourcir des tâches en payant plus)</td></tr>
+</table></div>
+<p>Deux façons de dessiner le graphe : <strong>tâches sur les arcs</strong> (nœud = jalon, arc = tâche) ou <strong>tâches sur les nœuds</strong> (nœud = tâche, arc = dépendance). Les calculs du cours et les annexes d'examen utilisent les tâches sur les nœuds.</p>
+
+<h3>Chemin critique et marges <span class="tag">question de cours type</span></h3>
+<ul>
+<li><strong>Chemin critique</strong> : le plus long chemin du graphe, du début à la fin. Sa longueur est la durée estimée du projet. Une tâche est critique si sa marge totale est nulle.</li>
+<li>« Raccourcir ou allonger une tâche du chemin critique affecte directement la date de fin du projet. » Ses tâches sont « à analyser en priorité ».</li>
+<li>« Il peut exister <strong>plusieurs chemins critiques</strong>. » Une tâche non critique peut devenir critique en cours de projet ; allonger une tâche hors chemin critique peut changer le chemin critique.</li>
+<li><strong>Marge totale</strong> : « retard maximal tolérable au démarrage d'une tâche sans porter préjudice à la date de fin du projet ».</li>
+<li><strong>Marge libre</strong> : « temps duquel une tâche peut être retardée sans affecter aucun de ses successeurs ». Toujours : marge libre ≤ marge totale.</li>
+<li>Limites de la méthode : les durées sont généralement fausses, des tâches peuvent manquer, les dépendances sont moins strictes que dans le modèle.</li>
+</ul>
+
+<h3>Méthode de calcul</h3>
+<div class="box">
+Sigles : <strong>ES</strong> = Early Start (début au plus tôt), <strong>EF</strong> = Early Finish (fin au plus tôt), <strong>LS</strong> = Late Start (début au plus tard), <strong>LF</strong> = Late Finish (fin au plus tard), <strong>MT</strong> = marge totale, <strong>ML</strong> = marge libre.<br>
+Case du cours : « tâche, durée » en en-tête ; ligne du haut <strong>ES | EF</strong> (au plus tôt) ; ligne du bas <strong>LS | LF</strong> (au plus tard) ; colonne de gauche = début, colonne de droite = fin.<br>
+<strong>Passe avant</strong> : le projet démarre à <strong>0</strong> ; <span class="f">EF = ES + durée</span> ; <span class="f">ES = max des EF des prédécesseurs</span>.<br>
+<strong>Passe arrière</strong> : pour la fin du projet LF = EF ; sinon <span class="f">LF = min des LS des successeurs</span> ; <span class="f">LS = LF − durée</span>.<br>
+<span class="f">Marge totale = LS − ES</span> &nbsp;·&nbsp; <span class="f">Marge libre = (plus petit ES des successeurs) − EF</span>
+</div>
+<div class="box warn">
+<strong>Marge libre : le slide du cours se contredit.</strong> La formule imprimée est « ML = min(LS<sub>successeur</sub> − LF<sub>tâche</sub>) », mais les schémas du même slide relient EF de la tâche à ES du successeur, ce qui correspond à la définition. Les deux ne donnent pas le même résultat. Utilise la version que le prof a appliquée en TD ; à défaut, celle des schémas (ES du successeur − EF).
+</div>
+
+<h3>Estimation PERT d'un chemin</h3>
+<div class="box">
+Par tâche : <span class="f">moyenne = (dO + 4·dPP + dP) / 6</span> &nbsp;·&nbsp; <span class="f">écart-type = (dP − dO) / 6</span> &nbsp;·&nbsp; <span class="f">variance = écart-type²</span><br>
+Sur le chemin critique : on additionne les <strong>moyennes</strong> et les <strong>variances</strong> (jamais les écarts-types), puis écart-type = √(somme des variances).
+</div>
+<ul>
+<li>« PERT = CPM + durées statistiques » : la durée d'une tâche est aléatoire et suit une loi Bêta définie par l'optimiste, le plus probable et le pessimiste.</li>
+<li>La durée totale « suit une loi normale » : 50 % de chances de finir avant la moyenne, environ 84 % avant moyenne + 1 écart-type, environ 98 % avant moyenne + 2 écarts-types.</li>
+<li>Exemple du cours : chemin critique A, D, E, F avec des temps attendus de 7, 21, 21 et 28 jours → <strong>77 jours</strong> ; variances 1 + 9 + 11,11 + 1,78 = <strong>22,89</strong> ; écart-type <strong>4,78 jours</strong>.</li>
+</ul>
+
+<details><summary>Exemple du cours : projet « logiciel et carte », 115 jours</summary>
+<p>Dépendances : B, G, J après A · C après B · D après C · E et H après D et G · F après E · I après H · K après J · L après K · M après L.</p>
+<div class="wrap"><table>
+<tr><th>Tâche, durée</th><th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Marge totale</th></tr>
+<tr><td>A, 30</td><td>0</td><td>30</td><td>0</td><td>30</td><td>0</td></tr>
+<tr><td>B, 20</td><td>30</td><td>50</td><td>30</td><td>50</td><td>0</td></tr>
+<tr><td>C, 10</td><td>50</td><td>60</td><td>50</td><td>60</td><td>0</td></tr>
+<tr><td>D, 15</td><td>60</td><td>75</td><td>60</td><td>75</td><td>0</td></tr>
+<tr><td>E, 10</td><td>75</td><td>85</td><td>75</td><td>85</td><td>0</td></tr>
+<tr><td>F, 30</td><td>85</td><td>115</td><td>85</td><td>115</td><td>0</td></tr>
+<tr><td>G, 30</td><td>30</td><td>60</td><td>45</td><td>75</td><td>15</td></tr>
+<tr><td>H, 20</td><td>75</td><td>95</td><td>90</td><td>110</td><td>15</td></tr>
+<tr><td>I, 5</td><td>95</td><td>100</td><td>110</td><td>115</td><td>15</td></tr>
+<tr><td>J, 15</td><td>30</td><td>45</td><td>55</td><td>70</td><td>25</td></tr>
+<tr><td>K, 20</td><td>45</td><td>65</td><td>70</td><td>90</td><td>25</td></tr>
+<tr><td>L, 5</td><td>65</td><td>70</td><td>90</td><td>95</td><td>25</td></tr>
+<tr><td>M, 20</td><td>70</td><td>90</td><td>95</td><td>115</td><td>25</td></tr>
+</table></div>
+<p>Chemin critique : <strong>A → B → C → D → E → F</strong>, 115 jours. Points à vérifier toi-même : ES de E et H = max(75, 60) = 75 ; LF de D = min(75, 90) = 75 ; LF de A = min(30, 45, 55) = 30. Les marges sont calculées par moi, elles ne figurent pas sur le slide.</p>
+</details>
+
+<details><summary>Exercice d'avril 2026 corrigé (projet B)</summary>
+<p>Tâches : A 10 j · B 4 j (après A) · D 8 j (après A) · E 3 j (après B) · F 8 j (après B) · C 4 j (après B et D) · Fin (après E, F, C).</p>
+<div class="wrap"><table>
+<tr><th>Tâche</th><th>ES</th><th>EF</th><th>LS</th><th>LF</th><th>Marge totale</th></tr>
+<tr><td>A</td><td>0</td><td>10</td><td>0</td><td>10</td><td>0</td></tr>
+<tr><td>B</td><td>10</td><td>14</td><td>10</td><td>14</td><td>0</td></tr>
+<tr><td>D</td><td>10</td><td>18</td><td>10</td><td>18</td><td>0</td></tr>
+<tr><td>E</td><td>14</td><td>17</td><td>19</td><td>22</td><td>5</td></tr>
+<tr><td>F</td><td>14</td><td>22</td><td>14</td><td>22</td><td>0</td></tr>
+<tr><td>C</td><td>18</td><td>22</td><td>18</td><td>22</td><td>0</td></tr>
+</table></div>
+<p>Durée : <strong>22 jours</strong>. <strong>Deux chemins critiques</strong> : A → B → F et A → D → C.</p>
+<p>PERT sur A, B, F : moyennes 10,33 + 3,83 + 5,33 = <strong>19,5 jours</strong> ; variances 1 + 0,25 + 0,44 = <strong>1,69</strong> ; écart-type ≈ <strong>1,3 jour</strong>.</p>
+<p>Si E démarre 6 jours après le début de F : F commence au jour 14, donc E au jour 20 et finit au jour 23. Le projet passe à <strong>23 jours</strong> et le chemin critique devient A → B → (début de F + 6 j) → E.</p>
+</details>
+
+<details><summary>Autres annales : résultats pour t'entraîner</summary>
+<ul>
+<li><strong>Examen 2024</strong> (A 15, B 15, C 25, D 15, E 20, F 15, G 5) : durée 80 jours (16 semaines), chemin critique A → C → E → F → G → H. D a 30 jours de marge ; B (après A, version simplifiée) en a 50.</li>
+<li><strong>Examen 2024-2025</strong> (A 10, B 10, C 15, D 10, E 10, F 20, G 15, H 5) : durée 65 jours (13 semaines), chemin critique A → B → C → E → G → H. Marges : D 15 jours, F 5 jours.</li>
+<li><strong>Rattrapage 2024</strong> (A 15, B 10, C 15, D 10, E 15, F 10, G 5, H 5) : durée 55 jours (11 semaines), chemin critique A → C → E → G → H. Marges totales : B, D et F 10 jours (marge libre de B : 0).</li>
+</ul>
+</details>
+
+<!-- ============================================================ -->
+<h2 id="agile">6. Agilité et Scrum (Ch10 et article de 1986)</h2>
+
+<div class="box">
+Message du prof en ouverture : « Agility is a state of mind (more than a method). » « There is no "miracle" solution, but only methodologies to set up a structure. » « There is no perfect methodology but a fit with the team. »
+</div>
+
+<h3>Origines</h3>
+<ul>
+<li><strong>1986</strong> : article de <strong>Takeuchi et Nonaka</strong>, « The New New Product Development Game » (Harvard Business Review, HBR), reconnu comme la genèse des méthodes agiles. Il oppose la <strong>course de relais</strong> (phases séquentielles, chaque équipe passe le témoin) au <strong>rugby</strong> (une équipe pluridisciplinaire avance ensemble, phases qui se chevauchent) : d'où le nom <strong>Scrum</strong> (la mêlée).</li>
+<li><strong>1993</strong> : Scrum créé par <strong>Ken Schwaber et Jeff Sutherland</strong> ; premier article en 1996 (OOPSLA), premier livre en 2001.</li>
+<li><strong>2001</strong> : <strong>manifeste agile</strong> (17 signataires).</li>
+<li>Autres méthodes : spirale (Boehm, 1988), RAD (Rapid Application Development, 1991), DSDM (Dynamic Systems Development Method, 1994), XP (eXtreme Programming) ; Kanban (« suivi japonais »), SAFe (Scaled Agile Framework, agilité à grande échelle), DevOps (Development + Operations, intégration continue).</li>
+</ul>
+
+<details><summary>Les 6 caractéristiques de l'article de 1986 (et ses limites)</summary>
+<ol>
+<li><strong>Built-in instability</strong> : la direction fixe un but large mais très ambitieux et laisse l'équipe libre.</li>
+<li><strong>Self-organizing project teams</strong> : équipes auto-organisées, avec trois conditions : <strong>autonomie</strong>, <strong>auto-dépassement</strong> (self-transcendence), <strong>fertilisation croisée</strong> (profils variés).</li>
+<li><strong>Overlapping development phases</strong> : les phases se chevauchent (système « sashimi » de Fuji-Xerox : développement ramené de 38 à 29 mois).</li>
+<li><strong>Multilearning</strong> : apprendre en faisant, par essais et erreurs, à plusieurs niveaux et hors de sa spécialité.</li>
+<li><strong>Subtle control</strong> : assez de points de contrôle pour éviter le chaos, sans contrôle rigide qui tue la créativité.</li>
+<li><strong>Organizational transfer of learning</strong> : diffuser l'apprentissage vers les projets suivants (et savoir « désapprendre »).</li>
+</ol>
+<p><strong>Limites</strong> déjà notées par les auteurs : un effort « extraordinaire » (jusqu'à 100 heures supplémentaires par mois au pic, 60 le reste du temps) ; inadapté aux projets gigantesques (aérospatiale) où l'échelle empêche le face-à-face, et aux organisations où un « génie » dicte les spécifications.</p>
+</details>
+
+<h3>L'effet tunnel et les méthodes prédictives</h3>
+<ul>
+<li><strong>Effet tunnel</strong> : « biais cognitif qui désigne la tendance à se concentrer excessivement sur un seul objectif ou une seule information, au point d'ignorer tout le reste ». C'est ce qu'on reproche aux méthodes linéaires : tout doit être pensé à l'avance, délais longs, adaptation difficile au changement, <strong>retour utilisateur tardif</strong>. Le client exprime son besoin à l'entrée du tunnel et ne voit le produit qu'à la sortie.</li>
+<li><strong>Méthodes prédictives</strong> (cascade, cycle en V, W, spirale) : définition très précise au départ, spécification exhaustive. Elles restent adaptées « quand les entrées sont bien définies et la méthode pour les transformer en livrables est connue ».</li>
+<li><strong>Méthodes agiles</strong> : cycles itératifs ; les changements de besoin sont inévitables. Trois exigences : forte interaction entre développeurs et utilisateurs, livraisons fréquentes, capacité à intégrer les changements tout au long du projet.</li>
+</ul>
+
+<h3>Le manifeste agile : 4 valeurs <span class="tag">question de cours type</span></h3>
+<ol>
+<li>Les <strong>individus et leurs interactions</strong>, de préférence aux processus et aux outils.</li>
+<li>Des <strong>solutions opérationnelles</strong>, de préférence à une documentation exhaustive.</li>
+<li>La <strong>collaboration avec les clients</strong>, de préférence aux négociations contractuelles.</li>
+<li>La <strong>réponse au changement</strong>, de préférence au respect d'un plan.</li>
+</ol>
+<p>« Même si les éléments à droite ont de la valeur, nous reconnaissons davantage de valeur dans les éléments à gauche. »</p>
+
+<details><summary>Les 12 principes agiles</summary>
+<ol>
+<li>Satisfaire le client en livrant vite et régulièrement des fonctionnalités à forte valeur ajoutée.</li>
+<li>Accueillir les changements de besoin, même tard dans le projet.</li>
+<li>Livrer fréquemment un logiciel opérationnel, en cycles de quelques semaines à quelques mois, le plus court étant le mieux.</li>
+<li>Utilisateurs et développeurs travaillent ensemble quotidiennement.</li>
+<li>Réaliser les projets avec des personnes motivées, leur donner l'environnement et le soutien nécessaires, et leur faire confiance.</li>
+<li>Le dialogue en face à face est la méthode la plus simple et la plus efficace pour transmettre l'information.</li>
+<li>Un logiciel opérationnel est la principale mesure d'avancement.</li>
+<li>Un rythme de développement soutenable, que tous peuvent maintenir indéfiniment.</li>
+<li>Une attention continue à l'excellence technique et à la bonne conception.</li>
+<li>La simplicité, c'est-à-dire l'art de minimiser le travail inutile, est essentielle.</li>
+<li>Les meilleures architectures, spécifications et conceptions émergent d'équipes auto-organisées.</li>
+<li>À intervalles réguliers, l'équipe réfléchit à comment devenir plus efficace et ajuste son comportement.</li>
+</ol>
+</details>
+
+<h3>Scrum en résumé</h3>
+<p>Scrum est un <strong>framework</strong>, la méthode agile la plus utilisée. Le schéma du cours : <strong>3 rôles</strong>, <strong>4 artefacts</strong> (product backlog, Scrum board, burndown chart, produit), <strong>4 cérémonies</strong> (sprint planning, daily scrum, démonstration ou sprint review, rétrospective), auxquelles s'ajoute l'affinage du backlog (PBR).</p>
+
+<h3>Les 3 rôles <span class="tag">question de cours type</span></h3>
+<div class="wrap"><table>
+<tr><th>Rôle</th><th>Ce que dit le cours</th></tr>
+<tr><td><strong>Product Owner (PO)</strong></td><td>« Is responsible for the Backlog » ; répond au « quoi » et prend les décisions sur le produit ; « represents the client ». Rédige et <strong>priorise</strong> les user stories par valeur métier ; valide ou rejette les stories en sprint review.</td></tr>
+<tr><td><strong>Scrum Master (SM)</strong></td><td>Garantit l'application de Scrum ; <strong>protège l'équipe</strong> ; est un <strong>facilitateur</strong>, sans lien hiérarchique avec l'équipe ; aide à lever les obstacles. « Servant-leader and blocker remover, <strong>NOT a project manager</strong> ».</td></tr>
+<tr><td><strong>Équipe (Scrum team)</strong></td><td>Responsable de la réalisation ; <strong>s'organise elle-même</strong> ; possède toutes les compétences nécessaires ; idéalement <strong>pluridisciplinaire</strong>. Estime les tâches (planning poker) et « tire » les tâches librement (principe PULL).</td></tr>
+</table></div>
+<p>« Chacun remplit SEULEMENT son rôle et fait confiance aux autres. » Objectif commun : produire le maximum de valeur métier, par incréments de qualité. Le rôle le plus proche du chef de projet est le Scrum Master pour l'animation, mais le cours insiste : ce n'est pas un chef de projet ; c'est le PO qui porte le contenu et les priorités.</p>
+
+<h3>Le backlog et les user stories</h3>
+<ul>
+<li><strong>Product backlog</strong> : « la liste des fonctionnalités nécessaires pour construire le produit », priorisée par le client. Chaque ligne du backlog est un PBI (Product Backlog Item).</li>
+<li>Ses caractéristiques (<strong>PROUVE</strong>) : <strong>P</strong>ublic (visible de tous), <strong>R</strong>éduit (éviter plus de 50 éléments), <strong>O</strong>rdonné par priorité, <strong>U</strong>nique, <strong>V</strong>ivant (souvent mis à jour, redécoupé), <strong>É</strong>mergent (de nouveaux éléments peuvent apparaître).</li>
+<li><strong>Sprint backlog</strong> : les éléments choisis pour le sprint, estimés par l'équipe et découpés en tâches ; l'équipe s'y engage.</li>
+<li>Hiérarchie : thème (ou initiative) → <strong>epic</strong> (groupe fonctionnel) → <strong>story</strong> → tâche.</li>
+<li><strong>User story</strong> : « description concise, centrée sur l'utilisateur, du résultat attendu ». Format : <strong>« En tant que [rôle], je veux [fonctionnalité] afin de [bénéfice] »</strong>. L'utilisateur n'est pas toujours une personne physique.</li>
+<li>Une bonne story est <strong>INVEST</strong> : Indépendante, Négociable, porteuse de Valeur, Estimable, petite (Small, réalisable en un sprint), Testable.</li>
+<li>Les user stories ne suffisent pas toujours à spécifier un système complexe : il faut alors des cas d'utilisation ou un document de spécification complémentaire.</li>
+<li>Construction du backlog : le PO écrit les stories, les priorise par <strong>valeur métier</strong>, puis l'équipe les estime en <strong>planning poker</strong>.</li>
+</ul>
+
+<h3>Le MVP</h3>
+<p><span class="def">« Le MVP (Minimum Viable Product) est le périmètre fonctionnel minimum, cohérent et acceptable, qui peut partir en production. »</span> C'est la base minimale pour que l'application soit utilisable. Il correspond au <strong>haut du backlog</strong> (les éléments les plus prioritaires), inclus dans la release complète. Utilité : savoir ce qu'on peut livrer en priorité si le projet prend du retard, ou ce qu'on peut retirer pour tenir une date.</p>
+
+<h3>Estimation : le planning poker <span class="tag">question type</span></h3>
+<ol>
+<li>Chaque joueur reçoit un jeu de cartes : ?, café, 0, ½, 1, 2, 3, 5, 8, 13, 20, 40, 100.</li>
+<li>L'animateur lit l'élément à estimer.</li>
+<li>On en discute, en temps limité.</li>
+<li>Chacun choisit une carte <strong>en secret</strong>.</li>
+<li>Toutes les cartes sont retournées <strong>en même temps</strong>.</li>
+<li>Si tout le monde a joué la même carte, c'est l'estimation.</li>
+<li>Sinon, on discute, <strong>en se concentrant sur les valeurs extrêmes</strong> (en temps limité).</li>
+<li>On recommence jusqu'à ce que les estimations <strong>convergent</strong>.</li>
+</ol>
+<ul>
+<li>Participants : l'équipe, le PO et un animateur. Ce sont ceux qui feront le travail qui estiment.</li>
+<li>Suite proche de <strong>Fibonacci</strong> : plus une tâche est grosse, plus l'incertitude est grande ; les écarts obligent à discuter ; une grosse tâche doit être découpée.</li>
+<li>Les points mesurent la <strong>complexité</strong>, par comparaison avec une tâche de référence connue de tous. En pratique, beaucoup d'équipes les convertissent en temps.</li>
+<li>Avantages : consensus, estimation par ceux qui feront le travail, simplicité. Inconvénients : influences entre personnes, hypothèses non documentées, demande une forte confiance.</li>
+</ul>
+
+<h3>Les cérémonies <span class="tag">question de cours type</span></h3>
+<div class="wrap"><table>
+<tr><th>Réunion</th><th>Objectifs</th><th>Périodicité</th><th>Participants</th></tr>
+<tr><td><strong>Sprint planning</strong></td><td>Partie 1 : le PO présente les stories prioritaires (et réintègre celles non finies). Partie 2 : l'équipe les analyse, les découpe en tâches, les estime et s'engage. Bonne pratique : un <strong>objectif de sprint</strong>. Chaque story reçoit des critères d'acceptation.</td><td>Au début de chaque sprint</td><td>PO, équipe, Scrum Master (éventuellement un architecte)</td></tr>
+<tr><td><strong>Daily scrum</strong> (stand-up)</td><td>Se synchroniser et faire le « plan de bataille du jour ». Trois questions : qu'ai-je fait depuis le dernier daily ? que vais-je faire aujourd'hui ? ai-je besoin d'aide ? « Ce n'est <strong>pas</strong> une réunion de résolution de problèmes. » Tout le monde échange en cercle, pas en rendant compte à un chef.</td><td>Chaque jour</td><td>Équipe, Scrum Master (le PO peut assister en retrait)</td></tr>
+<tr><td><strong>Sprint review</strong> (démonstration)</td><td>L'équipe présente les stories terminées, avec une démo si possible. Le PO <strong>valide ou rejette</strong> chaque story selon la Definition of Done et les critères d'acceptation. Le travail inachevé est reporté au sprint suivant ou noté comme dette technique.</td><td>À la fin de chaque sprint</td><td>Équipe, PO, toutes les personnes invitées (client, parties prenantes)</td></tr>
+<tr><td><strong>Rétrospective</strong></td><td>Inspecter la façon de travailler et s'améliorer en continu (roue de Deming PDCA). Déroulé type : planter le décor, recueillir les faits, générer des idées, décider des actions, clore (environ 1 h 45 dans l'exemple du cours).</td><td>À la fin de chaque sprint</td><td>Équipe, animée par le Scrum Master ou un coach</td></tr>
+<tr><td><strong>Affinage du backlog</strong> (PBR, Product Backlog Refinement)</td><td>Détailler les stories à venir, les découper en tâches, les estimer en planning poker.</td><td>Environ une fois par sprint, pendant le sprint précédent</td><td>PO et équipe</td></tr>
+</table></div>
+<p><strong>Le sprint</strong> : durée <strong>fixe</strong>, souvent 2 à 4 semaines (15 jours dans le schéma du cours) — c'est du time-boxing. « Aucun débordement n'est permis : quand c'est fini, c'est fini. » Enchaînement : affinage pendant le sprint précédent, planning juste avant le sprint, review et rétrospective à la fin.</p>
+
+<h3>Definition of Done</h3>
+<p><span class="def">« Le definition of done est une liste de critères à vérifier, permettant de s'assurer qu'un travail est réalisé à 100 % et est prêt à être livré au client. »</span> Elle repose sur des critères communs (couverture de code, qualité, tests de régression passés, code relu…) et sur les <strong>critères d'acceptation</strong> propres à chaque élément. Une story qui ne respecte pas la DoD n'est pas terminée et ne compte pas dans la vélocité.</p>
+
+<h3>Suivi : vélocité, burndown, Scrum board</h3>
+<ul>
+<li><strong>Vélocité</strong> : « nombre de points par sprint que l'équipe Scrum peut réaliser ». Seuls comptent les éléments <strong>terminés</strong> (règle du TD8).</li>
+<li><strong>Burndown</strong> : points restants en fonction des sprints. « À la fin de chaque itération, la courbe diminue de la somme des complexités des user stories terminées. » On y lit la droite théorique, la courbe réelle, sa projection, le moment où le MVP est atteint et la fin effective.</li>
+<li><strong>Burn-up de valeur métier</strong> : la courbe monte de la valeur métier des stories terminées.</li>
+<li><strong>Scrum board</strong> : tableau visuel (à faire / en cours / terminé), avec le burndown et les obstacles. Les membres « tirent » les tâches librement ; le code appartient à tous.</li>
+<li><strong>Obstacles</strong> (impediments) : remontés par l'équipe, le Scrum Master aide à les lever, suivis dans un registre.</li>
+</ul>
+
+<h3>Esprit critique : ce que le cours attend</h3>
+<ul>
+<li><strong>Mythes</strong> à démonter : « plus de documentation » (faux, les utilisateurs et le support en ont besoin) ; « plus besoin de définir les grandes lignes » (faux, on ne finance pas un projet sans connaître son contenu) ; « plus besoin d'architecture » (faux) ; « plus besoin de management » (faux, le rôle du manager évolue).</li>
+<li>L'agilité n'évite pas les dépassements de budget et de délais, les problèmes de qualité ni l'effet tunnel.</li>
+<li>« Scrum is not a silver bullet » : peu adapté aux très petites structures, aux spécifications figées, aux budgets et délais fixes, aux contrats au forfait avec fortes pénalités, aux environnements très réglementés (défense, aéronautique).</li>
+<li>Beaucoup de statistiques favorables à l'agilité viennent d'acteurs qui ont un intérêt commercial à la promouvoir.</li>
+<li>Lien avec le <strong>Lean</strong> (Toyota) : chasse aux gaspillages (muda), à la surcharge (muri) et à l'irrégularité (mura), amélioration continue (Kaizen, « changer pour le mieux »), 5S (trier, ranger, nettoyer, standardiser, maintenir), PDCA (Plan, Do, Check, Act : la roue de Deming).</li>
+</ul>
+
+<div class="box warn">
+<strong>Kanban</strong> : le cours Kanban (chapitre séparé) n'est pas dans ton dossier ; le cours Agile n'en dit qu'une ligne. Rappel général, hors de tes slides : le <strong>WIP</strong> (travail en cours) est le nombre d'éléments commencés et pas encore terminés ; on le limite pour fluidifier le flux. Le <strong>lead time</strong> (temps de traversée) est le temps entre la sortie du backlog et la fin ; le <strong>débit</strong> est le nombre d'éléments terminés par unité de temps. Loi de Little : temps de traversée moyen = WIP moyen ÷ débit. Kanban est un flux <strong>tiré</strong>.<br>
+<strong>Sprint 0</strong> : absent du cours aussi. C'est en général un sprint de démarrage (outils, architecture, premier backlog) avant les sprints de production.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="exo-scrum">7. Exercices Scrum corrigés (TD8 et annales)</h2>
+<div class="box warn">Le prof n'a fourni que le corrigé de la partie 6 du TD8. Le reste est calculé par moi à partir des énoncés.</div>
+
+<div class="box">
+<strong>Règle d'or du prof</strong> (corrigé du TD8) : « Les tâches ou PBIs entamés mais non terminés à la fin du sprint ne sont pas comptabilisés dans la vélocité, même si une partie importante du travail a été réalisée. » Un sprint isolé ne suffit pas à établir une vélocité fiable : c'est la répétition des sprints qui la donne. La vélocité mesure aussi la <strong>prévisibilité</strong> de l'équipe.
+</div>
+
+<h3>Méthode de burndown</h3>
+<ul>
+<li>Axe vertical : points restants <strong>en début de sprint</strong>. Axe horizontal : numéro de sprint.</li>
+<li>Points restants au début du sprint suivant = points restants − vélocité du sprint.</li>
+<li>Nombre de sprints = points restants ÷ vélocité, <strong>arrondi au-dessus</strong>.</li>
+<li>Vélocité moyenne = moyenne des vélocités observées (on peut écarter un sprint de démarrage, en le disant).</li>
+<li>Pour tenir une date : points faisables d'ici là = vélocité × sprints restants ; ce qui dépasse doit sortir du backlog, en gardant le MVP.</li>
+<li>Attention à la numérotation : certains sujets commencent au sprint 0, d'autres au sprint 1. Suis la grille fournie.</li>
+</ul>
+
+<details><summary>TD8, partie 2 : le daily meeting (Tom, équipe Némo)</summary>
+<ul>
+<li><strong>Heure</strong> : tous les jours à la même heure, en début de matinée, quand toute l'équipe est présente (par exemple 9 h 30).</li>
+<li><strong>Télétravail</strong> (mardi et jeudi) : même heure, en visio. Le rituel ne change pas.</li>
+<li><strong>Tableau physique</strong> : passer à un tableau numérique partagé (Jira, Trello…), ou à défaut le filmer ou le photographier et le tenir à jour.</li>
+<li><strong>Daily trop long, coupures de parole, réunion jugée inutile</strong> :
+  <ul>
+  <li>un temps court et fixe (15 minutes est l'usage courant, le cours ne donne pas de durée), debout, avec un minuteur ;</li>
+  <li>chacun répond aux trois questions du cours : ce que j'ai fait, ce que je vais faire, ai-je besoin d'aide ;</li>
+  <li>tour de parole dans un ordre fixe, en cercle ;</li>
+  <li>le daily n'est pas une réunion de résolution de problèmes : les discussions techniques se font <strong>après</strong>, entre les seules personnes concernées ;</li>
+  <li>le Scrum Master anime, recentre, et rappelle le but : synchroniser l'équipe et lever les obstacles au plus tôt.</li>
+  </ul></li>
+</ul>
+</details>
+
+<details><summary>TD8, partie 3 : vélocité et burndown (125 points, vélocité prévue 17)</summary>
+<p><strong>Plan initial</strong> : 125 ÷ 17 ≈ 7,4, donc <strong>8 sprints</strong>. C'est la date promise au client.</p>
+<p><strong>Réalisé</strong> : vélocités 0, 8, 10, 12, soit 30 points. Il reste <strong>95 points</strong> après ces quatre sprints, alors que le plan prévoyait 125 − 4 × 17 = 57. Retard : <strong>38 points</strong>, plus de deux sprints.</p>
+<ul>
+<li><strong>Constat</strong> : la vélocité réelle est très inférieure à l'hypothèse ; même si elle progresse, la date ne peut pas être tenue avec tout le contenu.</li>
+<li><strong>Fallait-il réagir avant ?</strong> Oui : dès les premiers sprints (un sprint à 0, puis 8), l'écart était visible. On aurait dû en parler en rétrospective, alerter le client et replanifier.</li>
+<li><strong>Vélocité moyenne</strong> : 30 ÷ 4 = <strong>7,5</strong> ; en écartant le sprint de démarrage à 0 : 30 ÷ 3 = <strong>10</strong>.</li>
+<li><strong>Réduction du backlog pour tenir la date</strong> : il reste 4 sprints jusqu'à la fin du sprint 8. À 10 points par sprint on fait 40 points, donc on retire 95 − 40 = <strong>55 points</strong> (65 à 7,5 de moyenne).</li>
+<li><strong>Vitesse requise</strong> : 95 ÷ 4 ≈ <strong>24 points par sprint</strong>, bien au-dessus des 17 prévus : irréaliste.</li>
+<li><strong>Avec 12 points par sprint</strong> : 95 ÷ 12 ≈ 7,9, donc 8 sprints de plus, fin vers le <strong>sprint 12</strong> au lieu du 8. Pour garder le sprint 8 : 4 × 12 = 48 points faisables, donc retirer 47 points, à condition que le MVP tienne dans les 30 + 48 = 78 points livrés.</li>
+</ul>
+<p>Le sujet parle de « la fin du sprint 5 » alors que le tableau ne donne que quatre vélocités ; j'ai raisonné sur l'état au début du sprint 5.</p>
+</details>
+
+<details><summary>TD8, partie 4 : répondre au client agacé (burndown 105 → 65)</summary>
+<p>Le burndown reçu : 105, 100, 82, 81 et 65 points en début de sprints 0 à 4, soit des vélocités de 5, 18, 1 et 16. Moyenne : (105 − 65) ÷ 4 = <strong>10 points par sprint</strong>. À ce rythme : 55, 45, 35, 25, 15 en début de sprints 5 à 9, puis 5 en début de sprint 10. La fin complète tombe donc au <strong>sprint 10</strong>, pas au 9 ; au sprint 9, environ 90 points sur 105 seraient livrés.</p>
+<p><em>Proposition de réponse :</em></p>
+<p>Bonjour Monsieur, merci pour votre message ; vous avez raison de nous interroger, et je vous prie de nous excuser pour cette conclusion trop optimiste.</p>
+<ol>
+<li><strong>Variations de la courbe</strong> : en Scrum, une fonctionnalité n'est comptée que lorsqu'elle est entièrement terminée et testée. Un sprint où plusieurs fonctionnalités restent inachevées affiche peu de points (1 au sprint 3), le suivant les rattrape (16). Ces variations sont normales en début de projet, mais c'est la tendance moyenne, environ 10 points par sprint, qui compte, et elle est plus faible que ce que suggéraient nos meilleurs sprints.</li>
+<li><strong>Date de fin</strong> : avec cette moyenne, il reste 65 points, soit 6 à 7 sprints : une livraison complète au <strong>sprint 10</strong>, et non au 9.</li>
+<li><strong>Proposition</strong> : nous livrons au sprint 9, comme prévu au contrat, une version opérationnelle contenant les fonctionnalités prioritaires (environ 90 points sur 105, dont tout le MVP), choisies avec vous. Le complément est livré au sprint 10. Nous suivrons le burndown avec vous à chaque sprint review.</li>
+</ol>
+<p>Je reste à votre disposition pour en discuter de vive voix.</p>
+</details>
+
+<details><summary>TD8, partie 5 : sprint review et sprint planning (5 éléments, 23 points)</summary>
+<div class="wrap"><table>
+<tr><th>Élément</th><th>Points</th><th>État</th><th>Points réalisés</th><th>Compté en vélocité</th></tr>
+<tr><td>10.1 API login</td><td>5</td><td>terminé</td><td>5</td><td>5</td></tr>
+<tr><td>10.2 Bug PR238928</td><td>3</td><td>tests inachevés</td><td>2</td><td>0</td></tr>
+<tr><td>10.3 Documentation</td><td>2</td><td>terminé</td><td>2</td><td>2</td></tr>
+<tr><td>10.4 Refactorisation module X</td><td>8</td><td>5 tests sur 100 échouent</td><td>6</td><td>0</td></tr>
+<tr><td>10.5 Tests unitaires API</td><td>5</td><td>terminé</td><td>5</td><td>5</td></tr>
+</table></div>
+<ul>
+<li><strong>Q3.1, sprint suivant</strong> : le PO réintègre les éléments non terminés, <strong>10.2</strong> et <strong>10.4</strong>, avec le travail qui leur reste (environ 1 et 2 points, à réestimer avec l'équipe). Il refuse de considérer 10.4 comme terminé : des tests échouent, la Definition of Done n'est pas atteinte, même si « tout sera clos dans 3 jours ».</li>
+<li><strong>Q3.2, en comptant le travail partiel</strong> : 5 + 2 + 2 + 6 + 5 = <strong>20 points</strong>.</li>
+<li><strong>Q3.3, selon le principe agile</strong> : seuls les éléments terminés comptent : 5 + 2 + 5 = <strong>12 points</strong>.</li>
+</ul>
+</details>
+
+<details><summary>TD8, partie 6 : points et durées (corrigé du prof en partie)</summary>
+<ul>
+<li>8 personnes × 7 h × 10 jours = 560 personnes×heures par sprint ; 1 point = 20 personnes×heures, donc au maximum <strong>28 points par sprint</strong>.</li>
+<li><strong>Q1</strong> (corrigé du prof) : 4 sprints × 28 = <strong>112 points</strong> au maximum.</li>
+<li><strong>Q2</strong> (corrigé du prof) : 20 points réalisés donnent une vélocité de <strong>20</strong> seulement si ce sont 20 points d'éléments entièrement terminés. Les éléments entamés comptent 0, mais renseignent sur la capacité de l'équipe à finir ce qu'elle prévoit.</li>
+</ul>
+<p><strong>Cas concret</strong> (vélocités de travail 21, 16, 26, 21 ; éléments pris dans l'ordre ; un élément n'est compté qu'une fois fini). Le backlog n'est pas le même dans le PDF et dans le fichier Excel ; voici les deux :</p>
+<div class="wrap"><table>
+<tr><th></th><th>Début</th><th>Après SP1</th><th>Après SP2</th><th>Après SP3</th><th>Après SP4</th></tr>
+<tr><td>Excel : 79 points (13, 8, 5 / 3, 13, 8 / 5, 8, 13, 3)</td><td>79</td><td>58 (compté 21)</td><td>50 (compté 8)</td><td>16 (compté 34)</td><td>0 (compté 16)</td></tr>
+<tr><td>PDF : 87 points (US02 apparaît deux fois dans E01)</td><td>87</td><td>66 (compté 21)</td><td>50 (compté 16)</td><td>24 (compté 26)</td><td>3 (compté 21)</td></tr>
+</table></div>
+<p>Version Excel, la plus instructive : au sprint 2 l'équipe travaille 16 points mais seuls 8 sont comptés, car la story de 13 points n'est qu'entamée ; elle est comptée en entier au sprint 3, qui affiche alors 34. C'est exactement ce qui fait « varier » un burndown, comme dans la partie 4.</p>
+</details>
+
+<details><summary>Examen 2024 : 210 points, 21 points par sprint, 60 points hors MVP</summary>
+<ul>
+<li><strong>Q4.1, éviter les problèmes de démarrage</strong> : prévoir un sprint de démarrage (outils, architecture, préparation du backlog) et planifier une vélocité plus faible pour les premiers sprints.</li>
+<li><strong>Durée</strong> : 210 ÷ 21 = <strong>10 sprints</strong>, soit 20 semaines, fin au sprint 10. Le MVP (150 points) est prêt après 150 ÷ 21 ≈ 7,1, donc 8 sprints.</li>
+<li><strong>Vélocité moyenne</strong> : (15 + 21 + 26 + 23) ÷ 4 = <strong>21,25</strong>. Burndown : 210, 195, 174, 148, puis <strong>125</strong> au début du sprint 5.</li>
+<li><strong>Q4.5</strong> : réponse <strong>c</strong>. On étudie la demande, mais on n'interrompt pas un sprint en cours : la nouvelle fonctionnalité entre dans le backlog produit et pourra être planifiée au sprint 5. Principes : accueillir le changement, même tard ; le sprint a une durée fixe et un engagement protégé.</li>
+<li><strong>Option 1</strong> (+24 points au début du sprint 5) : 125 + 24 = 149 points ; 149 ÷ 21,25 ≈ 7,01, donc 8 sprints : fin au <strong>sprint 12</strong> au lieu du 10.</li>
+<li><strong>Option 2</strong> (garder la date) : retirer <strong>24 points</strong> parmi les 60 points de fin de backlog qui ne sont pas dans le MVP.</li>
+<li><strong>Q4.8, vélocité 14 à partir du sprint 9</strong> (avec l'option 2) : 125 − 4 × 21,25 = 40 points au début du sprint 9 ; 40 ÷ 14 ≈ 2,9, donc 3 sprints : fin au <strong>sprint 11</strong>. Avec l'option 1 : 64 points, 5 sprints, fin au sprint 13.</li>
+</ul>
+</details>
+
+<details><summary>Examen 2024-2025 : 120 points, 15 points par sprint, 30 points hors MVP</summary>
+<ul>
+<li>Durée prévue : 120 ÷ 15 = <strong>8 sprints</strong>, fin au sprint 8. Le MVP (90 points) est prêt en 6 sprints.</li>
+<li>Vélocités 10, 30, 26 : moyenne <strong>22</strong>. Burndown : 120, 110, 80, <strong>54</strong> au début du sprint 4.</li>
+<li>À 22 points : 54 ÷ 22 ≈ 2,5, donc 3 sprints : fin au <strong>sprint 6</strong>.</li>
+<li>Sprint 4 à 5 points : il reste <strong>49 points</strong> au début du sprint 5.</li>
+<li>Pour finir au sprint 8 (4 sprints restants) : 49 ÷ 4 ≈ 12,25, donc au moins <strong>13 points par sprint</strong>.</li>
+</ul>
+</details>
+
+<details><summary>Rattrapage 2024 : 120 points, 18 points par sprint, sprints de 10 jours</summary>
+<ul>
+<li>120 ÷ 18 ≈ 6,7, donc <strong>7 sprints</strong> = 70 jours ouvrés, fin au sprint 7.</li>
+<li>Vélocités 15, 17, 14, 12 : moyenne 14,5, arrondie à <strong>14</strong>. Il reste 120 − 58 = <strong>62 points</strong> au début du sprint 5.</li>
+<li>62 ÷ 14 ≈ 4,4, donc 5 sprints : fin au <strong>sprint 9</strong>, soit 9 sprints = <strong>90 jours</strong>.</li>
+</ul>
+</details>
+
+<details><summary>Exercices avril 2026 : 110 points, 12 points par sprint, MVP 90 points</summary>
+<ul>
+<li>110 ÷ 12 ≈ 9,2, donc <strong>10 sprints</strong> ; en numérotant à partir du sprint 0 comme l'annexe, fin au <strong>sprint 9</strong>.</li>
+<li>Vélocités SP0 = 5, SP1 = 15, SP2 = 16. Moyenne des deux derniers : <strong>15,5</strong>.</li>
+<li>Au début du sprint 3 : 110 − 36 = <strong>74 points</strong>. Le plan prévoyait 110 − 3 × 12 = 74 : le projet est <strong>exactement dans les temps</strong>, avec une vélocité en hausse.</li>
+<li>Sprints 3, 4, 5 à 15 points : il reste 74 − 45 = <strong>29 points</strong> au début du sprint 6.</li>
+<li>Vélocité tombée à 6 : 29 ÷ 6 ≈ 4,8, donc 5 sprints (6 à 10) : fin au <strong>sprint 10</strong>, un sprint de retard.</li>
+<li>Jusqu'à la date initiale (fin du sprint 9) : 4 sprints × 6 = 24 points, soit 81 + 24 = <strong>105 points livrés</strong>. Le MVP doit donc faire <strong>au plus 105 points</strong>. Il en fait 90 : on peut proposer au client une livraison du MVP à la date prévue, le reste un sprint plus tard.</li>
+</ul>
+</details>
+
+<!-- ============================================================ -->
+<h2 id="modeles">8. Réponses modèles aux questions ouvertes</h2>
+<p>Ce sont mes propositions, rédigées avec le vocabulaire du cours ; le prof n'a fourni aucun corrigé pour ces questions. Essaie de répondre avant d'ouvrir.</p>
+
+<h3>Les mails (questions longues)</h3>
+
+<details><summary>Mail du directeur : « je te propose de doubler la taille de l'équipe de design »</summary>
+<p>Bonjour, merci pour ce soutien, j'accepte volontiers ce renfort. Je préfère toutefois nuancer le gain attendu, pour que nous ayons la même vision :</p>
+<ul>
+<li><strong>Doubler l'équipe ne double pas la vitesse.</strong> La relation entre effectif et durée n'est pas linéaire (Putnam) : ajouter des ressources ne réduit pas la durée en proportion, et les coûts de coordination et de communication augmentent.</li>
+<li><strong>Montée en compétence.</strong> Cette équipe vient de sujets différents : il faudra la former, et ce temps sera pris sur mes membres actuels. La productivité baissera donc au début.</li>
+<li><strong>Toutes les tâches ne se parallélisent pas.</strong> Le renfort n'aide que s'il porte sur les tâches du chemin critique, et le renfort d'une équipe de design ne se traduit pas directement en vitesse de codage.</li>
+<li><strong>Imprécisions.</strong> « Dans pas longtemps » : à quelle date, combien de personnes, avec quels profils ? Le surcoût est-il budgété ?</li>
+<li><strong>Risque qualité.</strong> Des nouveaux arrivants pressés créent des défauts et de la dette technique.</li>
+</ul>
+<p>Je te propose de replanifier dès que j'ai ces informations et de revenir vers toi avec une date réaliste et les risques associés.</p>
+</details>
+
+<details><summary>Mail de la cliente : vision claire, mais le contenu risque de changer pendant le développement. Quelle méthode ?</summary>
+<p>Bonjour Madame, merci pour votre message. Puisque le contenu est susceptible d'évoluer pendant le développement, je vous recommande une approche <strong>agile, de type Scrum</strong>, plutôt qu'un cycle prédictif où tout est spécifié au départ.</p>
+<ul>
+<li>Le produit est développé en <strong>sprints</strong> courts de durée fixe (2 à 4 semaines), avec une démonstration à la fin de chacun : vous voyez le produit avancer et évitez l'effet tunnel.</li>
+<li>Vos besoins sont rassemblés dans un <strong>backlog</strong> priorisé que vous pouvez faire évoluer entre deux sprints : un changement est accueilli sans remettre en cause tout le projet (« accueillir les changements, même tard »).</li>
+<li>Nous livrons d'abord le <strong>MVP</strong>, le minimum utilisable, puis les compléments par ordre de valeur.</li>
+<li>Vos dates étant fixées, nous ajusterons le <strong>périmètre au délai</strong> (time-boxing).</li>
+</ul>
+<p>En contrepartie, cette méthode demande votre disponibilité régulière, par exemple via un Product Owner de votre côté qui priorise et valide. Je reste à votre disposition pour en préciser l'organisation.</p>
+</details>
+
+<details><summary>Mail sur la priorisation de trois risques (avril 2026)</summary>
+<p>Bonjour, je vous recommande de calculer pour chaque risque une <strong>criticité = probabilité × gravité × détectabilité</strong>, chaque critère étant noté sur une échelle simple (probabilité 1 à 4, gravité 1 à 5, détectabilité 1 à 4, où 4 = non détectable). On classe ensuite par criticité décroissante.</p>
+<div class="wrap"><table>
+<tr><th>Risque</th><th>Probabilité</th><th>Gravité</th><th>Détectabilité</th><th>Criticité</th></tr>
+<tr><td>1. Approvisionnement en serveurs</td><td>3 (marché tendu)</td><td>3 (retards)</td><td>3 (détecté tardivement)</td><td><strong>27</strong></td></tr>
+<tr><td>2. Capacité du système</td><td>3</td><td>4 (remet en cause la solution)</td><td>2 (tests de charge assez tôt)</td><td><strong>24</strong></td></tr>
+<tr><td>3. Dépendance à un composant</td><td>3</td><td>2 (adaptation limitée)</td><td>2 (suivi périodique)</td><td><strong>12</strong></td></tr>
+</table></div>
+<p>Les notes sont à fixer avec votre équipe ; l'ordre obtenu ici serait 1, 2, 3. Pour chacun, choisissez une stratégie (éviter, réduire, transférer, accepter) : commander tôt et diversifier les fournisseurs pour le premier, avancer et élargir les tests de charge pour le deuxième, renforcer le suivi de l'autre équipe pour le troisième. Consignez le tout dans un registre des risques et réévaluez-le régulièrement.</p>
+</details>
+
+<details><summary>Mail du client agacé par le burndown (TD8)</summary>
+<p>Voir la réponse complète dans la section 7, « TD8, partie 4 ».</p>
+</details>
+
+<h3>Questions courtes : gestion de projet classique</h3>
+
+<details><summary>Fin de l'initialisation : quel document, quel contenu, quel rôle ?</summary>
+<p>La <strong>charte projet</strong>. Document synthétique qui cadre le projet de façon claire, précise et concise. Contenu : résumé, buts et objectifs, portée (dans et hors périmètre), jalons, livrables, estimation des coûts, dépendances, risques et contraintes, organisation et rôles. Rôle : donner une vision commune à tous les acteurs ; validée par les parties prenantes, elle autorise le démarrage du projet (Go / No Go).</p>
+</details>
+
+<details><summary>Qu'est-ce qu'un livrable ? Exemples.</summary>
+<p>Un résultat tangible produit par le projet, remis à un destinataire et vérifiable. Livrables produit : logiciel, maquette, prototype, mise à jour. Livrables projet : charte, cahier des charges, planning, plan de tests, rapport d'avancement, bilan de projet.</p>
+</details>
+
+<details><summary>Trois critères pour classer des risques, et un critère global</summary>
+<p>Probabilité d'occurrence, gravité des conséquences, détectabilité. Critère global : la <strong>criticité</strong>, produit des trois. Avec des notes de 1 à 10, elle va de 1 à 1000 ; on traite les risques par criticité décroissante.</p>
+</details>
+
+<details><summary>Vous êtes directeur, un projet a du retard : où regarder en premier ?</summary>
+<p>Le <strong>chemin critique</strong>. C'est la suite de tâches sans marge qui fixe la date de fin : tout retard y retarde le projet, et c'est le seul endroit où un renfort fait gagner du temps. Aider une tâche qui a de la marge ne change pas la date.</p>
+</details>
+
+<details><summary>Marge libre et marge totale</summary>
+<p>Marge totale : retard maximal au démarrage d'une tâche sans retarder la fin du projet (LS − ES). Marge libre : retard possible sans retarder aucun de ses successeurs. La marge libre est toujours inférieure ou égale à la marge totale.</p>
+</details>
+
+<details><summary>Des marges de natures différentes pour protéger un projet</summary>
+<p>Marge de <strong>délai</strong> (pourcentage ajouté aux durées, durée ou sprint de marge) ; marge de <strong>budget</strong> (réserve pour risque identifié, réserve pour aléas) ; marge de <strong>périmètre</strong> (contenu hors MVP que l'on peut retirer) ; marge de <strong>ressources</strong> (renfort ou expert mobilisable). Toute marge a un coût sur la rentabilité.</p>
+</details>
+
+<details><summary>Citez trois méthodes pour estimer la durée d'une tâche de codage</summary>
+<p>Jugement d'expert ; analogie avec une tâche similaire passée ; estimation paramétrique (COCOMO à partir de la taille du code) ; méthode des trois points ; estimation analytique par découpage ; planning poker en agile.</p>
+</details>
+
+<details><summary>Deux chemins critiques : est-ce une erreur ? Quelles tâches renforcer ?</summary>
+<p>Non : le cours le dit, « il peut exister plusieurs chemins critiques ». On renforce d'abord les tâches <strong>communes aux deux chemins</strong> (un gain y profite aux deux), puis les plus risquées ou les plus incertaines, et celles où un renfort est réellement efficace. Raccourcir un seul des deux chemins ne change pas la date de fin.</p>
+</details>
+
+<details><summary>Que veulent dire les lettres PDCA ?</summary>
+<p><strong>Plan, Do, Check, Act</strong> : la roue de Deming, boucle d'amélioration continue. On planifie une action, on la réalise, on vérifie les résultats, on ajuste puis on recommence. En Scrum, c'est l'esprit de la rétrospective.</p>
+</details>
+
+<h3>Questions courtes : agilité et Scrum</h3>
+
+<details><summary>Qu'est-ce que l'effet tunnel ? Comment l'éviter ?</summary>
+<p>Dans un cycle linéaire, le client exprime son besoin au début puis ne voit plus rien jusqu'à la livraison : il découvre tard un produit qui ne correspond plus à son besoin, sans avoir pu réagir. Le cours le définit comme la tendance à se concentrer sur un seul objectif au point d'ignorer tout le reste. Pour l'éviter : itérations courtes, livraisons et démonstrations fréquentes, implication régulière du client (sprint review), backlog transparent.</p>
+</details>
+
+<details><summary>Qu'est-ce qu'un backlog ? Que contient-il ? Ses caractéristiques ?</summary>
+<p>La liste priorisée des fonctionnalités nécessaires pour construire le produit, sous la responsabilité du PO. Elle contient des éléments (PBI) : epics, user stories, corrections, dette technique, chacun estimé en points. Caractéristiques (PROUVE) : public, réduit (moins de 50 éléments), ordonné par priorité, unique, vivant, émergent.</p>
+</details>
+
+<details><summary>Backlog produit et backlog de sprint : quelles différences ?</summary>
+<p>Le <strong>backlog produit</strong> couvre tout le produit, sur toute la durée du projet ; il est géré et priorisé par le PO et évolue en permanence. Le <strong>backlog de sprint</strong> est un sous-ensemble, choisi au sprint planning pour un seul sprint : les éléments les plus prioritaires, découpés en tâches et estimés par l'équipe, qui s'y engage ; il est figé pendant le sprint.</p>
+</details>
+
+<details><summary>« En tant que…, je souhaite…, afin de… » : à quoi correspond cette requête ?</summary>
+<p>C'est une <strong>user story</strong> : description courte d'une fonctionnalité du point de vue de l'utilisateur, avec son rôle, ce qu'il veut, et le bénéfice attendu. Elle est placée dans le backlog produit, priorisée par le PO et estimée par l'équipe en planning poker ; elle doit être INVEST.</p>
+</details>
+
+<details><summary>Qu'est-ce que le MVP ? À quoi sert-il ?</summary>
+<p>Le périmètre fonctionnel minimum, cohérent et acceptable, qui peut partir en production : la base minimale pour que l'application soit utilisable. Il sert à savoir ce qu'on livre en priorité, à négocier une livraison partielle si le projet prend du retard (on livre le MVP à la date prévue, le reste ensuite), et à décider quoi retirer du backlog pour tenir une date.</p>
+</details>
+
+<details><summary>Planning poker : votes de 3, 8, 8 et 20 (ou 1, 8, 8, 20). Que faire ?</summary>
+<p>Les estimations ne convergent pas : on ne prend ni la moyenne ni la valeur haute. Les personnes qui ont donné les <strong>valeurs extrêmes</strong> expliquent leur raisonnement (l'une a peut-être vu une difficulté, l'autre une solution simple). On discute en temps limité, puis on <strong>revote</strong>, jusqu'à ce que les estimations convergent.</p>
+</details>
+
+<details><summary>Le PO veut aller vite : un seul vote et la moyenne. Qui doit réagir, et qu'est-ce qu'il perd ?</summary>
+<p>C'est au <strong>Scrum Master</strong> de réagir : il est le garant de l'application de la méthode et protège l'équipe. En faisant la moyenne d'un seul vote, le PO perd la discussion qui fait toute la valeur du poker : la compréhension partagée de la story, la détection des risques et difficultés cachés, le consensus de l'équipe et donc son engagement. Les estimations deviennent moins fiables, et la planification aussi.</p>
+</details>
+
+<details><summary>Un daily dérape : 10 minutes de discussion technique sans conclusion. Que faites-vous ?</summary>
+<p>En tant que Scrum Master, j'interromps poliment : le daily sert à se synchroniser, « ce n'est pas une réunion de résolution de problèmes ». Je note le problème comme obstacle, je propose de le traiter juste après le daily avec les seules personnes concernées, et je termine le tour de table. Si le problème est important, il peut aussi être porté au PO ou faire l'objet d'une tâche.</p>
+</details>
+
+<details><summary>Définissez la vélocité d'une équipe Scrum.</summary>
+<p>Le nombre de points de complexité que l'équipe réalise par sprint. Seules comptent les stories <strong>entièrement terminées</strong> selon la Definition of Done. On l'utilise en moyenne sur plusieurs sprints pour prévoir la date de fin (points restants ÷ vélocité) ; elle mesure aussi la prévisibilité de l'équipe.</p>
+</details>
+
+<details><summary>Quelles sont les cérémonies d'un projet Scrum ?</summary>
+<p>Sprint planning (début de sprint), daily scrum (chaque jour), sprint review (fin de sprint, démonstration), rétrospective (fin de sprint, amélioration continue), et l'affinage du backlog (PBR, environ une fois par sprint). Le tableau détaillé est dans la section 6.</p>
+</details>
+
+<details><summary>Qu'est-ce qu'un sprint 0 ?</summary>
+<p>Absent de ton cours ; réponse de culture générale. Un sprint de démarrage avant les sprints de production : installer les outils et l'environnement, poser l'architecture, constituer et estimer le premier backlog, former l'équipe. Il évite que les problèmes de démarrage pèsent sur la vélocité des premiers sprints.</p>
+</details>
+
+<details><summary>Un conflit naît dans l'équipe Scrum : première action du Scrum Master ?</summary>
+<p>Proposer une <strong>rétrospective</strong> pour que l'équipe trouve elle-même une solution. Le Scrum Master est un facilitateur, pas un chef : il ne commence pas par faire appel au manager ou aux ressources humaines, et il ne laisse pas faire.</p>
+</details>
+
+<!-- ============================================================ -->
+<h2 id="qcm">9. QCM des annales</h2>
+<p>Réponses que je propose, sans corrigé officiel. Celles marquées « à vérifier » sont discutables.</p>
+<div class="wrap"><table>
+<tr><th>Question</th><th>Réponse</th></tr>
+<tr><td>Le dilemme du triangle signifie que le chef de projet…</td><td>est tiraillé entre coûts, délais et qualité</td></tr>
+<tr><td>Le lien entre le chef de projet et son équipe est…</td><td>temporaire, d'accompagnement et de supervision (pas hiérarchique)</td></tr>
+<tr><td>Le lien entre le PO et l'équipe Scrum est…</td><td>temporaire, d'accompagnement (pas hiérarchique) — à vérifier</td></tr>
+<tr><td>Un programme est…</td><td>un ensemble de projets interdépendants inclus dans une stratégie globale</td></tr>
+<tr><td>Les parties prenantes sont…</td><td>ceux qui participent, ont un intérêt ou sont impactés</td></tr>
+<tr><td>La définition des phases est…</td><td>liée à la nature du projet (« peut être modifiée en cours » : à vérifier)</td></tr>
+<tr><td>Rôle Scrum le plus proche du chef de projet</td><td>Scrum Master (à vérifier : le cours dit qu'il n'est « pas un chef de projet »)</td></tr>
+<tr><td>MOA / MOE</td><td>la MOE est l'entité retenue par le maître d'ouvrage pour réaliser le projet</td></tr>
+<tr><td>Le chef de projet vérifie que le WBS couvre tout, sans oubli ni doublon</td><td>vrai</td></tr>
+<tr><td>Tâche dont le chef de projet peut se décharger</td><td>la définition des solutions techniques</td></tr>
+<tr><td>Diffuser l'information aux parties prenantes est une mission de l'équipe de développement</td><td>faux (c'est le chef de projet)</td></tr>
+<tr><td>Diffuser l'information aux parties prenantes est une mission du PO</td><td>vrai</td></tr>
+<tr><td>Les critères de réussite sont…</td><td>dépendants des changements dans l'environnement du projet</td></tr>
+<tr><td>Une politique qualité nécessite des critères objectifs quantifiés</td><td>vrai</td></tr>
+<tr><td>Connaître les motivations de toutes les parties prenantes</td><td>oui</td></tr>
+<tr><td>Diagramme pour représenter le planning</td><td>Gantt</td></tr>
+<tr><td>Méthode qui n'est pas agile</td><td>Merise (et la cascade)</td></tr>
+<tr><td>Méthodes agiles</td><td>Scrum, Kanban, XP, RAD</td></tr>
+<tr><td>Modèle qui n'est pas un modèle de développement</td><td>aucune de ces réponses (V, W et Y existent) — à vérifier</td></tr>
+<tr><td>Les 4 étapes d'un projet</td><td>initialisation, planification, exécution, clôture</td></tr>
+<tr><td>60 personnes×mois peut signifier…</td><td>120 personnes pendant 2 semaines</td></tr>
+<tr><td>22 personnes×mois peut signifier…</td><td>1,83 personne×an et 440 personnes×jour (unités mal écrites dans le sujet : à vérifier)</td></tr>
+<tr><td>Un projet possède un seul chemin critique</td><td>faux</td></tr>
+<tr><td>Le WBS est…</td><td>une décomposition hiérarchique des tâches</td></tr>
+<tr><td>Un cahier des charges contient…</td><td>les besoins auxquels le produit devra répondre</td></tr>
+<tr><td>La gestion des risques aide à comprendre et gérer l'incertitude</td><td>vrai</td></tr>
+<tr><td>Les modifications en cours de projet viennent toujours d'une mauvaise gestion</td><td>faux</td></tr>
+<tr><td>Les risques d'un projet sont…</td><td>identifiés dans la charte, affinés en planification, revus régulièrement pendant l'exécution</td></tr>
+<tr><td>Poker planning à 3, 8, 8, 20 : bonne action</td><td>faire expliquer les valeurs extrêmes, puis revoter</td></tr>
+<tr><td>Le poker agile est une méthode…</td><td>d'estimation du coût des tâches, visant un consensus de l'équipe</td></tr>
+<tr><td>Le PO arrive au sprint planning avec des user stories non classées</td><td>lui demander de les prioriser avant d'aller plus loin (la priorité est son rôle)</td></tr>
+<tr><td>Conflit naissant dans l'équipe Scrum</td><td>proposer une rétrospective</td></tr>
+</table></div>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,541 @@
+﻿CRUD : étape-1 p.
+
+
+Solution : Faire évoluer l’application Person vers un CRUD complet
+Enoncé
+Django → etape 1 (travail perso)
+
+
+Vue générale
+  
+
+Le travail CRUD proposé
+La version initiale permet déjà de créer et de lister des personnes. Le travail demandé consiste donc à ajouter :
+* Read : une page de détail pour une personne ;
+* Update : un formulaire prérempli permettant de modifier une personne ;
+* Delete : une page de confirmation avant la suppression.
+Vous devrez rester dans l’architecture de la version 1/4 : vues manuelles dans views.py, routes dans urls.py et templates HTML.
+
+
+Clonez et activez l'application
+https://github.com/dupontdenis/Django-etape-1.git
+
+
+.git !
+Dans votre explorateur, ouvrez le répertoire Django-etape-1, repérez le répertoire .git[1]
+Une fois cloné, supprimez le .git   et renommez le répertoire Django-etape-1 en Django-grud-1
+  
+
+💥En Supprimant .git[2]
+
+
+Ouvrir le répertoire 📁Django-crud-1 dans visual studio code
+  
+
+Le README.md donne des indications pour 
+Créer et activer l’environnement virtuel.
+Sous powerShell lancez les commandes
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+
+🕰️Installer les dépendances
+pip install -r requirements.txt
+Cela peut prendre quelques minutes.
+Préparer la base de données
+Si le fichier db.sqlite3 n’est pas présent, exécuter :
+python manage.py migrate
+Lancez le server
+python manage.py runserver
+Allez à l'adresse :  http://127.0.0.1:8000/
+  
+
+1. Afficher le détail d’une personne
+Depuis la liste, chaque personne doit disposer d’un lien permettant de consulter son prénom et son nom sur une page dédiée.
+
+
+🚀Pour le moment la liste ne donne que les noms.
+  
+
+2. Modifier une personne
+Ajoutez une page permettant de modifier le prénom et le nom d’une personne existante.
+Le formulaire doit être pré-rempli avec les données actuelles. Après validation, les modifications doivent être enregistrées et l’utilisateur doit revenir à la liste.
+3. Supprimer une personne
+Ajoutez un lien permettant de supprimer une personne.
+Avant la suppression définitive, une page de confirmation doit afficher l’identité de la personne et demander confirmation.
+Après la suppression, l’utilisateur doit revenir à la liste.
+4. Respecter les bonnes pratiques
+* Utilisez des noms d’URL explicites.
+* Utilisez les templates Django pour afficher les pages.
+* Vérifiez les données reçues avant de les enregistrer.
+* Utilisez des formulaires envoyés en POST pour les opérations qui modifient la base de données.
+* Ajoutez {% csrf_token %} dans les formulaires POST.
+Résultat attendu
+L’application doit permettre de créer, consulter, modifier et supprimer des personnes depuis le navigateur, sans passer par l’administration Django.
+Correction
+Voici un corrigé complet du CRUD de la version 1/4, en conservant les vues Django manuelles et en ajoutant Bootstrap pour obtenir une interface plus agréable. Nous allons aussi utiliser un template commun layout.html pour éviter de répéter le HTML dans chaque page. 
+
+
+1. Arborescence du projet 
+myapp/
+├── models.py
+├── views.py
+├── urls.py
+└── templates/
+    └── myapp/
+        ├── layout.html
+        ├── person_list.html
+        ├── person_detail.html
+        ├── person_create.html
+        ├── person_update.html
+        └── person_delete.html
+2.   Le template commun layout.html
+👑Nous utilisons Bootstrap 5 via CDN. 
+Créez le   fichier myapp/templates/myapp/layout.html :
+Chaque page héritera de ce template grâce à {% extends "myapp/layout.html" %}.
+  
+layout.html :
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <meta name="viewport" content="width=device-width, initial-scale=1">
+6.     <title>{% block title %}Gestion des personnes{% endblock %}</title>
+7.     <link
+8.       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+9.         rel="stylesheet"
+10.     >
+11. </head>
+12. <body class="bg-light">
+13. 14.     <nav class="navbar navbar-dark bg-primary mb-4">
+15.         <div class="container">
+16.             <a class="navbar-brand" href="{% url 'person_list' %}">
+17.                 Gestion des personnes
+18.             </a>
+19.         </div>
+20.     </nav>
+21. 22.     <main class="container mb-5">
+23.         {% block content %}
+24.         {% endblock %}
+25.     </main>
+26. 27.     <script
+28.         src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+29.     </script>
+30. 31. </body>
+32. </html>
+Lig. 6 : Le bloc title permet à chaque page de définir son titre. Le bloc content contient le contenu spécifique à chaque page.
+
+
+3.   Les vues : views.py
+Voici les cinq vues : liste, détail, création, modification et suppression. La validation des champs est effectuée côté serveur.
+________________
+
+
+  
+myapp\views.py
+1. from django.shortcuts import render, redirect, get_object_or_404
+2. from .models import Person
+3. 4. 5. def person_list(request):
+6.     persons = Person.objects.all()
+7. 8.     return render(
+9.         request,
+10.         "myapp/person_list.html",
+11.         {"persons": persons}
+12.     )
+13. 14. 15. def person_detail(request, pk):
+16.     person = get_object_or_404(Person, pk=pk)
+17. 18.     return render(
+19.         request,
+20.         "myapp/person_detail.html",
+21.         {"person": person}
+22.     )
+23. 24. 25. def person_create(request):
+26.     error = None
+27.     first = ""
+28.     last = ""
+29. 30.     if request.method == "POST":
+31.         first = request.POST.get("first_name", "").strip()
+32.         last = request.POST.get("last_name", "").strip()
+33. 34.         if not first or not last:
+35.             error = "Les deux champs sont obligatoires."
+36.         else:
+37.             Person.objects.create(
+38.                 first_name=first,
+39.                 last_name=last
+40.             )
+41.             return redirect("person_list")
+42. 43.     return render(
+44.         request,
+45.         "myapp/person_create.html",
+46.         {
+47.             "error": error,
+48.             "first": first,
+49.             "last": last
+50.         }
+51.     )
+52. 53. 54. def person_update(request, pk):
+55.     person = get_object_or_404(Person, pk=pk)
+56.     error = None
+57. 58.     if request.method == "POST":
+59.         first = request.POST.get("first_name", "").strip()
+60.         last = request.POST.get("last_name", "").strip()
+61. 62.         if not first or not last:
+63.             error = "Les deux champs sont obligatoires."
+64.         else:
+65.             person.first_name = first
+66.             person.last_name = last
+67.             person.save()
+68. 69.             return redirect("person_detail", pk=person.pk)
+70. 71.     return render(
+72.         request,
+73.         "myapp/person_update.html",
+74.         {
+75.             "person": person,
+76.             "error": error
+77.         }
+78.     )
+79. 80. 81. def person_delete(request, pk):
+82.     person = get_object_or_404(Person, pk=pk)
+83. 84.     if request.method == "POST":
+85.         person.delete()
+86.         return redirect("person_list")
+87. 88.     return render(
+89.         request,
+90.         "myapp/person_delete.html",
+91.         {"person": person}
+92.     )
+
+
+Quelques points importants :
+* get_object_or_404() récupère une personne à partir de sa clé primaire (pk). Si elle n’existe pas, Django renvoie une réponse 404.
+* person.save() enregistre les modifications.
+* person.delete() supprime l’objet.
+* La suppression n’est exécutée qu’en POST, après affichage de la page de confirmation en GET.
+4.   Les URL : myapp/urls.py
+  
+ \myapp\urls.py
+1. from django.urls import path
+2. from . import views
+3. 4. urlpatterns = [
+5.     path("", views.person_list, name="person_list"),
+6.     path("create/", views.person_create, name="person_create"),
+7.     path("<int:pk>/", views.person_detail, name="person_detail"),
+8.     path("<int:pk>/update/",views.person_update,name="person_update"),
+9.     path("<int:pk>/delete/", views.person_delete, name="person_delete"),
+10. ]
+
+
+5.   La liste des personnes
+Le fichier se trouve dans   myapp\templates\myapp\person_list.html
+  
+
+
+
+  
+person_list.html
+1. {% extends "myapp/layout.html" %}
+2. 3. {% block title %}Liste des personnes{% endblock %}
+4. 5. {% block content %}
+6. 7. <div class="d-flex justify-content-between align-items-center mb-4">
+8.     <h1 class="h2">Liste des personnes</h1>
+9. 10.     <a href="{% url 'person_create' %}" class="btn btn-success">
+11.         + Nouvelle personne
+12.     </a>
+13. </div>
+14. 15. {% if persons %}
+16.     <div class="card shadow-sm">
+17.         <ul class="list-group list-group-flush">
+18.             {% for p in persons %}
+19.                 <li class="list-group-item d-flex justify-content-between align-items-center">
+20.                     <div>
+21.                         <strong>{{ p.first_name }} {{ p.last_name }}</strong>
+22.                     </div>
+23. 24.                     <div class="d-flex gap-2">
+25.                         <a href="{% url 'person_detail' p.pk %}"
+26.                            class="btn btn-outline-primary btn-sm">
+27.                             Détail
+28.                         </a>
+29. 30.                         <a href="{% url 'person_update' p.pk %}"
+31.                            class="btn btn-outline-secondary btn-sm">
+32.                             Modifier
+33.                         </a>
+34. 35.                         <a href="{% url 'person_delete' p.pk %}"
+36.                            class="btn btn-outline-danger btn-sm">
+37.                             Supprimer
+38.                         </a>
+39.                     </div>
+40.                 </li>
+41.             {% endfor %}
+42.         </ul>
+43.     </div>
+44. {% else %}
+45.     <div class="alert alert-info">
+46.         Aucune personne enregistrée.
+47.     </div>
+48. {% endif %}
+49. 50. {% endblock %}
+
+
+6.   Le détail d’une personne
+Fichier   myapp\templates\myapp\person_detail.html :
+  
+
+  
+person_detail.html
+1. {% extends "myapp/layout.html" %}
+2. 3. {% block title %}Détail de la personne{% endblock %}
+4. 5. {% block content %}
+6. 7. <div class="card shadow-sm">
+8.     <div class="card-header">
+9.         <h1 class="h4 mb-0">Détail de la personne</h1>
+10.     </div>
+11. 12.     <div class="card-body">
+13.         <p>
+14.             <strong>Prénom :</strong>
+15.             {{ person.first_name }}
+16.         </p>
+17. 18.         <p>
+19.             <strong>Nom :</strong>
+20.             {{ person.last_name }}
+21.         </p>
+22. 23.         <div class="d-flex gap-2">
+24.             <a href="{% url 'person_update' person.pk %}"
+25.                class="btn btn-primary">
+26.                 Modifier
+27.             </a>
+28. 29.             <a href="{% url 'person_list' %}"
+30.                class="btn btn-outline-secondary">
+31.                 Retour à la liste
+32.             </a>
+33.         </div>
+34.     </div>
+35. </div>
+36. 37. {% endblock %}
+
+
+7.   Créer une personne
+Le fichier   myapp\templates\myapp\person_create.html doit être crée.
+  
+
+
+
+  
+person_create.html
+1. {% extends "myapp/layout.html" %}
+2. 3. {% block title %}Créer une personne{% endblock %}
+4. 5. {% block content %}
+6. 7. <div class="card shadow-sm">
+8.     <div class="card-header">
+9.         <h1 class="h4 mb-0">Créer une personne</h1>
+10.     </div>
+11. 12.     <div class="card-body">
+13. 14.         {% if error %}
+15.             <div class="alert alert-danger">
+16.                 {{ error }}
+17.             </div>
+18.         {% endif %}
+19. 20.         <form method="post">
+21.             {% csrf_token %}
+22. 23.             <div class="mb-3">
+24.                 <label for="first_name" class="form-label">Prénom</label>
+25.                 <input
+26.                     type="text"
+27.                     id="first_name"
+28.                     name="first_name"
+29.                     class="form-control"
+30.                     value="{{ first }}"
+31.                     required
+32.                 >
+33.             </div>
+34. 35.             <div class="mb-3">
+36.                 <label for="last_name" class="form-label">Nom</label>
+37.                 <input
+38.                     type="text"
+39.                     id="last_name"
+40.                     name="last_name"
+41.                     class="form-control"
+42.                     value="{{ last }}"
+43.                     required
+44.                 >
+45.             </div>
+46. 47.             <button type="submit" class="btn btn-success">
+48.                 Créer
+49.             </button>
+50. 51.             <a href="{% url 'person_list' %}"
+52.                class="btn btn-outline-secondary">
+53.                 Annuler
+54.             </a>
+55.         </form>
+56. 57.     </div>
+58. </div>
+59. 60. {% endblock %}
+
+
+8.   Modifier une personne
+  
+
+Fichier   myapp\templates\myapp\person_update.html :
+1. {% extends "myapp/layout.html" %}
+2. 3. {% block title %}Modifier une personne{% endblock %}
+4. 5. {% block content %}
+6. 7. <div class="card shadow-sm">
+8.     <div class="card-header">
+9.         <h1 class="h4 mb-0">Modifier une personne</h1>
+10.     </div>
+11. 12.     <div class="card-body">
+13. 14.         {% if error %}
+15.             <div class="alert alert-danger">
+16.                 {{ error }}
+17.             </div>
+18.         {% endif %}
+19. 20.         <form method="post">
+21.             {% csrf_token %}
+22. 23.             <div class="mb-3">
+24.                 <label for="first_name" class="form-label">Prénom</label>
+25.                 <input
+26.                     type="text"
+27.                     id="first_name"
+28.                     name="first_name"
+29.                     class="form-control"
+30.                     value="{{ person.first_name }}"
+31.                     required
+32.                 >
+33.             </div>
+34. 35.             <div class="mb-3">
+36.                 <label for="last_name" class="form-label">Nom</label>
+37.                 <input
+38.                     type="text"
+39.                     id="last_name"
+40.                     name="last_name"
+41.                     class="form-control"
+42.                     value="{{ person.last_name }}"
+43.                     required
+44.                 >
+45.             </div>
+46. 47.             <button type="submit" class="btn btn-primary">
+48.                 Enregistrer les modifications
+49.             </button>
+50. 51.             <a href="{% url 'person_detail' person.pk %}"
+52.                class="btn btn-outline-secondary">
+53.                 Annuler
+54.             </a>
+55.         </form>
+56. 57.     </div>
+58. </div>
+59. 60. {% endblock %}
+🪛Petite amélioration à apporter ici : si la validation échoue, les valeurs saisies doivent être conservées. Pour cela, la vue person_update doit transmettre les valeurs reçues au template, plutôt que de toujours afficher celles de la base de données.
+  
+Remplacez dans la vue   myapp\views.py person_update donnée plus haut par cette version :
+
+
+  
+views.py
+1. def person_update(request, pk):
+2.     person = get_object_or_404(Person, pk=pk)
+3.     error = None
+4. 5.     first = person.first_name
+6.     last = person.last_name
+7. 8.     if request.method == "POST":
+9.         first = request.POST.get("first_name", "").strip()
+10.         last = request.POST.get("last_name", "").strip()
+11. 12.         if not first or not last:
+13.             error = "Les deux champs sont obligatoires."
+14.         else:
+15.             person.first_name = first
+16.             person.last_name = last
+17.             person.save()
+18. 19.             return redirect("person_detail", pk=person.pk)
+20. 21.     return render(
+22.         request,
+23.         "myapp/person_update.html",
+24.         {
+25.             "person": person,
+26.             "error": error,
+27.             "first": first,
+28.             "last": last
+29.         }
+30.     )
+
+
+  
+Modifier le fichier   myapp\templates\myapp\person_update.html :
+avec <input
+    type="text"
+    id="first_name"
+    name="first_name"
+    class="form-control"
+    value="{{ first }}"
+    required
+>
+et <input
+    type="text"
+    id="last_name"
+    name="last_name"
+    class="form-control"
+    value="{{ last }}"
+    required
+>
+
+
+
+
+9.   Supprimer une personne
+Fichier   myapp\templates\myapp\person_delete.html
+  
+
+  
+person_delete.html
+1. {% extends "myapp/layout.html" %}
+2. 3. {% block title %}Supprimer une personne{% endblock %}
+4. 5. {% block content %}
+6. 7. <div class="card shadow-sm border-danger">
+8.     <div class="card-header bg-danger text-white">
+9.         <h1 class="h4 mb-0">Confirmer la suppression</h1>
+10.     </div>
+11. 12.     <div class="card-body">
+13.         <p>
+14.             Voulez-vous vraiment supprimer
+15.             <strong>{{ person.first_name }} {{ person.last_name }}</strong> ?
+16.         </p>
+17. 18.         <p class="text-muted">
+19.             Cette opération est définitive.
+20.         </p>
+21. 22.         <form method="post">
+23.             {% csrf_token %}
+24. 25.             <button type="submit" class="btn btn-danger">
+26.                 Confirmer la suppression
+27.             </button>
+28. 29.             <a href="{% url 'person_detail' person.pk %}"
+30.                class="btn btn-outline-secondary">
+31.                 Annuler
+32.             </a>
+33.         </form>
+34.     </div>
+35. </div>
+36. 37. {% endblock %}
+
+
+10.   Le modèle et les migrations
+Vous conservez votre modèle existant, sans modification :
+1. from django.db import models
+2. 3. 4. class Person(models.Model):
+5.     first_name = models.CharField(max_length=100)
+6.     last_name = models.CharField(max_length=100)
+7. 8.     def __str__(self):
+9.         return f"{self.first_name} {self.last_name}"
+10. Il n’est donc pas nécessaire de créer de nouvelles migrations pour ajouter les fonctionnalités CRUD : nous n’avons pas modifié la structure du modèle.
+
+
+Github
+https://github.com/dupontdenis/Django-crud-1.git
+
+
+
+
+________________
+[1] Pensez à permettre de voir les fichiers cachés.
+Via l’Explorateur de fichiers :
+Ouvrez l’Explorateur de fichiers (Windows + E).
+Cliquez sur Affichage dans le ruban.
+Sélectionnez Afficher > Éléments masqués. Les fichiers et dossiers cachés apparaîtront 
+[2] Attention : cette suppression ne supprime pas les fichiers du projet, mais elle efface les métadonnées et l'historique Git local de ce dépôt. Si vous n'avez aucune autre copie, vous ne pourrez plus retrouver cet historique à partir du dossier supprimé.

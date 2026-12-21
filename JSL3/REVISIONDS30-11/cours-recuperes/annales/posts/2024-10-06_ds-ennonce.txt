@@ -1,0 +1,9 @@
+# DS : Ennoncé
+2024-10-06 (maj 2024-10-06) https://dupontl3.blogspot.com/2024/10/ds-ennonce.html
+
+Implémentation en MVC
+
+DB : https://gist.github.com/dupontdenis/b2e5e1b7460c239b39deb76f8d458908
+
+LINKS:
+https://gist.github.com/dupontdenis/b2e5e1b7460c239b39deb76f8d458908

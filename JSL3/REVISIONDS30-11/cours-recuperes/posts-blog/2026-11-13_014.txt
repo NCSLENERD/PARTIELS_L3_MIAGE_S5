@@ -1,0 +1,52 @@
+# Cours CRUD
+2026-11-13 ['https://dupontl3.blogspot.com/2026/11/cours-crud.html']
+
+
+Après API Django, revenons au fondamentaux avec les 4 éléments qui constituent DJANGO.
+Le routeur URL 
+ La vue logique
+Le modèle  Base de données
+ Le template HTML
+
+  
+
+Illustration avec la création d'un formulaire
+Nous allons continuer à découvrir la puissance de Django en dévelopant un formulaire HTML. On commence à créer manuellement le formulaire pour finalement utiliser les vues génériques mises à disposition du frameWork ! 
+
+1- Formulaire HTML manuel
+On construit un formulaire HTML à la main et on traite les données soi-même dans la vue.
+👩🏼‍🎓Django → vers generic : etape 1
+🪛Travail :  CRUD
+
+2 - Form (forms.Form)
+On remplace le formulaire HTML manuel par une classe Form qui gère la validation et la récupération des données.
+Django → vers generic : etape 2 (Form)
+
+3 -ModelForm (forms.ModelForm)
+On utilise un ModelForm pour générer automatiquement le formulaire à partir du modèle et créer l’objet en base via form.save().
+Django → vers generic : etape 3 (ModelForm)
+🪛 Travail :  CRUD
+
+4 - Generic Views (ListView / CreateView)
+On remplace les vues manuelles par des vues génériques qui automatisent entièrement le CRUD (liste, création, modification, suppression).
+Django → vers generic : etape 4 (generic View)
+
+https://github.com/dupontdenis/Generic-CRUD.git
+
+
+
+LINKS:
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiJXgaBGhMN3LDDfpfNIaa3BXSkauQ0j_8VVvBv69jkZ5DpKQJjEDiS5OkWNQmnO7URYNi9PX2JUpAkm4YT-m1ym9A6i3-jOXlufZSJ6WwPq0w6QvuJC70nmoFXFl6XU0AEX55YxDnkq6II3UXzWBTSYaTABnV0A0Pkj_oH3DQBzRuxugBsfnebRBVR67p0/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEg5QlN4sMDLJxtUh9VG55jtZEnk0GneA0ak2KwHJI9_Uc66iG7uuAx5Ox1MTBtjVfre0Uj21_GhQPOllHxYaSd2fX3HZyLg1OArLDmNnyXHA0JOwK09BZKTNkqe1bwImG1VrWHrEdgYZizpq-UQrhmYos8O9zibGeunm1CUOmpWx_ootGF-nBC2Q2VEA7W9/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiOw-bvvx9ZYIhomVVgGzRwRKwMUdJK1ObpjqbJvjhoNLVzaw_Tg-yn7EB88Cy5A24_jEt5xQqTQNbbb2XwTJ2C4ahpTKBEsCKgw2vlPb3v-fhiNdAOKS4PQpfAk1zmaZJ6lTiJBiTpuE3CDkJ_A42BWMRwO2MMxEVcpXaJFbOU8an-9YtPVARju13qvjAK/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhgO4-G_UyAPjYBk0uTjzUf9P6Xo0HmneITPP6yukGQ2LTLQYMslRos52SLo8Eucxs_ngP97_3aKX0i8JtXMQNmxKJAuN3e5uHi5ThXwvVL73j4J5f3id9blJf983g8-i8Y2IWrYTk5ssg0vd9d6MTKWkSgqFzE42AfBoTKJ6ouG0XsptszZqpxnvpSj7cx/s1600/image.png
+https://docs.google.com/drawings/u/0/d/1TT-VJxLOPsNGT1-g5y5DrSEP0oU0MbQgt7XmvxZnJUIFIQWKUPRjfK0HtnFgNHM_0G39AQAFC0z6AhGw4XnCNXkOWifCS2by1pIbujjCkVUnFUTjNcUQ_w/image?w=602&h=307&rev=1&drawingRevisionAccessToken=SVtRkEPLl6gR5A&ais=true&ac=1&fmt=svg&parent=1auQPCrrJhtZl-z2xOmNAI0fgOpRLX7Qlg2hHYdvUM8Y
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhBK0c6RnDK6sSXxtwvGWvlbG_pmE4ZUnVpkss3XQhVggsKhlvn0xVl0Fh31wgmywGHMVUwvUrYUBDypoCrkq4oONvQAKuZKPgPMJCuD6f8KuZXjtUP4l0IpdAVbaLvJNUOG3HSIu9MY4TFHA_Kv79EtTH4SJsuts2-JJArgkIHa_15sePToBZtFkKC0vZ3/s1600/image.png
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhBK0c6RnDK6sSXxtwvGWvlbG_pmE4ZUnVpkss3XQhVggsKhlvn0xVl0Fh31wgmywGHMVUwvUrYUBDypoCrkq4oONvQAKuZKPgPMJCuD6f8KuZXjtUP4l0IpdAVbaLvJNUOG3HSIu9MY4TFHA_Kv79EtTH4SJsuts2-JJArgkIHa_15sePToBZtFkKC0vZ3/w400-h205/image.png
+https://docs.google.com/document/d/1auQPCrrJhtZl-z2xOmNAI0fgOpRLX7Qlg2hHYdvUM8Y/edit?usp=sharing
+https://docs.google.com/document/d/1g_OVfHS2sZqt0qQXIZ02696TyOdEDa1zvvH9A-W8_jg/edit?usp=sharing
+https://docs.google.com/document/d/1Yt2QcBJug4rG08rMBHBYbYXwIIq6e2e5RW3wa3EDvJg/edit?usp=sharing
+https://docs.google.com/document/d/1NrjO1VnmuGLdXwp3X-ybowUyEfLXQeN89DRC3lkNyF0/edit?usp=sharing
+https://docs.google.com/document/d/1kOr9Pfr5g-4j-BJXdtZr56-z9Frjzyc20yeJiD9DWbs/edit?usp=sharing
+https://docs.google.com/document/d/1r2ERLymuSyavoYXHQ-UoBxx-ZDe_pWXGMD1V03hc5d0/edit?usp=sharing
+https://github.com/dupontdenis/Generic-CRUD.git

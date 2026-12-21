@@ -1,0 +1,655 @@
+﻿Reduce and Co p.
+
+
+  
+
+PizzasJS 
+const pizzas = [
+    { name:"queen", ingredients: ["🐷","🍄","🍅","🧀"] },
+    { name: "cheese", ingredients: ["🧀", "🍅"]},
+    { name: "oriental", ingredients: ["🍅","🐑","🍄","🌶"]},
+    { name: "royal", ingredients: ["🍅","🌵"]},
+  ];
+
+
+Objectifs
+Différence de style : impératif vs déclaratif !
+
+
+Avant 
+	🥷Après
+	const pizzasWithCheese = [];
+
+
+for (let i = 0; i < pizzas.length; i++) {
+  if (pizzas[i].ingredients.includes("🧀")) {
+    pizzasWithCheese.push(pizzas[i]);
+  }
+}
+
+
+console.log(pizzasWithCheese);
+
+
+const pizzasWithTomato = [];
+
+
+for (let i = 0; i < pizzas.length; i++) {
+  if (pizzas[i].ingredients.includes("🍅")) {
+    pizzasWithTomato.push(pizzas[i]);
+  }
+}
+
+
+console.log(pizzaWithsTomato);
+
+
+const pizzasWithCactus = [];
+
+
+for (let i = 0; i < pizzas.length; i++) {
+  if (pizzas[i].ingredients.includes("🌵")) {
+    pizzasWithCactus.push(pizzas[i]);
+  }
+}
+
+
+console.log(pizzasWithCactus);
+
+
+	const hasIng = (ing) => (pizza) => pizza.ingredients.includes(ing);
+
+
+const pizzaWithCheese = pizzas.filter(hasIng("🧀")),
+  pizzaWithTomato = pizzas.filter(hasIng("🍅")),
+  pizzaWithCactus = pizzas.filter(hasIng("🌵"));
+
+
+	Version AVANT : style impératif
+On dit comment faire.
+AVANT
+Le code dit :
+« Je parcours toutes les pizzas, et si la pizza contient 🧀, je l’ajoute dans un tableau. » 
+C’est du procédural / impératif
+
+
+Version APRÈS : style déclaratif
+On dit ce que tu veux.
+APRÈS
+Le code dit :
+« Donne-moi les pizzas qui ont 🧀. »
+C’est plus proche du langage naturel, donc plus lisible.
+🚀C’est donc du JavaScript fonctionnel, pas de l’OOP. 
+❌ Non OOP car :         Pas de classes, pas d’instances, pas d’héritage
+
+
+Bilan
+Avant, nous écrivions le code impératif : comment faire. 
+Après, nous écrivons du code fonctionnel : nous disons ce que nous voulons obtenir. Ce n’est pas de l’objet, même si on utilise des méthodes. » 
+
+
+🍕Questions ?
+Trouvez les pizzas avec du 🧀
+Trouvez les pizzas avec du 🍅
+Trouvez les pizzas avec un ingrédient quelconque
+Trouvez les pizzas avec au moins un ingrédient parmi une liste
+Trouvez les pizzas avec tous les ingrédients d'une liste
+Trouvez les pizzas sans viande
+Trouvez les pizzas avec viande
+Ajoutez pour chaque pizza le type (notVeggie🐮ou veggie ☘️)
+Trouvez l'ensemble des ingrédients  "🐷","🍄","🍅","🧀","🐑","🌶","🌵"
+Trouvez pour chaque ingrédient le nombre de pizzas l'utilisant ,"🧀":2 …
+Trouvez pour chaque ingrédient la liste des pizzas l'utilisant
+Ajoutez le prix de chaque pizza
+prices = new Map([ ["🍅", 1], ["🐷", 2], ["🌶",2], ["🍄", 5], ["🧀", 5], ["🐑", 2], ["🌵", 10]]);
+Visualisation de la structure.
+Visualisation de la mémoire pour Pizzas[0] à l'aide de pythonTutor.
+  
+
+Terminal (powershell, gitbash, …)
+Pour voir les icône vous devez lancer vos tests avec node dans un terminal windows (powershell). Sinon les icônes s'afficheront avec des �', '�', '�' comme le montre l'affichage dans un terminal $bash.
+  
+
+Dans VS   Vous avez le choix du terminal avec l'icône + comme l'indique la figure suivante :    
+________________
+🪛Trouvez les pizzas avec du 🧀
+* includes
+* 🥷filter
+* forEach
+
+
+1. const hasCheese = ( pizza )[1] => pizza.ingredients.includes("🧀")
+2. const printName = ( pizza ) => console.log(`name: ${pizza.name} `)
+3. 4. pizzas.filter(hasCheese)
+5.           .forEach(printName)
+code
+
+
+🍕Avec la destructuration !
+1. const hasCheese = ({ ingredients }) => ingredients.includes("🧀")
+2. const printName = ({ name }) => console.log(`name: ${name} `)
+3. 4. pizzas.filter(hasCheese)
+5.       .forEach(printName)
+
+
+code
+________________
+
+
+🪛Trouvez les pizzas avec du 🍅
+* includes
+* filter
+* foreach
+
+
+1. const hasTomato = ( pizza ) => pizza.ingredients.includes("🍅")
+2. const printName  = ( pizza ) => console.log(`name: ${pizza.name} `)
+3. 4. pizzas.filter(hasTomato)
+5.           .forEach(printName)
+code
+
+
+________________
+🪛Trouvez les pizzas avec un ingrédient 'x'
+* includes
+* filter
+* foreach
+* 🥷closure[2] (voir annexe) 
+
+
+//create closure
+1. const hasIng = function (ing) {
+2.   return function (pizza) {
+3.     return pizza.ingredients.includes(ing);
+4.   };
+5. };
+6. //test
+7. pizzas.filter(hasIng("🍄"))
+8.           .forEach(printName)
+9. 10. pizzas.filter(hasIng("🧀"))
+11.           .forEach(printName)
+code
+
+
+💥L'idée ici est que la fonction hasIng("🪛") passe  l'argument 🪛à la fonction utilisée pour le filtre.
+C'est comme si on avait écrit 
+ function (pizza) { return pizza.ingredients.includes(🪛) };
+Ainsi dans le cas de 
+
+
+avant l'exécution de hasIng
+	après l'exécution de hasIng
+	pizzas.filter(hasIng("🍄"))
+  
+	pizzas.filter(( pizza ) => pizza.ingredients.includes("🍄")
+)
+	pizzas.filter(hasIng("🧀"))
+  
+	pizzas.filter(( pizza ) => pizza.ingredients.includes("🧀")
+)
+	
+
+
+
+🆘create closure with arrow function !
+const hasIng = (ing) => (pizza) => pizza.ingredients.includes(ing);
+code
+________________
+🪛Trouvez les pizzas avec au moins un ingrédient parmi une liste
+* includes
+* filter
+* foreach
+* 🥷some
+* …
+
+
+1. const hasSomeIng = (...ings) => (pizza) => ings.some((ing) => pizza.ingredients.includes(ing))
+2. pizzas.filter(hasSomeIng("🍄","🌵"))
+code
+
+
+🆘Équivalence des écritures ! 
+Function
+	Arrow
+	const hasSomeIng = function (...ings) {
+  return function (pizza) {
+    return ings.some(function (ing) {
+      return pizza.ingredients.includes(ing)
+    })
+  }
+}
+	const hasSomeIng = 
+     (...ings) =>
+     (pizza) => 
+        ings.some((ing) => 
+pizza.ingredients.includes(ing))
+	
+
+code 
+________________
+🪛Trouvez les pizzas avec tous les ingrédients d'une liste
+* includes
+* filter
+* foreach
+* 🥷every
+* …
+
+
+1. const hasEveryIng = (...ings) => pizza => ings.every( ing => pizza.ingredients.includes(ing) )
+2. 3. pizzas.filter(hasEveryIng("🐷","🍅"))
+
+
+code
+const hasEveryIng = function (...ings) {
+  return function (pizza) {
+    return ings.every(function (ing) {
+      return pizza.ingredients.includes(ing)
+    })
+  }
+}
+🪛Trouvez les pizzas sans viande
+* filter
+* includes
+* some
+
+
+1. const meats = ["🐷", "🐑", "🐂", "🐓"];
+2. 3. const vegetarianPizzas = pizzas.filter(
+4.   (pizza) => !pizza.ingredients.some((ingredient) => meats.includes(ingredient))
+5. );
+
+
+Autre écriture : 
+1. // Function to check if a pizza is vegetarian
+2. const isVegetarian = (pizza) => {
+3.   const meatIngredients =  ["🐷", "🐑", "🐂", "🐓"];
+4.   return !meatIngredients.some((meat) => pizza.ingredients.includes(meat));
+5. };
+6. 7. // Filter and print vegetarian pizzas
+8. const vegetarianPizzas = pizzas.filter(isVegetarian);
+
+
+🪛Trouvez les pizzas avec viande
+* includes
+* filter
+* foreach
+* some
+* …
+* Set
+
+
+🆒On peut utiliser le code précédent 
+1. const hasMeat = (...ings) => ( pizza ) => ings.some( ing => pizza.ingredients.includes(ing) )
+2. const pizzaWithMeat = pizzas.filter(hasMeat("🐷","🐑","🐂","🐓"))
+
+
+Code
+
+
+ou
+1. const meats = ["🐷", "🐑", "🐂", "🐓"];
+2. 3. const isMeat = (ingredient) => meats.includes(ingredient);
+4. 5. const meatPizzas = pizzas.filter((pizza) => pizza.ingredients.some(isMeat));
+
+
+
+
+
+
+🪛Examinons une solution avec les ensembles comme structure de données pour la liste des ingrédients ! Nous verrons plus loin que nous pouvons utiliser les opérations sur les ensembles de manière à simplifier la solution.
+
+
+🆘Les Ensembles
+Nous rappelons qu'il est très facile de passer d'un ensemble à un tableau grâce à la destructuration.
+1. const meat = new Set(["🐷","🐑"]);
+2. const meatE = [...meat];
+  
+
+
+
+code
+
+
+Trouvez les pizzas avec viande peut s'écrire avec meat structuré par un ensemble : 
+1. const meats = new Set(["🐷","🐑"]);
+2. 3. const hasSomeIng = (...ings) => ( pizza ) => ings.some( ing => pizza.ingredients.includes(ing) )
+4. 5. pizzas.filter(hasSomeIng(...meats))
+code
+
+
+Que l'on écrira ! 
+1. const meats = new Set(["🐷", "🐑"]);
+2. 3. const isMeatIngredient = (ingredient) => meats.has(ingredient);
+4. 5.  pizzas.filter((pizza) => pizza.ingredients.some(isMeatIngredient));
+
+
+code
+
+
+
+
+
+
+________________
+
+
+
+
+🪛Affichez pour chaque pizza le type 🐮 (non végétarien) ou ☘️ (végétarien)
+* some
+* Set
+* has
+* …
+* 🥷map
+🆘Etude préalable 
+Si nous disposons de deux ensembles meatSet (les types de viandes) et queenIngSet (les ingrédients de la pizza Queen), on peut savoir si la pizza est  (🐮ou ☘️) avec le code suivant : 
+1. const meatSet = new Set(["🐷","🐑","🐓"])
+2.      ,queenIngSet = new Set(["🐷","🍄","🍅","🧀"] );
+3. const meatPizza = [...meatSet].some(meat => queenIngSet.has(meat));
+code
+code
+
+
+🆒Nous verrons par la suite une solution avec les opérations sur les ensembles.
+
+
+Revenons à notre problème d'ajout d'un champ dans le tableau d'offres.
+🔧Transformation de notre tableau pizzasJS
+Nous devons pour afficher le type (🐮ou ☘️) de chaque pizza transformer le tableau d'offres. 
+
+
+1. pizzas.map(function (pizza) {
+2.   let pizzaIngSet = new Set(pizza.ingredients);
+3.   let hasMeat = [...meatSet].some((meat) => pizzaIngSet.has(meat));
+4.   hasMeat ? (pizza.type = "🐮") : (pizza.type = "☘️");
+5.   return pizza;
+6. });
+
+
+  
+
+code
+________________
+
+
+🪛Trouvez l'ensemble des ingrédients utilisés chez PizzaJS
+* Set
+* add
+* …
+* 🥷reduce
+
+
+Nous avons évoqué les ensembles comme structure de données ; regardons les opérations sur les ensembles.
+∪ : Union de deux ensembles ! 
+1. const a = ["🐷","🍄","🍅","🧀"],
+2. b =  ["🍅","🐑","🍄","🐂"];
+3. 4. const ab = [...a,...b];
+5. console.log(ab); 
+6. 7. const setab = new Set(ab)
+8. console.log(setab);
+9. const aUnionb = [...setab]
+10. console.log(aUnionb);
+code
+
+
+🔧Trouvez la liste de tous les ingrédients
+1. const setIngs = pizzas.reduce(
+2.   (acc, { ingredients }) => new Set([...acc, ...ingredients]),
+3.   new Set()
+4. );
+Lig. 3 : l'accumulateur est un ensemble.
+code
+
+
+Ecriture avec comme accumulateur un tableau.
+1. const tabIngs = [
+2.   ...new Set(
+3.     pizzas.reduce((acc, { ingredients }) => [...acc, ...ingredients],
+4.    [ ])
+5.   ),
+6. ];
+code
+
+
+🔧Etude préalable : Union d'ensembles
+Nous pouvons penser à résoudre le problème par l'union d'ensembles.
+Exemple : 
+1. const a = ["🐷","🍄","🍅","🧀"],
+2. b =  ["🍅","🐑","🍄","🐂"];
+3. 4. function union(setA, setB) {
+5.     let _union = new Set(setA);
+6.     for (let elem of setB) {
+7.         _union.add(elem);
+8.     }
+9.     return _union;
+10. }
+11. 12. let aUb = union(a,b)
+13. console.log(aUb)
+
+
+🥷Ecriture de l'union
+1. const setIngs = pizzas.reduce(
+2.   (acc, { ingredients }) => union(acc, ingredients),
+3.   new Set()
+4. );
+code
+
+
+intersection
+// Define a function to find the intersection of two sets
+const intersection = (set1, set2) =>
+  new Set([...set1].filter((item) => set2.has(item)));
+
+
+// Modify hasSomeIng to use the intersection function
+const hasSomeIng = (meatSet) => (pizza) => {
+  const ingredientsSet = new Set(pizza.ingredients);
+  return intersection(meatSet, ingredientsSet).size > 0;
+};
+
+
+pizzas.filter(hasSomeIng(meat)).forEach(printName);
+
+
+Réécriture
+1. const pizzas = [
+2.   { name: "cheese", toppings: ["🧀", "🍅"] },
+3.   { name: "oriental", toppings: ["🍅", "🐑", "🍄", "🌶"] },
+4.   { name: "royal", toppings: ["🍅", "🌵"] },
+5. ];
+6. 7. // const meats = ["🐷", "🐑", "🐂", "🐓"];
+8. const meats = new Set(["🐷", "🐑"]);
+9. const intersectSets = (set1, set2) =>
+10.   new Set([...set1].filter((item) => set2.has(item)));
+11. 12. pizzas.forEach((pizza) => {
+13.   const pizzaToppings = new Set(pizza.toppings); 
+14.   console.log(
+15.     pizza.name,
+16.     intersectSets(pizzaToppings, meats).size === 0 ? "veggie" : "meaty"
+17.   );
+18. });
+
+
+
+
+
+
+________________
+🪛Trouvez pour chaque ingrédient le nombre de pizzas l'utilisant
+* reduce
+* for of 
+
+
+1. const objIngs = pizzas.reduce((a, {ingredients}) => {
+2.   for (let ing of ingredients){
+3.    if (!a[ing]) a[ing] = 0;
+4.    a[ing]+=1;
+5.   }
+6.   return a;
+7.   },{});
+8. 9. for (let [ing, nb] of Object.entries(objIngs)){
+10.   console.log(`${ing} : ${nb}`);
+11. }
+12. console.table(objIngs)
+
+
+code[3]
+
+
+________________
+Trouvez pour chaque ingrédient la liste des pizzas l'utilisant
+* push
+* reduce
+* for of 
+
+
+1. const objIngs = pizzas.reduce((a, {ingredients, name}) => {
+2.   for (let ing of ingredients){
+3.    if (!a[ing]) a[ing] = [];
+4.    a[ing].push(name);
+5.   }
+6.   return a;
+7.   },{});
+8.  
+9. for (let [ing, nb] of Object.entries(objIngs)){
+10.   console.log(`${ing} : ${nb}`);
+11. }
+12. console.table(objIngs)
+
+
+code[4]
+
+
+🥷Avec directement un Map
+1. const mapIng = pizzas.reduce((a, { ingredients, name }) => {
+2.   for (let ing of ingredients) {
+3.     if (!a.has(ing)) {
+4.       a.set(ing, []);
+5.     }
+6.     let t = a.get(ing);
+7.     t.push(name);
+8.     a.set(ing, t);
+9.   }
+10.   return a;
+11. }, new Map());
+12. 13. console.log(mapIng);
+14. 15. const obj = Object.fromEntries(mapIng);
+16. console.log(obj);
+
+
+________________
+Ajoutez le prix de chaque pizza
+* reduce
+* forEach
+* Map // not .map
+* get
+
+
+1. const pizzas = [
+2.   { name:"queen", ingredients: ["🐷","🍄","🍅","🧀"] },
+3.   { name: "cheese", ingredients: ["🧀", "🍅"]},
+4.   { name: "oriental", ingredients: ["🍅","🐑","🍄","🌶"]},
+5.   { name: "royal", ingredients: ["🍅","🌵"]},
+6. ],
+7. price = new Map([ ["🍅", 1], ["🐷", 2], ["🌶",2], ["🍄", 5], ["🧀", 5], ["🐑", 2], ["🌵", 10]]);
+8. 9. 10. const sum = (acc, currentValue) => acc + price.get(currentValue);
+11. 12. const addPrice = ( pizza ) => {
+13.      pizza.price = pizza.ingredients.reduce(sum,0);
+14. }
+15. 16. pizzas.forEach( addPrice );
+
+
+code
+
+
+EOF
+________________
+
+
+Pour en savoir plus
+Closure
+* cours portées
+C'est un terme technique visible dans le debugger.
+L'idée est de conserver l'ingrédient pour la fonction de filtre alors que la fonction hasIng a déjà retourné.
+  
+
+exemple de closure
+code
+
+
+Vous pouvez dans les outils de dev analyser la mémoire (onglet Memory). Dans la figure suivante on voit l'importance des closures (et aussi des tableaux).
+  
+
+
+
+Les ensembles sont des objets bien connus en Mathématiques.
+
+
+Pourquoi ne pas imaginer trouver des pizzas avec viande en considérant que si l'intersection des deux ensembles ingrédients de la pizza et l'ensemble des viandes n'est pas vide, la pizza est avec de la viande.
+  
+
+
+
+Intersection
+1. const a = ["🐷", "🍄", "🍅", "🧀"],
+2.     b = ["🍅", "🐑", "🍄", "🐂"];
+3. 4.     function intersection(setA, setB) {
+5.         let _intersection = new Set();
+6.         for (let elem of setB) {
+7.           if (setA.has(elem)) {
+8.             _intersection.add(elem);
+9.           }
+10.         }
+11.         return _intersection;
+12.       }
+13. 14. let a_b = intersection(new Set(a),new Set(b))
+15. console.log(a_b)
+
+
+Annexe
+🆒Closure
+1. function parent() {
+2.   let x = 10;
+3.   return function enfant () {
+4.     console.log(x)
+5.   }
+6. }
+7.  
+8. let closure = parent();
+9. let x = 20;
+10. closure();
+
+
+  
+
+Code
+
+
+🥷Closure
+Exemple de fonction créant une closure
+1. const tva = function (tva) {
+2.   return function (val) {
+3.     return val+(val*tva)/100
+4.   }
+5. };
+6. 7. const  TTC5= tva(5.5);
+8. const  TTC20= tva(20);
+9. 10. const Taxes = new Map([
+11.   ["livre", TTC5 ],
+12.   ["essence", TTC20],
+13.   ["boisson", TTC20]
+14.   ])
+15. 16. const Achats = {
+17.   "livre":10,
+18.   "essence":110
+19. }
+20. 21. let totalTTC = 0;
+22. for (let [produit, prixHT] of Object.entries(Achats)){
+23.   totalTTC += Taxes.get(produit)(prixHT)
+24. }
+25. 26. console.log(`TotalTTC = ${totalTTC}`);
+________________
+[1] mettre des () pour plus de lisibilité.
+[2] Une closure est créée quand une fonction garde un lien sur l'environnement de ses parents même si ses parents ont fini lors exécution.
+[3] Pythontutor ne prend pas en charge Object.entries (utiliser node).
+[4] Pythontutor ne prend pas en charge Object.entries (utiliser node).

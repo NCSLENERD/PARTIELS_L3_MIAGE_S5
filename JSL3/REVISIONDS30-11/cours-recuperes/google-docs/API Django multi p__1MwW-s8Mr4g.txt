@@ -1,0 +1,1318 @@
+﻿API Django multi p.
+👑API Django REST Framework : pizzas et ingrédients
+
+
+gitHub : https://github.com/dupontdenis/pizza-api2-avant-render.git
+
+
+Objectifs         
+Dans ce cours, nous faisons évoluer une API Django déjà abordée en introduction (lien →  Cours : API Django  
+
+
+Nous allons développer une API avec Django REST Framework et un client web natif en HTML, CSS et JavaScript. Le serveur fournit des données JSON ; le client les récupère avec fetch() pour les afficher et permettre à l’utilisateur de rechercher des 
+pizzas selon leurs ingrédients.
+  
+
+À l’issue du cours, vous saurez :
+* représenter la relation plusieurs-à-plusieurs entre Pizza et Ingredient ;
+* renvoyer une liste de pizzas et le détail d’une pizza ;
+* renvoyer les ingrédients sous forme d’objets JSON, et non de simples identifiants ;
+* filtrer les pizzas avec un paramètre d’URL ;
+* distinguer une recherche OU (au moins un ingrédient) d’une recherche ET (tous les ingrédients demandés) ;
+* consommer les trois routes depuis un client JavaScript.
+
+
+1.   Les routes
+🪛Avant d’écrire les vues, fixons le contrat de l’API : quelles URL le client peut-il appeler, et quelles données reçoit-il ?
+1.1. Liste des pizzas
+GET /api/pizzas/
+Renvoie une liste JSON de pizzas. Chaque pizza possède un identifiant, un nom et une liste d’ingrédients détaillés.
+1.2. Détail d’une pizza
+GET /api/pizzas/3/
+Renvoie une seule pizza, identifiée ici par son identifiant 3, avec ses ingrédients.
+1.3.👑Filtrer par ingrédients
+GET /api/pizzas/?ingredients=Tomate
+GET /api/pizzas/?ingredients=Tomate,Mozza&mode=or
+GET /api/pizzas/?ingredients=Tomate,Mozza&mode=and
+
+
+Le paramètre ingredients contient les noms recherchés, séparés par des virgules.
+Le paramètre mode précise la logique de recherche :
+* mode=or : la pizza doit contenir au moins un des ingrédients demandés ;
+* mode=and : la pizza doit contenir tous les ingrédients demandés.
+Sans paramètre mode, nous utiliserons le mode or par défaut.
+
+
+👩🏼‍🎓Les paramètres après le point d’interrogation ne créent pas une nouvelle route. Ils précisent la recherche effectuée par la route /api/pizzas/.
+
+
+Mise en place du projet
+Voir annexe API Django : multi modèle 
+2. Modéliser  les pizzas et les ingrédients
+Une pizza peut contenir plusieurs ingrédients et un même ingrédient peut être utilisé dans plusieurs pizzas. C’est une relation ManyToManyField.
+2.1. Modèles
+Dans    pizzas/models.py ajoutez le code
+  
+models.py
+from django.db import models
+
+
+
+
+class Ingredient(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    price = models.DecimalField(max_digits=5, decimal_places=2)
+    calories = models.IntegerField()
+
+
+    def __str__(self):
+        return self.name
+
+
+
+
+class Pizza(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    ingredients = models.ManyToManyField(
+        Ingredient,
+        related_name="pizzas",
+        blank=True,
+    )
+
+
+    def __str__(self):
+        return self.name
+
+
+
+🚀Le champ ingredients représente les associations entre pizzas et ingrédients. Django crée les tables nécessaires :
+* une table pour les pizzas ;
+* une table pour les ingrédients ;
+* une table intermédiaire pour les associations entre les deux.
+
+
+2.2. Créer les tables
+python manage.py makemigrations
+python manage.py migrate
+Django utilise notamment une table pour Pizza, une pour Ingredient et une table intermédiaire pour la relation. Il n’est pas nécessaire de créer manuellement cette dernière dans cet exemple.
+3. 🍕Préparer quelques données
+Pour ce cours, créez quelques ingrédients dans l’administration Django, puis associez-les à plusieurs pizzas. Exemple de données possibles :
+
+
+🍕 Pizza
+	🍅, 🍄‍🟫 Ingrédients
+	Margherita
+	Tomate, Mozza
+	Queen
+	Tomate, Mozza, Jambon, Champignon
+	Végétarienne
+	Tomate, Mozza, Champignon
+	Jambon
+	Tomate, Jambon
+	
+
+🪛Le jeu de données doit permettre de distinguer les résultats des recherches OU et ET. 
+
+
+🛟Par exemple, une recherche sur Tomate,Mozza en mode OU peut renvoyer une pizza contenant seulement Tomate. En mode ET, la pizza doit contenir Tomate et Mozza. 
+3.1. Enregistrer les modèles dans l’administration 
+L’administration peut être enregistrée simplement dans   pizzas/admin.py :
+  
+admin.py
+1. from django.contrib import admin
+2. from .models import Pizza, Ingredient
+3. 4. admin.site.register(Pizza)
+5. admin.site.register(Ingredient)
+Créez un superutilisateur si nécessaire avec 
+python manage.py createsuperuser
+Lancez le serveur 
+python manage.py runserver 
+Ouvrez ensuite http://127.0.0.1:8000/admin/ pour créer les ingrédients et les pizzas, puis associer les ingrédients à chaque pizza. 
+  
+
+
+
+  
+
+4. Décrire les données JSON avec les serializers
+Un serializer transforme les objets Django en données adaptées à une réponse API. 
+Nous voulons que chaque pizza renvoie les informations détaillées de ses ingrédients : leur identifiant, leur nom, leur prix et leurs calories. Nous ne voulons pas recevoir uniquement une liste d’identifiants. 
+
+
+Dans   pizzas/serializers.py ajoutez le code : 
+  
+serializers.py :
+1. from rest_framework import serializers
+2. from .models import Pizza, Ingredient
+3. 4. 5. class IngredientSerializer(serializers.ModelSerializer):
+6.     class Meta:
+7.         model = Ingredient
+8.         fields = ["id", "name", "price", "calories"]
+9. 10. 11. class PizzaSerializer(serializers.ModelSerializer):
+12.     ingredients[1] = IngredientSerializer(many=True, read_only=True)
+13. 14.     class Meta:
+15.         model = Pizza
+16.         fields = ["id", "name", "ingredients"]
+4.1. Comprendre les deux serializers 
+IngredientSerializer définit les informations affichées pour un ingrédient. 
+fields = ["id", "name", "price", "calories"]
+PizzaSerializer décrit les données renvoyées pour une pizza :
+fields = ["id", "name", "ingredients"]
+🥷🏼La ligne suivante est essentielle :
+ingredients = IngredientSerializer(many=True, read_only=True)
+
+
+Elle indique que le champ ingredients doit utiliser IngredientSerializer pour représenter les ingrédients associés à la pizza.
+* many=True indique qu’il faut sérialiser plusieurs ingrédients.
+* read_only=True indique que cette représentation imbriquée sert ici à la lecture des données.
+Sans ce serializer imbriqué, le champ ingredients renverrait normalement les identifiants des ingrédients, et non leurs informations détaillées.
+
+
+4.2. Exemple de réponse    JSON
+Pour une pizza Margherita, l’API peut renvoyer :
+  1. {
+2.   "id": 3,
+3.   "name": "Margherita",
+4.   "ingredients": [
+5.     {"id": 1, "name": "Tomate", "price": "0.50", "calories": 20},
+6.     {"id": 2, "name": "Mozza", "price": "1.20", "calories": 80}
+7.   ]
+8. }
+Les identifiants et les valeurs exactes dépendent de la base de données.
+Remarquez que price est représenté ici comme une chaîne de caractères. C’est le comportement habituel du serializer DRF pour un champ décimal.
+
+
+5. Créer les   vues de l’API
+Nous utilisons APIView pour rendre visibles les étapes du traitement :
+* lire les paramètres de la requête ;
+* construire une requête ORM pour récupérer les pizzas ;
+* appliquer éventuellement un filtre ;
+* sérialiser les résultats ;
+* renvoyer une réponse JSON.
+Dans   pizzas/views.py ajoutez le code
+  views.py
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from django.shortcuts import get_object_or_404
+
+
+from .models import Pizza
+from .serializers import PizzaSerializer
+
+
+
+
+class PizzaListApi(APIView):
+    def get(self, request):
+        pizzas = Pizza.objects.all()
+
+
+        raw = request.query_params.get("ingredients", "")
+        mode = request.query_params.get("mode", "or").lower()
+
+
+        names = [
+            name.strip()
+            for name in raw.split(",")
+            if name.strip()
+        ]
+
+
+        if names:
+            if mode == "and":
+                for name in names:
+                    pizzas = pizzas.filter(
+                        ingredients__name=name
+                    )
+            else:
+                pizzas = pizzas.filter(
+                    ingredients__name__in=names
+                )
+
+
+
+
+            pizzas = pizzas.distinct()
+
+
+        pizzas = (
+            pizzas
+            .prefetch_related("ingredients")
+            .order_by("id")
+        )
+
+
+        serializer = PizzaSerializer(pizzas, many=True)
+        return Response(serializer.data)
+
+
+class PizzaDetailApi(APIView):
+    def get(self, request, pk):
+        pizza = get_object_or_404(
+            Pizza.objects.prefetch_related("ingredients"),
+            pk=pk,
+        )
+
+
+        serializer = PizzaSerializer(pizza)
+        return Response(serializer.data)
+
+5.1.   La vue de liste
+La vue PizzaListApi répond à une requête GET sur /api/pizzas/.
+pizzas = Pizza.objects.all()
+Cette instruction construit une requête ORM qui représente l'ensemble des pizzas. À ce stade, elle ne récupère pas nécessairement toutes les lignes de la base de données : l'évaluation de la requête est différée jusqu'à ce que ses résultats soient nécessaires.
+Nous allons ensuite lire les paramètres de l'URL pour déterminer si un filtrage est demandé.
+5.2. Lire les paramètres de l'URL
+raw[2] = request.query_params.get("ingredients", "")
+mode = request.query_params.get("mode", "or").lower()
+request.query_params permet de lire les paramètres placés après le point d'interrogation dans l'URL.
+🛟Par exemple :
+/api/pizzas/?ingredients=Tomate,Mozza&mode=and
+Les variables contiennent alors :
+* raw vaut "Tomate,Mozza" ;
+* mode vaut "and".
+Si le paramètre ingredients est absent, raw est une chaîne vide. Si le paramètre mode est absent, la recherche utilise le mode or.
+Le client n'a donc pas besoin d'appeler une route différente pour chaque type de recherche.
+5.3. Transformer la chaîne en liste
+Le paramètre ingredients est une chaîne de caractères. Nous la transformons en liste Python :
+names = [
+    name.strip()
+    for name in raw.split(",")
+    if name.strip()
+]
+Pour la valeur Tomate, Mozza, nous obtenons : ["Tomate", "Mozza"]
+* split(",") découpe la chaîne à chaque virgule.
+* strip() supprime les espaces au début et à la fin de chaque nom.
+* if name.strip() évite de conserver les éléments vides.
+Cette liste permet ensuite de construire les filtres ORM.
+5.4. Filtrer les pizzas en mode OU ou ET
+Le filtrage est réalisé par l'ORM Django. Nous ne parcourons plus toutes les pizzas avec une boucle Python pour vérifier leurs ingrédients.
+Mode OU : au moins un ingrédient correspond
+pizzas = pizzas.filter(
+    ingredients__name__in=names
+)
+
+
+🛟L'expression ingredients__name permet de rechercher à travers la relation entre Pizza et Ingredient.
+L'opérateur __in sélectionne les pizzas associées à au moins un des noms présents dans la liste names.
+Par exemple, pour Tomate,Mozza, une pizza contenant seulement Tomate peut être retenue.
+Mode ET : tous les ingrédients doivent correspondre
+for name in names:
+    pizzas = pizzas.filter(
+        ingredients__name=name
+    )
+
+
+🧀🍅🍄‍🟫🐷🧄🌶️🧅🫑 ingredients
+	🍅Tomate, 🧀Mozza
+	for name in names:
+    pizzas = pizzas.filter(
+        ingredients__name=name
+    )
+	pizzas = pizzas.filter(
+    ingredients__name="Tomate"
+).filter(
+    ingredients__name="Mozza"
+)
+	La boucle for…in permet de parcourir la liste des ingrédients demandés et d'appliquer un filtre pour chacun d'eux. Chaque filtre renvoie pizzas !
+	Si nous avions que deux ingrédients, nous pourrions écrire les filtres explicitement.
+
+
+	Chaque appel à filter() restreint les résultats précédents.
+Pour Tomate,Mozza, le premier filtre conserve les pizzas contenant Tomate. Le second conserve, parmi celles-ci, les pizzas contenant également Mozza.
+Une pizza doit donc contenir les deux ingrédients pour être retenue.
+🚀Pourquoi utiliser distinct() ?
+pizzas = pizzas.distinct()
+Les recherches à travers une relation plusieurs-à-plusieurs peuvent produire plusieurs lignes SQL pour une même pizza. distinct() évite que la liste de résultats contienne plusieurs fois la même pizza.
+Compléter la requête
+pizzas = (
+    pizzas
+    .prefetch_related("ingredients")
+    .order_by("id")
+)
+prefetch_related("ingredients") permet de récupérer les ingrédients associés en limitant les requêtes supplémentaires nécessaires à leur consultation. Bref, c'est pour limiter les requêtes SQL.
+order_by("id") garantit que les pizzas sont renvoyées dans l'ordre de leurs identifiants.
+Ces deux opérations sont distinctes du filtrage : le filtrage sélectionne les pizzas, tandis que prefetch_related() optimise la récupération des ingrédients et que order_by() définit l'ordre des résultats.
+🧑‍🎓À retenir
+Le mode OU utilise un seul filtre avec __in. Le mode ET applique successivement un filtre par ingrédient.
+Dans les deux cas, Django construit une requête ORM et laisse la base de données effectuer la sélection. Le nombre de pizzas et d'ingrédients récupérés par le client est ainsi limité aux résultats de la recherche.
+5.5. Sérialiser et renvoyer les résultats
+serializer = PizzaSerializer(pizzas, many=True)
+return Response(serializer.data)
+Le serializer transforme les objets Django sélectionnés en données adaptées à JSON.
+Le paramètre many=True est nécessaire ici parce que nous sérialisons une liste de pizzas.
+Response renvoie les données au client sous forme de réponse HTTP.
+5.6.   Le détail d'une pizza
+La seconde vue reçoit un identifiant pk dans l'URL :
+class PizzaDetailApi(APIView):
+    def get(self, request, pk):
+        pizza = get_object_or_404(
+            Pizza.objects.prefetch_related("ingredients"),
+            pk=pk,
+        )
+        serializer = PizzaSerializer(pizza)
+        return Response(serializer.data)
+get_object_or_404() recherche la pizza correspondant à cet identifiant. Si elle n'existe pas, Django renvoie une réponse HTTP 404.
+Pour une seule pizza, nous n'utilisons pas many=True.
+Le détail n'utilise pas les paramètres de filtrage de la liste : il récupère une pizza précise à partir de son identifiant.
+6. Déclarer les  routes
+Créez le fichier   pizzas/urls.py ajoutez le code
+  
+urls.py
+from django.urls import path
+from .views import PizzaListApi, PizzaDetailApi
+
+
+
+
+urlpatterns = [
+    path("pizzas/", PizzaListApi.as_view(), name="pizza-list"),
+    path("pizzas/<int:pk>/", PizzaDetailApi.as_view(), name="pizza-detail"),
+]
+
+
+
+Dans le fichier   \pizzaapi\urls.py principal du projet, incluez ces routes sous le préfixe path("api/", include("pizzas.urls")) !
+from django.contrib import admin
+from django.urls import include, path
+
+
+
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path("api/", include("pizzas.urls")),
+]
+
+
+
+Nous obtenons les deux routes suivantes :
+Route
+	Rôle
+	/api/pizzas/
+	Renvoyer la liste des pizzas, éventuellement filtrée
+	/api/pizzas/3/
+	Renvoyer le détail de la pizza dont l’identifiant est 3
+	🥷🏼Le filtrage s’effectue sur la route de liste grâce aux paramètres de requête. Il ne nécessite pas de créer une route spécifique pour chaque filtre.
+Le détail utilise un identifiant numérique plutôt que le nom de la pizza. L’identifiant est stable et évite les difficultés liées aux espaces, aux accents ou aux caractères spéciaux dans une URL.
+
+
+7. Tester les trois usages de l’API
+Lancez le serveur :
+python manage.py runserver
+7.1. Consulter la liste
+Ouvrez : http://localhost:8000/api/pizzas/
+Vérifiez que la réponse est une liste JSON et que chaque pizza contient id, name et ingredients.
+7.2. Consulter le détail
+Ouvrez : http://127.0.0.1:8000/api/pizzas/3/
+🪛Remplacez 3 par l’identifiant réel d’une pizza. 
+Vérifiez que la réponse contient les informations de la pizza et les détails de ses ingrédients.
+Une pizza inexistante doit renvoyer une réponse HTTP 404.
+  
+
+7.3. Tester les filtres OU et ET
+Essayez les URL suivantes :
+http://127.0.0.1:8000/api/pizzas/?ingredients=Tomate
+http://127.0.0.1:8000/api/pizzas/?ingredients=Tomate,Mozza&mode=or
+http://127.0.0.1:8000/api/pizzas/?ingredients=Tomate,Mozza&mode=and
+La première recherche utilise le mode OU par défaut. 
+La deuxième demande explicitement le mode OU, tandis que la troisième demande le mode ET.
+Avec 🍅Tomate,🧀Mozza :
+* en mode OU, une pizza contenant Tomate ou Mozza est retenue ;
+* en mode ET, une pizza doit contenir Tomate et Mozza.
+💥Les noms sont comparés tels qu’ils sont enregistrés dans la base : Tomate et tomate ne sont donc pas équivalents dans cette version. 
+  
+
+  
+
+8. Consommer l’API avec JavaScript
+  
+
+Nous allons maintenant créer un client qui :
+* récupère la liste des pizzas ;
+* affiche un bouton pour chaque pizza ;
+* charge le détail d’une pizza lorsque l’utilisateur clique sur son bouton ;
+* permet de filtrer les pizzas selon leurs ingrédients, en mode OU ou ET.
+Le client utilise fetch() pour communiquer avec l’API. Les éléments affichés sont créés avec createElement() et textContent, afin d’insérer les noms comme du texte plutôt que de les interpréter comme du HTML.
+8.1. Créer la page HTML  
+Dans   index.html :
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pizzas API</title>
+    <script src="app.mjs" type="module"></script>
+</head>
+<body>
+    <h1>Pizzas disponibles</h1>
+
+
+    <label for="ingredients">
+        Ingrédients (séparés par des virgules)
+    </label>
+    <input id="ingredients" placeholder="Tomate,Mozza">
+
+
+    <label for="mode">Correspondance</label>
+    <select id="mode">
+        <option value="or">OU — au moins un ingrédient</option>
+        <option value="and">ET — tous les ingrédients</option>
+    </select>
+
+
+    <button id="filter-button">Filtrer</button>
+
+
+    <div id="pizza-list"></div>
+
+
+    <h2>Détail</h2>
+    <div id="pizza-details"></div>
+</body>
+</html>
+
+
+
+  
+
+Voir version avec CSS : 
+Le champ ingredients reçoit les noms des ingrédients séparés par des virgules. Le menu mode permet de choisir entre les deux types de recherche.
+Les valeurs or et and sont celles qui seront envoyées au serveur.
+8.2. Écrire le module JavaScript
+Dans   app.mjs :
+
+
+const API_BASE = "http://localhost:8000/api/pizzas/";
+
+
+const list = document.getElementById("pizza-list");
+const details = document.getElementById("pizza-details");
+const ingredientsInput = document.getElementById("ingredients");
+const modeSelect = document.getElementById("mode");
+
+
+async function getPizzas(url = API_BASE) {
+    const response = await fetch(url);
+
+
+    if (!response.ok) {
+        throw new Error(`Erreur HTTP : ${response.status}`);
+    }
+
+
+
+
+    return response.json();
+}
+
+
+function displayPizzas(pizzas) {
+    list.replaceChildren();
+
+
+
+
+    if (pizzas.length === 0) {
+        list.textContent = "Aucune pizza trouvée.";
+        return;
+    }
+    pizzas.forEach(pizza => {
+        const button = document.createElement("button");
+
+
+
+
+        button.textContent = pizza.name;
+        button.addEventListener("click", () => {
+            loadPizzaDetails(pizza.id);
+        });
+
+
+        list.append(button);
+    });
+}
+
+
+async function loadPizzas() {
+    try {
+        const pizzas = await getPizzas();
+        displayPizzas(pizzas);
+    } catch (error) {
+        list.textContent = "Impossible de charger les pizzas.";
+        console.error(error);
+    }
+}
+
+
+async function loadPizzaDetails(id) {
+    try {
+        const pizza = await getPizzas(`${API_BASE}${id}/`);
+
+
+        details.replaceChildren();
+
+
+        const title = document.createElement("h3");
+        title.textContent = pizza.name;
+        details.append(title);
+
+
+        const ingredientList = document.createElement("ul");
+        let totalPrice = 0;
+
+
+        pizza.ingredients.forEach(ingredient => {
+            const item = document.createElement("li");
+
+
+            item.textContent =
+                `${ingredient.name} — ${ingredient.price} €`;
+
+
+            ingredientList.append(item);
+            totalPrice += Number(ingredient.price);
+        });
+
+
+        const total = document.createElement("p");
+
+
+        total.textContent =
+            `Prix des ingrédients : ${totalPrice.toFixed(2)} €`;
+
+
+        details.append(ingredientList, total);
+
+
+    } catch (error) {
+        details.textContent = "Impossible de charger ce détail.";
+        console.error(error);
+    }
+}
+
+
+document.getElementById("filter-button")
+    .addEventListener("click", async () => {
+        const params = new URLSearchParams();
+        const ingredients = ingredientsInput.value.trim();
+
+
+
+
+        if (ingredients) {
+            params.set("ingredients", ingredients);
+            params.set("mode", modeSelect.value);
+        }
+
+
+        const url = params.size
+            ? `${API_BASE}?${params}`
+            : API_BASE;
+
+
+        try {
+            const pizzas = await getPizzas(url);
+            displayPizzas(pizzas);
+        } catch (error) {
+            list.textContent = "Impossible de filtrer les pizzas.";
+            console.error(error);
+        }
+    });
+
+
+loadPizzas();
+
+
+
+8.3. Comprendre le fonctionnement du client
+🪛Récupérer les données
+const response = await fetch(url);
+return response.json();
+fetch() envoie une requête HTTP à l’API. response.json() transforme le corps de la réponse en données JavaScript.
+Le test response.ok permet de détecter une réponse HTTP en erreur avant de traiter le JSON.
+🪛Afficher les pizzas
+const button = document.createElement("button");
+button.textContent = pizza.name;
+Chaque pizza est représentée par un bouton. Au clic, le client appelle loadPizzaDetails(pizza.id).
+🪛Afficher les ingrédients
+La réponse du détail contient des objets ingrédient. Le client peut donc accéder directement à :
+ingredient.name
+ingredient.price
+ingredient.calories
+Le total affiché additionne les prix des ingrédients. Il ne représente pas exactement le prix de vente de la pizza.
+🪛Construire l’URL du filtre
+const params = new URLSearchParams();
+params.set("ingredients", ingredients);
+params.set("mode", modeSelect.value);
+URLSearchParams construit les paramètres de l’URL. Le nom utilisé pour la logique de recherche est bien mode, avec les valeurs or ou and.
+Par exemple, une recherche sur Tomate et Mozza en mode ET construit une URL de la forme :
+/api/pizzas/?ingredients=Tomate%2CMozza&mode=and
+%2C représente simplement la virgule encodée dans l'URL.
+
+
+🪛Testez l'url avec vos  ingrédients (ici tomate et jambon)
+http://127.0.0.1:8000/api/pizzas/?ingredients=T
+tomate,jam&mode=and
+  
+
+🛟L’encodage de la virgule est normal : le serveur reçoit les mêmes paramètres après décodage. 
+Je vous laisse tester le OU avec vos ingrédients (ici tomate ou jambon)
+http://127.0.0.1:8000/api/pizzas/?ingredients=tomate,jam&mode=or
+
+
+8.4. Organisation des fichiers du client
+Les fichiers peuvent être organisés ainsi :
+client/
+├── index.html
+└── app.mjs
+Le client doit être servi par un serveur HTTP, par exemple celui de VS Code ou un petit serveur local. Si son origine est différente de celle de Django, il faudra autoriser cette origine dans la configuration CORS du serveur, comme dans le cours d’introduction aux API.
+9. Exercices
+1. Modifier le client pour afficher aussi le nombre d’ingrédients de chaque pizza.
+2. Ajouter un message lorsque le filtre ne renvoie aucune pizza.
+3. Tester une recherche avec un seul ingrédient, puis avec deux ingrédients en mode OU et en mode ET.
+4. Ajouter un filtre insensible à la casse et expliquer les changements nécessaires dans le traitement des noms.
+5. Afficher le détail d’une pizza à partir de son identifiant, sans utiliser son nom dans l’URL.
+6. Expliquer pourquoi un serializer imbriqué est nécessaire pour afficher le nom et le prix de chaque ingrédient.
+7. Modifier le client pour afficher également le nombre total de calories des ingrédients d’une pizza.
+________________
+Annexe A — Comprendre related_name et related_query_name
+Ces deux options concernent l’utilisation des relations dans l’ORM Django. Elles sont utiles à comprendre, mais ne sont pas nécessaires pour appeler les routes de l’API présentées dans le cours.
+A.1. related_name : naviguer depuis l’objet lié
+Dans le modèle Pizza, nous avons écrit :
+ingredients = models.ManyToManyField(   
+               Ingredient,    
+               related_name="pizzas",    
+                blank=True,
+)
+Grâce à related_name="pizzas", nous pouvons retrouver les pizzas associées à un ingrédient :
+tomate = Ingredient.objects.get(name="Tomate")
+tomate.pizzas.all()
+Sans related_name, Django utiliserait par défaut un nom comme :
+tomate.pizza_set.all()
+related_name définit donc le nom utilisé pour accéder aux objets liés depuis l’autre côté de la relation.
+A.2. related_query_name : filtrer à travers la relation
+related_query_name sert à choisir le nom utilisé dans les recherches ORM qui traversent une relation inverse.
+Par exemple, nous pouvons rechercher les ingrédients utilisés dans la pizza Queen :
+Ingredient.objects.filter(pizza__name="Queen")
+Pour utiliser cette écriture, nous pouvons définir related_query_name="pizza" dans le modèle :
+class Pizza(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    ingredients = models.ManyToManyField(
+        Ingredient,
+        related_name="pizzas",
+        related_query_name="pizza",
+        blank=True,
+    )
+
+
+Les deux options ont des rôles distincts :
+* related_name="pizzas" permet d’écrire tomate.pizzas.all() ;
+* related_query_name="pizza" permet d’écrire Ingredient.objects.filter(pizza__name="Queen").
+Si related_query_name n’est pas défini, Django utilise généralement related_name pour les recherches inverses.
+A.3. Un exemple parlant : Commande et Produit
+Supposons qu’une commande contienne plusieurs produits et qu’un produit puisse figurer dans plusieurs commandes.
+Nous souhaitons naviguer depuis un produit vers ses commandes avec le nom commandes, mais utiliser le mot achat dans les filtres ORM.
+class Produit(models.Model):
+    name = models.CharField(max_length=100)
+class Commande(models.Model):
+    produits = models.ManyToManyField(
+        Produit,
+        related_name="commandes",
+        related_query_name="achat",
+    )
+
+
+Pour retrouver les commandes d’un produit :
+produit = Produit.objects.get(name="Livre")
+produit.commandes.all()
+Pour effectuer une recherche ORM à travers cette relation :
+Produit.objects.filter(achat__name="Livre")
+Ici, related_name="commandes" donne un nom naturel pour naviguer depuis un produit. related_query_name="achat" permet d’utiliser achat__name dans une recherche ORM.
+Le nom achat est simplement un choix de vocabulaire pour la requête : Django ne crée pas un modèle Achat.
+Dans notre modèle Pizza, nous avons choisi related_name="pizzas". Si nous voulons également un nom explicite pour les recherches inverses, nous pouvons ajouter related_query_name="pizza" et utiliser :
+Ingredient.objects.filter(pizza__name="Queen")
+Annexe B — Rappels sur l’API et les requêtes
+B.1. Route et paramètres de requête
+La route /api/pizzas/ désigne la collection des pizzas. La route /api/pizzas/3/ désigne une pizza particulière.
+Le point d’interrogation introduit les paramètres de requête. Ces paramètres modifient la sélection des données sans créer une nouvelle route.
+Exemple :
+/api/pizzas/?ingredients=Tomate,Mozza&mode=and
+* ingredients indique les ingrédients recherchés ;
+* mode indique la logique de recherche.
+B.5. Où le filtrage est-il effectué ?
+Le client JavaScript envoie les critères de recherche dans l'URL. La vue PizzaListApi lit ces paramètres, puis construit une requête avec l'ORM Django.
+En mode OU, le filtre utilise ingredients__name__in=names.
+En mode ET, la vue applique successivement un filtre pour chaque nom d'ingrédient.
+La base de données effectue donc la sélection des pizzas. Le client reçoit uniquement les pizzas correspondant aux critères demandés, et non la liste complète à filtrer en JavaScript.
+Cette approche évite de charger toutes les pizzas dans Python pour les examiner une par une. Elle est plus adaptée lorsque le volume de données augmente.
+
+
+B.3. Pourquoi utiliser prefetch_related() ?
+Une pizza possède plusieurs ingrédients. Lorsque nous récupérons plusieurs pizzas et consultons les ingrédients de chacune, Django pourrait effectuer des requêtes supplémentaires pour chaque pizza.
+prefetch_related("ingredients") permet de récupérer les ingrédients associés en limitant ces requêtes supplémentaires. Cette optimisation devient utile lorsque le nombre de pizzas augmente.
+B.4. Les trois usages de l’API
+URL
+	Fonction
+	GET /api/pizzas/
+	Liste des pizzas
+	GET /api/pizzas/3/
+	Détail de la pizza 3
+	GET /api/pizzas/?ingredients=Tomate,Mozza&mode=or
+	Filtre OU
+	GET /api/pizzas/?ingredients=Tomate,Mozza&mode=and
+	Filtre ET
+	Les trois usages fonctionnels sont la liste, le détail et le filtrage. Le filtrage utilise la même route que la liste, mais avec des paramètres de requête.
+B.5. Limite de l’implémentation pédagogique
+Dans notre vue, les pizzas sont récupérées puis filtrées en Python avec any() et all(). Cette solution rend la logique OU/ET explicite pour les étudiants et évite de faire appel à Q ou Count.
+Elle convient à un petit jeu de données. Pour une application comportant de nombreuses pizzas, il serait préférable de construire le filtrage dans l’ORM afin de laisser la base de données effectuer le travail.
+Ressources des projets
+* Projet Django REST Framework : pizzaAPIDJANGOREST
+* Client JavaScript : clientpizzaAPIDJANGO
+À retenir
+* ManyToManyField représente la relation entre Pizza et Ingredient, avec une table intermédiaire gérée par Django.
+* Le serializer imbriqué permet de renvoyer les ingrédients sous forme d’objets JSON détaillés.
+* GET /api/pizzas/ renvoie la liste ; 
+* GET /api/pizzas/<id>/ renvoie le détail.
+* Le filtrage s’effectue sur /api/pizzas/ avec le paramètre ingredients.
+* Le paramètre mode choisit la logique : or pour au moins un ingrédient, and pour tous les ingrédients.
+* Le client JavaScript utilise fetch(), response.json() et URLSearchParams pour consommer l’API.
+
+
+Mise en place du projet
+Lancez avec powershell : 
+mkdir pizzaapi-2
+cd pizzaapi-2
+code .
+
+Créer un environnement de développement
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+
+Charger les modules
+py -m pip install Django djangorestframework django-cors-headers
+django-admin startproject pizzaapi .
+py manage.py startapp pizzas
+
+Ouvrez   pizzaapi/settings.py.
+Dans INSTALLED_APPS, ajoutez les trois applications :
+INSTALLED_APPS = [
+    # Applications Django existantes
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+
+
+    # Applications ajoutées
+    "rest_framework",
+    "corsheaders",
+    "pizzas.apps.PizzasConfig",
+]
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    # Conserver les autres middlewares générés par Django
+]
+
+
+CORS_ALLOWED_ORIGINS = [
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+]
+Côté client
+<!DOCTYPE html>
+<html lang="fr">
+
+
+
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pizzas disponibles</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script type="module" src="app.mjs"></script>
+</head>
+
+
+<body class="bg-light">
+  <main class="container py-4">
+    <h1 class="mb-4">Pizzas disponibles</h1>
+
+
+    <section class="card mb-4">
+      <div class="card-body">
+        <form id="filter-form">
+          <div class="row g-3 align-items-end">
+
+
+            <div class="col-md-5">
+              <label for="ingredients" class="form-label">
+                Ingrédients (séparés par des virgules)
+              </label>
+              <input type="text" id="ingredients" class="form-control" placeholder="Tomate, Mozza">
+            </div>
+
+
+            <div class="col-md-4">
+              <label for="match-mode" class="form-label">
+                Correspondance
+              </label>
+              <select id="match-mode" class="form-select">
+                <option value="or">
+                  OU — au moins un ingrédient
+                </option>
+                <option value="and">
+                  ET — tous les ingrédients
+                </option>
+              </select>
+            </div>
+
+
+            <div class="col-md-3">
+              <button type="submit" class="btn btn-primary w-100">
+                Filtrer
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+
+    <div class="row g-4">
+      <section class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header">
+            <h2 class="h5 mb-0">Liste des pizzas</h2>
+          </div>
+          <div class="card-body">
+            <div id="pizza-list" class="list-group">
+              <!-- Les pizzas seront affichées ici -->
+            </div>
+            <p id="message" class="text-muted mt-3 mb-0"></p>
+          </div>
+        </div>
+      </section>
+
+
+      <section class="col-md-6">
+        <div class="card h-100">
+          <div class="card-header">
+            <h2 class="h5 mb-0">Détail</h2>
+          </div>
+          <div id="pizza-detail" class="card-body">
+            <p class="text-muted">
+              Sélectionnez une pizza pour afficher ses ingrédients.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</body></html>
+
+  
+
+app.mjs Template
+const API_BASE = "http://localhost:8000/api/pizzas/";
+
+
+const list = document.getElementById("pizza-list");
+const details = document.getElementById("pizza-detail");
+const ingredientsInput = document.getElementById("ingredients");
+const modeSelect = document.getElementById("match-mode");
+const filterForm = document.getElementById("filter-form");
+const message = document.getElementById("message");
+
+
+
+
+// Récupérer les pizzas depuis l'API
+async function getPizzas(url = API_BASE) {
+    const response = await fetch(url);
+
+
+    if (!response.ok) {
+        throw new Error(`Erreur HTTP : ${response.status}`);
+    }
+
+
+    return response.json();
+}
+
+
+
+
+// Afficher la liste des pizzas
+function displayPizzas(pizzas) {
+    if (pizzas.length === 0) {
+        list.innerHTML = `
+            <p class="text-muted mb-0">
+                Aucune pizza trouvée.
+            </p>
+        `;
+        return;
+    }
+
+
+    list.innerHTML = pizzas.map(pizza => `
+        <button
+            type="button"
+            class="list-group-item list-group-item-action"
+            data-id="${pizza.id}"
+        >
+            ${pizza.name}
+        </button>
+    `).join("");
+}
+
+
+
+
+// Charger toutes les pizzas
+async function loadPizzas() {
+    message.textContent = "";
+
+
+    try {
+        const pizzas = await getPizzas();
+        displayPizzas(pizzas);
+    } catch (error) {
+        list.innerHTML = "";
+        message.className = "text-danger mt-3 mb-0";
+        message.textContent = "Impossible de charger les pizzas.";
+        console.error(error);
+    }
+}
+
+
+
+
+// Afficher le détail d'une pizza
+async function loadPizzaDetails(id) {
+    details.textContent = "Chargement du détail...";
+
+
+    try {
+        const pizza = await getPizzas(`${API_BASE}${id}/`);
+
+
+        const ingredientItems = pizza.ingredients.map(ingredient => `
+            <li class="list-group-item d-flex justify-content-between">
+                <span>${ingredient.name}</span>
+                <span>${Number(ingredient.price).toFixed(2)} €</span>
+            </li>
+        `).join("");
+
+
+
+
+        const totalPrice = pizza.ingredients.reduce(
+            (total, ingredient) => total + Number(ingredient.price),
+            0
+        );
+
+
+        details.innerHTML = `
+            <h3 class="h5 fw-bold mb-3">${pizza.name}</h3>
+            <ul class="list-group mb-3">
+                ${ingredientItems}
+            </ul>
+            <p class="fw-bold text-end mb-0">
+                Prix des ingrédients : ${totalPrice.toFixed(2)} €
+            </p>
+        `;
+    } catch (error) {
+        details.textContent = "Impossible de charger ce détail.";
+        console.error(error);
+    }
+}
+
+
+
+
+// Réagir au clic sur une pizza
+list.addEventListener("click", event => {
+    const button = event.target.closest("button[data-id]");
+
+
+    if (button && list.contains(button)) {
+        loadPizzaDetails(button.dataset.id);
+    }
+});
+
+
+
+
+// Filtrer les pizzas
+filterForm.addEventListener("submit", async event => {
+    event.preventDefault();
+
+
+    const params = new URLSearchParams();
+    const ingredients = ingredientsInput.value.trim();
+
+
+    if (ingredients) {
+        params.set("ingredients", ingredients);
+        params.set("mode", modeSelect.value);
+    }
+
+
+    const url = params.size
+        ? `${API_BASE}?${params.toString()}`
+        : API_BASE;
+
+
+    message.className = "text-muted mt-3 mb-0";
+    message.textContent = "Recherche en cours...";
+
+
+
+
+    try {
+        const pizzas = await getPizzas(url);
+        displayPizzas(pizzas);
+        message.textContent = `${pizzas.length} pizza(s) trouvée(s).`;
+    } catch (error) {
+        list.innerHTML = "";
+        message.className = "text-danger mt-3 mb-0";
+        message.textContent = "Impossible de filtrer les pizzas.";
+        console.error(error);
+    }
+});
+
+
+loadPizzas();
+
+
+
+app.mjs pur DOM ! 
+Voici une réécriture du code de app.mjs
+const API_BASE = "http://localhost:8000/api/pizzas/";
+
+
+
+
+const list = document.getElementById("pizza-list");
+const details = document.getElementById("pizza-detail");
+const ingredientsInput = document.getElementById("ingredients");
+const modeSelect = document.getElementById("match-mode");
+const filterForm = document.getElementById("filter-form");
+const message = document.getElementById("message");
+
+
+
+
+async function getPizzas(url = API_BASE) {
+    const response = await fetch(url);
+
+
+    if (!response.ok) {
+        throw new Error(`Erreur HTTP : ${response.status}`);
+    }
+
+
+    return response.json();
+}
+
+
+
+
+function displayPizzas(pizzas) {
+    list.replaceChildren();
+
+
+    if (pizzas.length === 0) {
+        const item = document.createElement("p");
+        item.className = "text-muted mb-0";
+        item.textContent = "Aucune pizza trouvée.";
+        list.append(item);
+        return;
+    }
+
+
+    pizzas.forEach((pizza) => {
+        const button = document.createElement("button");
+
+
+        button.type = "button";
+        button.className = "list-group-item list-group-item-action";
+        button.textContent = pizza.name;
+
+
+        button.addEventListener("click", () => {
+            loadPizzaDetails(pizza.id);
+        });
+
+
+        list.append(button);
+    });
+}
+
+
+
+
+async function loadPizzas() {
+    message.textContent = "";
+
+
+    try {
+        const pizzas = await getPizzas();
+        displayPizzas(pizzas);
+    } catch (error) {
+        list.replaceChildren();
+        message.className = "text-danger mt-3 mb-0";
+        message.textContent = "Impossible de charger les pizzas.";
+        console.error(error);
+    }
+}
+
+
+async function loadPizzaDetails(id) {
+    details.replaceChildren();
+
+
+    const loading = document.createElement("p");
+    loading.className = "text-muted";
+    loading.textContent = "Chargement du détail...";
+    details.append(loading);
+
+
+
+
+    try {
+        const pizza = await getPizzas(`${API_BASE}${id}/`);
+
+
+        details.replaceChildren();
+
+
+        const title = document.createElement("h3");
+        title.className = "h5 fw-bold mb-3";
+        title.textContent = pizza.name;
+
+
+        const ingredientList = document.createElement("ul");
+        ingredientList.className = "list-group mb-3";
+
+
+        let totalPrice = 0;
+
+
+        pizza.ingredients.forEach((ingredient) => {
+            const item = document.createElement("li");
+            item.className =
+                "list-group-item d-flex justify-content-between";
+
+
+            const name = document.createElement("span");
+            name.textContent = ingredient.name;
+
+
+            const price = document.createElement("span");
+            price.textContent =
+                `${Number(ingredient.price).toFixed(2)} €`;
+
+
+            item.append(name, price);
+            ingredientList.append(item);
+
+
+            totalPrice += Number(ingredient.price);
+        });
+
+
+        const total = document.createElement("p");
+        total.className = "fw-bold text-end mb-0";
+        total.textContent =
+            `Prix des ingrédients : ${totalPrice.toFixed(2)} €`;
+
+
+
+
+        details.append(title, ingredientList, total);
+    } catch (error) {
+        details.replaceChildren();
+
+
+        const errorMessage = document.createElement("p");
+        errorMessage.className = "text-danger mb-0";
+        errorMessage.textContent =
+            "Impossible de charger ce détail.";
+
+
+        details.append(errorMessage);
+        console.error(error);
+    }
+}
+
+
+
+
+filterForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+
+    const params = new URLSearchParams();
+    const ingredients = ingredientsInput.value.trim();
+
+
+    if (ingredients) {
+        params.set("ingredients", ingredients);
+        params.set("mode", modeSelect.value);
+    }
+    const url = params.size
+        ? `${API_BASE}?${params.toString()}`
+        : API_BASE;
+
+
+
+
+    message.className = "text-muted mt-3 mb-0";
+    message.textContent = "Recherche en cours...";
+
+
+
+
+    try {
+        const pizzas = await getPizzas(url);
+
+
+        displayPizzas(pizzas);
+
+
+        message.textContent = `${pizzas.length} pizza(s) trouvée(s).`;
+    } catch (error) {
+        list.replaceChildren();
+
+
+
+
+        message.className = "text-danger mt-3 mb-0";
+        message.textContent = "Impossible de filtrer les pizzas.";
+
+
+        console.error(error);
+    }
+});
+
+
+
+
+loadPizzas();
+
+  
+
+________________
+[1] fields détermine les champs exposés, tandis que le sérialiseur imbriqué détermine comment une relation est représentée. Sans ce sérialiseur imbriqué, DRF renvoie normalement les identifiants des ingrédients. Sans cette ajout, nous aurions {
+    "id": 3,
+    "name": "Margherita",
+    "ingredients": [1, 3,] ( des références sur les ingrédients  ) 
+[2] raw : stocke cette valeur brute, avant de la transformer ou de la vérifier.

@@ -1,0 +1,140 @@
+# Test de niveau
+2025-08-28 (maj 2025-08-28) https://dupontl3.blogspot.com/2025/08/test-de-niveau.html
+
+Wait 0ms🍒🍒
+Donnez l'affichage du code
+const wait = 0;
+
+setTimeout(function () {
+
+    console.log('First');
+
+}, wait); 
+
+console.log('Second'); 
+
+Opérateurs 🍒
+x = 10; y = ++x; z = x++;
+Donner les valeurs de x,y,z
+
+Opérateurs 🍒
+let [x, y] = [,1,f(){}]
+Donner les valeurs de x,y
+
+This 🍒🍒
+let user = {
+
+  name: "John",
+
+  sayHi: function () {
+
+    console.log(`hi ${this.name}`);
+
+  }
+
+}
+
+✍️Quelle est la valeur de this ?
+C'est quoi ce truc : let ref = user.sayHi.bind(user);  🍒🍒🍒🍒
+
+Code 🥇
+let obj = {
+
+  nom: "dupont",
+
+  age: 59
+
+};
+
+obj = {
+
+  nom: "dupont",
+
+  age: 60
+
+};
+
+✍️Que vaut obj.age ? 
+Expliquez le déroulement du code en mémoire. 
+Quel mot important dans les langages doit être ici invoqué ?
+
+Algorithmique 🍒🍒🍒
+✍️Donnez le code de separe qui isole les valeurs du tableau non nulle à droite.
+separe([1, 0, 1, 1, 1, 0, 1, 0]) 
+// [0, 0, 0, 1, 1, 1, 1, 1]
+
+Les méthodes sur les structures 🍒🍒🍒
+✍️Dessinez le résultat en mémoire du code !
+const data = [
+
+    {
+
+        nom: "coka",
+
+        cat: "Boisson",
+
+        prix: 4, }
+
+, {
+
+        nom: "pepsi",
+
+        cat: "Boisson",
+
+        prix: 9, }
+
+,{
+
+        nom: "farine",
+
+        cat: "Epicerie",
+
+        prix: 4,
+
+    },];
+
+const groupBy = (arr, key) =>
+
+  arr.reduce((acc, i) => {
+
+    (acc[i[key]] = acc[i[key]] || [] ).push(i);
+
+    return acc;
+
+  }, {});
+
+const cat = groupBy(data,"cat");
+
+Langage 🍒🍒🍒*10
+✍️A quoi sert toto ! Pourriez-vous lui donner un nom plus approprié ?
+Function.prototype.toto= function (obj) {
+
+  const method = this,
+
+  temp = function(){
+
+    return method.apply(obj, arguments)
+
+  };
+
+  return temp;
+
+}
+
+map 🍒🍒
+const animals = [{name: "i", age: 3, type: 'dog'}, 
+
+{name: "ii", age: 6,type: 'cat'}];
+
+const format = Animals.map( function(animal){
+
+  animal.type = `${animal.name}-${animal.type}`
+
+  return animal
+
+})
+
+Que valent les tableaux animals et format ?
+
+LINKS:
+

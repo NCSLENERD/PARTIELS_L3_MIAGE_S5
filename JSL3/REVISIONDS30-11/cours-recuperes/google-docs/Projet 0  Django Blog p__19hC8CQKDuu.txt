@@ -1,0 +1,403 @@
+﻿Projet 0 : Django Blog p.
+👑 Objectifs
+Vous allez créer une petite application Django permettant d'enregistrer des messages et d'afficher la liste des messages enregistrés dans la base de données.
+L'objectif principal de ce projet est de découvrir les vues génériques basées sur des classes, et notamment ListView.
+Dans un premier temps, vous réaliserez cette fonctionnalité de manière classique : une vue récupérera les messages dans la base de données, puis transmettra ces données à un template à l'aide de render().
+Dans un second temps, vous remplacerez cette vue par une vue générique Django :
+1. from django.views.generic import ListView
+2. from .models import LogMessage
+3. 4. class MessageListView(ListView):
+5.     model = LogMessage
+Django prend alors en charge la récupération des objets et leur transmission au template.
+Par convention, pour le modèle LogMessage défini dans l'application hello, Django recherche le template hello/logmessage_list.html. Le contexte contient notamment object_list et logmessage_list, qui donnent accès à la liste des messages.
+Pour aller plus loin — Personnaliser ListView
+1. Dans MessageListView, ajoutez l'attribut template_name pour utiliser un template portant un autre nom.
+2. Utilisez l'attribut context_object_name pour choisir le nom de la variable qui donne accès à la liste des messages.
+3. Adaptez le template en conséquence.
+Consultez la documentation de ListView pour identifier ces deux attributs.
+
+
+
+
+  
+
+
+
+Fiche technique
+Projet : Django — Generic List View
+Vous allez créer une application permettant d'enregistrer des messages, puis d'en afficher la liste à l'aide d'une vue générique Django[1].
+
+
+Contraintes
+Dans ce projet, vous devez utiliser une vue de liste générique basée sur une classe (ListView). 
+Vous commencerez toutefois par réaliser l'affichage de la liste avec une vue fonctionnelle. Cette première version servira de point de comparaison lorsque vous découvrirez ListView.
+
+
+🚀Vous allez découvrir que la vue générique implémente la plupart des fonctionnalités dont vous aurez besoin.
+
+
+Mise en bouche — Créer un snippet dans VS Code (facultatif) 
+Vous connaissez les snippets ?
+Dans VS Code, ouvrez la palette de commandes avec Ctrl+Shift+P, puis recherchez Snippets: Configure Snippets.
+Sélectionnez ensuite le fichier html.json.
+Ajoutez le snippet ci-dessous dans l'objet JSON existant. Si le fichier contient déjà d'autres snippets, veillez à respecter la syntaxe JSON, notamment les virgules entre les propriétés.
+  
+
+
+
+Dans la liste qui s'affiche, sélectionnez html. (L'option peut apparaître sous la forme "html.json" dans la section des extraits existants de la liste si vous avez créé des extraits précédemment).
+Une fois que VS code a ouvert le fichier html.json, 
+  
+
+
+
+Ajoutez le code ci-dessous à l'intérieur des accolades existantes. 
+1. {
+2.     "Django: template extending layout.html": {
+3.         "prefix": "djextlayout", 
+4.         "body": [
+5.             "{% extends \"hello/layout.html\" %}",
+6.             "{% block title %}",
+7.             "${1:${TM_FILENAME_BASE}}",
+8.             "{% endblock %}",
+9.             "{% block content %}",
+10.             "$0",
+11.             "{% endblock %}"
+12.         ],
+13.         "description": "Boilerplate template that extends layout.html"
+14.     }
+15. }
+Comprendre les espaces réservés
+Dans un snippet VS Code, les expressions $1, ${1:valeur} et $0 définissent des positions particulières du curseur.
+* ${1:valeur} crée le premier espace réservé, avec une valeur initiale proposée.
+* ${TM_FILENAME_BASE} correspond au nom du fichier sans son extension.
+* $0 indique la position finale du curseur lorsque vous avez terminé de parcourir les espaces réservés.
+Lorsque vous insérez le snippet, appuyez sur la touche Tab pour passer d'un espace réservé au suivant.
+🪛Il vous suffit d'enregistrer le fichier html.json (Ctrl+S).
+
+
+Test 
+1. Créez un fichier   test.html.
+2. Saisissez le préfixe djextlayout.
+3. Sélectionnez le snippet proposé par VS Code.
+4. Appuyez sur Tab pour parcourir les espaces réservés et observer le déplacement du curseur.
+Vous pouvez également rechercher la commande Snippets: Insert Snippet dans la palette de commandes de VS Code.
+  
+
+  
+
+🚀Pour aller plus loin, consultez la documentation officielle : VStudio code snippet
+
+
+Projet
+Mise en place
+Mettez en place un projet web_projet[2] avec une application hello.
+Vous devez disposer de la structure suivante :
+web_projet/
+├── manage.py
+├── web_projet/
+│   ├── settings.py
+│   └── urls.py
+└── hello/
+    ├── models.py
+    ├── views.py
+    ├── urls.py
+    ├── templates/
+    │   └── hello/
+    └── static/
+        └── hello/
+            └── site.css
+Vérifiez que l'application hello figure dans INSTALLED_APPS dans le fichier   web_projet/settings.py.
+  
+
+Let's start
+  
+
+🪛Mettez en place les templates
+Layout
+Pour guide, voici le fichier    hello/templates/hello/layout.html 
+  
+layout.html
+   1. <!DOCTYPE html>
+   2. <html>
+   3.   <head>
+   4.     <meta charset="utf-8" />
+   5.     <title>{% block title %}My site{% endblock %}</title>
+   6.     {% load static %}
+   7.     <link
+   8.       rel="stylesheet"
+   9.       type="text/css"
+   10.       href="{% static 'hello/site.css' %}"
+   11.     />
+   12.   </head>
+   13.    14.   <body>
+   15.     <div class="navbar">
+   16.       <a href="{% url 'home' %}" class="navbar-brand">Home</a>
+   17.       {% comment %} if you want to comment something in Django template, you can use this syntax
+   18.       
+   19.       {% endcomment %}
+   20.       <a href="{% url 'about' %}" class="navbar-item">About</a>
+   21.       <a href="{% url 'contact' %}" class="navbar-item">Contact</a>
+   22. [3]    </div>
+   23.    24.     <div class="body-content">
+   25.       {% block content %} {% endblock %}
+   26.       <hr />
+   27.       <footer>
+   28.        <p>Copyright 2027-30</p>
+   29.       </footer>
+   30.     </div>
+   31.   </body>
+   32. </html>
+CSS
+Voici le code du fichier   hello\static\hello\site.css
+  
+
+  
+site.css
+   1. /* Variables */
+   2. :root {
+   3.   --navbar-bg-color: darkblue;
+   4.   --navbar-font-family: "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande", "Lucida Sans", Arial, sans-serif;
+   5.   --body-font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+   6.   --navbar-text-color: white;
+   7.   --navbar-padding: 8px 5px;
+   8.   --navbar-brand-font-size: 1.2em;
+   9.   --navbar-brand-font-weight: 600;
+   10.   --navbar-item-margin-left: 30px;
+   11.   --body-content-padding: 5px;
+   12. }
+   13.    14. /* Navbar Styles */
+   15. .navbar {
+   16.   background-color: var(--navbar-bg-color);
+   17.   font-size: 1em;
+   18.   font-family: var(--navbar-font-family);
+   19.   color: var(--navbar-text-color);
+   20.   padding: var(--navbar-padding);
+   21. }
+   22.    23. .navbar a {
+   24.   text-decoration: none;
+   25.   color: inherit;
+   26. }
+   27.    28. .navbar-brand {
+   29.   font-size: var(--navbar-brand-font-size);
+   30.   font-weight: var(--navbar-brand-font-weight);
+   31. }
+   32.    33. .navbar-item {
+   34.   font-variant: small-caps;
+   35.   margin-left: var(--navbar-item-margin-left);
+   36. }
+   37.    38. /* Body Content Styles */
+   39. .body-content {
+   40.   padding: var(--body-content-padding);
+   41.   font-family: var(--body-font-family);
+   42. }
+
+
+Lig. 1 : Les variables CSS définies dans :root permettent de centraliser les valeurs utilisées à plusieurs endroits de la feuille de style. Vous pouvez ainsi modifier une couleur ou une police sans devoir rechercher chaque occurrence dans le fichier.
+
+
+
+
+Test
+Voici le résultat attendu à l'adresse : http://127.0.0.1:8000/
+  
+
+Phase 1 du projet — Ajout de la base de données 
+Ajout de la base de données 
+Avec Django, vous travaillez avec votre base de données presque exclusivement par le biais des modèles que vous définissez dans le code. 
+  
+
+
+
+Vous allez définir le modèle qui permettra d'enregistrer les messages dans la base de données
+Je vous rappelle que vous devrez ensuite exécuter python manage.py makemigrations pour générer des scripts dans le dossier migrations qui migrent la base de données de son état actuel vers le nouvel état, puis python manage.py migrate pour appliquer les scripts à la base de données actuelle.
+Dans cette première version, le modèle sera nommé LogMessage. Il représentera un message enregistré dans le journal de l'application. Nous utiliserons ce même modèle pour construire le formulaire et afficher la liste des messages.
+
+
+Modèle
+Compléter dans le modèle de    hello\models.py les deux ‼️.
+  
+models.py
+   1. from django.db import models
+   2. from django.utils import timezone
+   3.    4. class LogMessage(models.Model):
+   5.     message = ‼️
+   6.     log_date = ‼️
+   7.    8.     def __str__(self):
+   9.         """Returns a string representation of a message."""
+   10.         date = timezone.localtime(self.log_date)
+   11.         return f"'{self.message}' logged on {date.strftime('%A, %d %B, %Y at %X')}"
+   12. correction
+message = models.CharField(max_length=300)
+log_date = models.DateTimeField(default=timezone.now)
+timezone.now est transmis au champ comme fonction à appeler lorsque Django doit créer une nouvelle valeur. On ne met pas de parenthèses : timezone.now() calculerait immédiatement la date au moment de l'évaluation du code. 
+
+
+Pensez à lancer les migrations
+python manage.py makemigrations
+python manage.py migrate
+La première commande génère les fichiers de migration à partir des modifications des modèles. La seconde applique les migrations à la base de données. 
+
+
+Utiliser la base de données à travers les modèles
+
+
+🪛Complétez le code ‼️.
+Dans l'application hello, créez un fichier   forms.py.
+  
+forms.py
+   1. from django import forms
+   2. from hello.models import LogMessage
+   3.    4. class LogMessageForm(forms.ModelForm):
+   5.     class Meta:
+   6.         model = ‼️
+   7.         fields = ‼️   # Le tuple contient un seul élément. 
+
+
+Lig. 5 : la classe interne Meta permet de configurer le formulaire. L'attribut model indique le modèle associé au formulaire et fields précise les champs du modèle qui doivent être proposés à l'utilisateur.
+Ici, seul le champ message doit être saisi. La date sera renseignée automatiquement par le modèle.
+
+
+Correction
+   1. class LogMessageForm(forms.ModelForm):
+   2.     class Meta:
+   3.         model = LogMessage
+   4.         fields = ("message",)
+
+
+Nous allons utiliser un formulaire basé sur le modèle LogMessage. Ce formulaire permettra à l'utilisateur de saisir le texte d'un message.
+Complétez les trois lignes manquantes dans le template    hello/templates/hello/log_message.html. 
+Le formulaire doit :
+   * inclure le jeton CSRF ;
+   * afficher les champs avec form.as_p ;
+   * proposer un bouton de soumission portant le texte "Log".
+
+
+
+
+  
+log_message.html
+   1. {% extends "hello/layout.html" %}
+   2. {% block title %}
+   3. log_message
+   4. {% endblock %}
+   5. {% block content %}
+   6. <form method="POST" class="log-form">
+   7. ‼️
+   8. ‼️
+   9. ‼️
+   10. </form>
+   11. {% endblock %}
+
+
+Lig.7-9 : Le formulaire doit respecter les règles suivantes :
+   * Utiliser la méthode HTTP `POST` ;
+   * Inclure le jeton CSRF ;
+   * Afficher les champs du formulaire avec `form.as_p` ;
+   * Proposer un bouton de soumission portant le texte "Log "
+
+
+correction
+{% csrf_token %}
+{{ form.as_p }}
+<button type="submit">Log</button>
+
+
+  
+
+  
+
+Créer la vue d'enregistrement d'un message
+Dans   hello/views.py, créez une fonction log_message(request).
+Cette vue doit :
+   1. créer un formulaire vide lorsqu'un utilisateur accède à la page avec une requête GET ;
+   2. traiter les données lorsque le formulaire est envoyé avec une requête POST ;
+   3. vérifier la validité du formulaire avec is_valid() ;
+   4. enregistrer le message si le formulaire est valide ;
+   5. rediriger l'utilisateur après l'enregistrement.
+Si le formulaire est invalide, la page doit afficher à nouveau le formulaire avec ses erreurs.
+Ajouter l'URL
+Dans   hello/urls.py, ajoutez un chemin nommé log_message qui pointe vers la vue log_message.
+Modifier la navigation
+Dans   hello/templates/hello/layout.html, ajoutez un lien vers la page d'enregistrement des messages.
+Utilisez le nom d'URL log_message avec la balise {% url %} de Django.
+Afficher la liste des messages
+Modifiez la vue qui affiche la page d'accueil afin qu'elle récupère les messages enregistrés dans la base de données et transmette la liste au template.
+Vous pouvez utiliser :
+all_messages = LogMessage.objects.all()
+has_messages = all_messages.exists()
+Transmettez ces deux variables au template avec render().
+Dans le template :
+   * si aucun message n'existe, affichez une phrase indiquant que la liste est vide ;
+   * sinon, parcourez les messages avec une boucle {% for %} ;
+   * pour chaque message, affichez son texte et sa date.
+Test :
+   1. Accédez à la page d'accueil sans avoir enregistré de message.
+   2. Vérifiez que le message indiquant que la liste est vide apparaît.
+   3. Enregistrez un message depuis le formulaire.
+   4. Revenez à la page d'accueil.
+   5. Vérifiez que le message enregistré apparaît dans la liste.
+Bilan de la première version
+Vous avez réalisé une première version fonctionnelle : les messages sont enregistrés dans la base de données et leur liste est affichée dans une page HTML.
+Dans cette version, vous avez écrit vous-même le code qui récupère les objets du modèle et les transmet au template.
+Django propose cependant des vues génériques qui permettent de simplifier certaines opérations courantes. Nous allons maintenant découvrir ListView et comparer cette solution avec celle que vous venez de réaliser.
+
+
+🚀Etude de listView
+Phase 2 — Découvrir les vues génériques avec ListView
+Objectif
+Dans la première phase, vous avez écrit une vue fonctionnelle pour récupérer les messages dans la base de données et les transmettre au template.
+Django propose une autre solution : les vues génériques basées sur des classes.
+La classe ListView permet d'afficher une liste d'objets d'un modèle sans avoir à écrire manuellement tout le code de récupération des données et de préparation du contexte.
+Étape 1 — Étudier la documentation
+Consultez la documentation officielle :
+Generic display views — Django
+Repérez l'exemple qui utilise ListView pour afficher une liste d'objets.
+Répondez aux questions suivantes :
+   1. De quelle classe hérite la vue ?
+   2. Quel attribut permet d'indiquer le modèle ?
+   3. Quel est le nom du template recherché par défaut ?
+   4. Quelle variable permet d'accéder à la liste des objets dans le template ?
+Étape 2 — Créer la vue générique
+Dans    hello/views.py, importez ListView et créez une classe MessageListView associée au modèle LogMessage.
+La classe doit hériter de ListView et indiquer le modèle à utiliser.
+Étape 3 — Créer le template
+Par défaut, ListView construit le nom du template à partir du nom de l'application et du nom du modèle, écrit en minuscules.
+Dans notre projet, le modèle LogMessage appartient à l'application hello. Django recherche donc le template :
+  
+hello/logmessage_list.html
+Ce fichier doit se trouver dans :
+  
+hello/templates/hello/logmessage_list.html
+Dans le template, la variable object_list permet d'accéder aux objets récupérés. Django fournit également logmessage_list, un nom construit à partir du nom du modèle. Nous pourrons personnaliser ces conventions par la suite.
+
+
+Utilisez la variable object_list ou logmessage_list pour parcourir les objets. Pour chaque message, affichez son texte et sa date.
+Prévoyez également un message lorsque la liste est vide.
+Étape 4 — Configurer l'URL
+Dans   hello/urls.py, ajoutez un chemin qui utilise MessageListView.as_view().
+Donnez à ce chemin un nom explicite, par exemple message_list.
+Ajoutez ensuite un lien vers cette page dans la barre de navigation du template   layout.html.
+Étape 5 — Tester et comparer
+Testez la nouvelle page avec une base de données vide, puis avec plusieurs messages enregistrés.
+Comparez cette version avec celle que vous aviez réalisée à l'aide d'une vue fonctionnelle.
+Questions de synthèse :
+   * Quelles opérations Django réalise-t-il automatiquement ?
+   * Quel est le rôle de l'attribut model ?
+   * Pourquoi le nom du template est-il construit à partir du nom de l'application et du modèle ?
+   * Peut-on choisir un autre template ou un autre nom de variable pour la liste ?
+Conclusion
+Vous avez réalisé la même fonctionnalité de deux manières différentes.
+La vue fonctionnelle vous a permis de comprendre les opérations nécessaires. La vue générique ListView vous permet désormais de les réaliser avec moins de code.
+C'est l'un des avantages des vues génériques Django : elles fournissent une structure réutilisable pour les opérations courantes d'une application web.
+  
+
+
+
+________________
+[1] Exemple de code
+Django : Task generic
+
+
+[2] Ignorez pour l'instant le répertoir static_collected
+[3] Si les pages about et contact ne font pas partie du projet, supprimez simplement ces deux liens de la barre de navigation. Vous pouvez aussi les conserver si elles ont déjà été créées dans votre cours précédent.

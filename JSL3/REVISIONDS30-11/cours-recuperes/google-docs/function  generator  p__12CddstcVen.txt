@@ -1,0 +1,620 @@
+﻿*function : generator  p. 
+👑Générateur
+Un générateur est une fonction qui ne renvoie pas une valeur, mais une suite de valeurs, produites une par une, à la demande. La demande est faite soit par une boucle, soit par un clique sur un bouton, soit par une animation, etc ! 
+🛟Ainsi, un générateur permet de transformer un algorithme en une suite d’états successifs, rendant dans le cas qui nous intéresse plus visible et compréhensible chaque étape du raisonnement.
+Exemple de code   
+Dans le tableau, on définit le code d'un générateur. A droite, on demande les valeurs dans une boucle.
+Définition du Générateur
+	Demande : On écrit explicitement next()
+	1. function*[1] gen() {
+2.   console.log("A");
+3.   yield 1;
+4. 5.   console.log("B");
+6.   yield 2; 
+7. }
+	const iterator = gen();
+
+
+// --- 1er next() ---
+let result = iterator.next();   // exécute jusqu'au premier yield
+console.log("value:", result.value);
+console.log("done:", result.done);
+
+
+// --- 2e next() ---
+result = iterator.next();       // reprend après le yield
+console.log("value:", result.value);
+console.log("done:", result.done);
+
+
+// --- 3e next() ---
+result = iterator.next();       // 🚨générateur épuisé
+console.log("value:", result.value);
+console.log("done:", result.done);
+
+
+
+
+console.log(iterator.next());
+// { value: undefined, done: true }
+
+
+	Bilan 
+
+
+
+
+	Affichage
+Le premier next() affiche "A" puis renvoie le premier yield {value=1, done=False}.
+
+
+Le deuxième next() affiche "B" puis renvoie le second yield {value=2, done=False}.
+
+
+Le troisième next() n’a plus de yield →
+{ value: undefined, done: true}.
+l
+e dernier console.log →
+{ value: undefined, done: true }
+	🪛Code
+
+
+Dans le tableau, on définit le code d'un générateur. A droite, on demande les valeurs dans une boucle.
+Cas du for-of
+Définition du Générateur
+	Demande
+	8. function*[2] gen() {
+9.   console.log("A");
+10.   yield 1;
+11. 12.   console.log("B");
+13.   yield 2; 
+14. …
+15. }
+	1. for (let x of gen()) {
+2.   console.log("value:", x);
+3. }
+
+
+	Explications
+À chaque tour du for…of, un next() est appelé, nous reviendrons dans la suite sur ce mécanisme interne, ce qui :
+1. réveille le générateur
+2. exécute jusqu’au prochain yield
+3. renvoie {value, done}  
+4. met le générateur en pause
+
+
+🪛 En action
+
+
+Comparaisons entre une fonction et un générateur
+ Une fonction classique :
+	Un générateur :
+	   * s’exécute d’un coup
+   * renvoie une seule valeur
+   * puis disparaît
+
+
+	   * s’exécute en plusieurs étapes
+   * peut s’arrêter et reprendre
+   * produit une valeur à chaque yield
+   * est consommé par un for…of, next(), ..., yield*, etc.
+	
+
+🚨Le mot-clé yield
+yield signifie : produire une valeur, et 🖐🏼mettre la fonction en pause. 
+
+
+Comment un générateur est consommé ?
+La réponse est simple avec next().
+👑👑👑La magie de JS : cas du for-of
+Prenons l'exemple d'une simple boucle. JS traduit 🔧en interne le code du for-of. 
+for-of
+	🔧En interne (le langage le traduit)
+	for (let value of generator) {
+  console.log(value);
+}
+	const iterator = generator[Symbol.iterator](); // crée l’itérateur
+
+
+while (true) {
+  const result = iterator.next(); // Appel à next()
+  if (result.done) break;            // fin du générateur
+  const value = result.value;    // valeur produite par yield
+  console.log(value);
+}
+
+
+	Idée centrale : un générateur est consommé par un for‑of sans jamais appeler next(). 
+Nous venons d'apprendre que en JS, le for‑of appelle automatiquement next() à chaque itération, récupère value, vérifie done, et continue jusqu’à la fin. 
+________________
+🥷🏼Puissance des générateurs
+Voici un exemple ou le générateur fait un parcours en profondeur (DFS) du DOM.  
+
+
+function* search(node) {
+if (!node) return;
+yield node;
+yield* search(node.firstChild);
+yield* search(node.nextSibling);
+}
+
+
+Notez pour un récursif la nécessité d'appeler yield* (avec*)
+Exemple complet
+En action : Lancez la console des log   → https://dupontdenis.github.io/generatorDOM/
+code : https://github.com/dupontdenis/generatorDOM.git
+
+
+Je vous rappelle que "le récursif" demande des talents de mémorisation. Voici une animation qui peut vous aider à comprendre la problématique du retour des appels → https://dupontdenis.github.io/AnimDOM/
+code : https://github.com/dupontdenis/AnimDOM.git
+
+
+
+
+🚀Utiliser les générateurs
+Nous allons étudier les générateurs à l'aide d'un exemple pédagogique que nous avons vu en L1 pour illustrer le fonctionnement de base des algorithme : TD unique
+Objectif : Rendre un algorithme visible
+Un générateur (function*) va permettre de décomposer un algorithme en étapes successives, chacune étant :
+   * un instantané de l’état
+   * un message pédagogique expliquant ce qui se passe
+   * un moment où l’interface peut afficher, animer, commenter
+
+
+Contrairement à une fonction, on ne calcule plus tout d’un coup.
+On montre comment l'algorithme s'exécute.
+🛟C’est exactement ce que les étudiants ne voient jamais dans un for-of classique.
+
+
+Pourquoi c’est puissant pour l’apprentissage ?
+   * On voit l’évolution des variables
+   * On comprend la logique interne
+   * 🚀On peut animer l’algorithme
+   * On sépare la logique du rendu
+
+
+👑En action
+Création d'un algorithme narratif, un pas‑à‑pas, un débogueur didactique.
+  
+
+🚨Démo : Interface
+
+
+🚀 code 
+
+
+Explications
+Nous détaillons le code de → Algo
+
+
+But du code
+ Produire un algorithme “pas à pas” qui supprime les doublons.
+Nous avons mis en commentaire des étapes qui nous permettent de suivre le déroulement de l'algorithme et la valeurs des variables.
+
+
+Voici le code    de la fonction à animer : 
+   1. function unique(arr) {
+   2.   const result = [];
+   3.    4.   // Étape start 
+   5.   // Ici : rien à renvoyer, on commence simplement.
+   6.    7.   for (let i = 0; i < arr.length; i++) {
+   8.     const value = arr[i];
+   9.    10.     // Étape info : i, valeur sont des valeurs à afficher
+   11.     // Ici : on ne renvoie rien, on continue.
+   12.    13.     const exists = result.includes(value);
+   14.    15.     // Étape compare : on peut indiquer si la valeur existe / n'existe pas
+   16.     // Ici : on ne renvoie rien, on continue.
+   17.    18.     if (!exists) {
+   19.       result.push(value);
+   20.    21.       // Étape add : on peut indiquer que la valeur est ajoutée
+   22.       // Ici : on ne renvoie rien, on continue.
+   23.     }
+   24.   } // fin de la boucle for
+   25.    26.   // Étape end : On peut indiquer la fin de l'algo
+   27.   // Ici : on renvoie simplement le résultat final.
+   28.   return result;
+   29. }
+Nous voulons à l'aide d'un générateur rendre compte des commentaires précédents dans une interface graphique !
+
+
+👑L'idée : la fonction unique ne doit plus être une fonction qui renvoie directement un résultat. On la transforme en fonction génératrice. Elle devient une machine à produire des étapes successives.
+
+
+👑Chaque étape = une photo de l’état de l’algorithme.
+
+
+
+
+
+
+Exemple de transformation
+On va transformer la fonction en séquence d’événements pédagogiques. 
+Mais Comment ?  La réponse est simple : En traduisant les commentaires en images (yield).
+Remarques
+   * chaque étape (ou yields) ne fait rien toute seule.
+   * Il produit une valeur.
+   * Cette valeur est récupérée par iterator.next() du consommateur.
+
+
+How-to : Exemple
+Voici pour l'étape de départ start, la traduction en yield. 
+▶ Le yield renvoyé est un objet ( cela pourrait être un autre type ) qui nous permet de donner différentes informations.
+Par exemple, on donne les informations sur le 
+   * type de l'instruction, 
+   * la copie du tableau initial
+   *  le tableau résultat 
+Le tout est donné par un objet : { type: "start", arr: [...arr], result: [...result] }. 
+Commentaire
+	▶ Création du yield
+	Étape start 
+
+
+
+
+	yield { type: "start", 
+           arr: [...arr],
+           result: [...result] };
+	Nous pourrons ajouter un autre attribut : message si besoin.
+Voici l'ensemble des traductions
+function unique(arr) {
+  const result = [];
+
+
+  // Étape start (dans la version générateur)
+  // Ici : rien à renvoyer, on commence simplement.
+
+
+  for (let i = 0; i < arr.length; i++) {
+    const value = arr[i];
+
+
+
+
+
+
+
+
+
+
+    // Étape info : i, valeur
+    // Ici : on ne renvoie rien, on continue.
+
+
+  
+
+
+
+
+  const exists = result.includes(value);
+
+
+    
+
+
+
+
+    // Étape compare : existe / n'existe pas
+    // Ici : on ne renvoie rien, on continue.
+
+
+   
+
+
+
+
+
+
+
+
+
+
+if (!exists) {
+      result.push(value);
+
+
+     
+
+
+
+
+ // Étape add : valeur ajoutée
+      // Ici : on ne renvoie rien, on continue.
+    
+
+
+    }
+  }
+
+
+ 
+
+
+ // Étape end : fin de l'algo
+  // Ici : on renvoie simplement le résultat final.
+  return result;
+}
+
+
+
+
+	function* unique(arr) {
+  const result = [];
+
+
+
+
+  yield { type: "start", arr: [...arr], result: [...result] };
+
+
+
+
+  for (let i = 0; i < arr.length; i++) {
+    const value = arr[i];
+
+
+
+
+    yield {
+      type: "info",
+      message: `i = ${i}, valeur = ${value}`,
+      arr: [...arr],
+      result: [...result],
+      i,
+    };
+
+
+
+
+    const exists = result.includes(value);
+
+
+
+
+    yield {
+      type: "compare",
+      message: exists
+        ? `${value} existe déjà dans result → ignoré`
+        : `${value} n'existe pas → ajouté`,
+      arr: [...arr],
+      result: [...result],
+      i,
+    };
+
+
+
+
+    if (!exists) {
+      result.push(value);
+
+
+
+
+      yield {
+        type: "add",
+        message: `${value} ajouté à result`,
+        arr: [...arr],
+        result: [...result],
+        i,
+      };
+    }
+  }
+
+
+
+
+  yield {
+    type: "end",
+    message: "Fin de l'algorithme",
+    arr: [...arr],
+    result: [...result],
+  };
+}
+
+
+	
+
+
+
+Voici le code complet du générateur   * unique.
+unique   
+   1. function* unique(arr) {
+   2.   const result = [];
+   3.    4.   yield { 
+   5.        type: "start", 
+   6.        arr: [...arr], 
+   7.        result: [...result]
+   8.     };
+   9.    10.   for (let i = 0; i < arr.length; i++) {
+   11.     const value = arr[i];
+   12.    13.     yield {
+   14.       type: "info",
+   15.       message: `i = ${i}, valeur = ${value}`,
+   16.       arr: [...arr],
+   17.       result: [...result],
+   18.       i,
+   19.     };
+   20.    21.     const exists = result.includes(value);
+   22.    23.     yield {
+   24.       type: "compare",
+   25.       message: exists
+   26.         ? `${value} existe déjà dans result → ignoré`
+   27.         : `${value} n'existe pas → ajouté`,
+   28.       arr: [...arr],
+   29.       result: [...result],
+   30.       i,
+   31.     };
+   32.    33.     if (!exists) {
+   34.       result.push(value);
+   35.    36.       yield {
+   37.         type: "add",
+   38.         message: `${value} ajouté à result`,
+   39.         arr: [...arr],
+   40.         result: [...result],
+   41.         i,
+   42.       };
+   43.     }
+   44.   }
+   45.    46.   yield {
+   47.     type: "end",
+   48.     message: "Fin de l'algorithme",
+   49.     arr: [...arr],
+   50.     result: [...result],
+   51.   };
+   52. }
+Plus en détail
+🪛Initialisation
+
+
+   2.   const result = [];
+   3.    4.   yield { type: "start", arr: [...arr], result: [...result] };
+
+
+Avant même de commencer la boucle, on envoie une première étape :
+   * type: "start"
+   * arr = copie du tableau d’origine
+   * result = tableau vide
+C’est l’état initial de l’algorithme.
+🚀Avec cette valeur, une interface affichera : 
+  
+
+🪛Boucle principale
+
+
+   6. for (let i = 0; i < arr.length; i++) {
+   7.   const value = arr[i];
+
+
+On parcourt chaque élément du tableau.
+🪛Étape “info” : annoncer ce qu’on traite
+
+
+   9. yield {
+   10.   type: "info",
+   11.   message: `i = ${i}, valeur = ${value}`,
+   12.   arr: [...arr],
+   13.   result: [...result],
+   14.   i,
+   15. };
+
+
+🛟On dit à l’interface :
+   * “Nous sommes à l’indice i”
+   * “Nous regardons la valeur value”
+   * “Voici l’état actuel des tableaux”
+C’est une étape pédagogique : on montre ce que l’algorithme observe.
+🚨Avec cette valeur, une interface affichera : 
+  🪛Étape “compare” : vérifier si la valeur existe déjà
+
+
+   17. const exists = result.includes(value);
+   18.    19. yield {
+   20.   type: "compare",
+   21.   message: exists
+   22.     ? `${value} existe déjà dans result → ignoré`
+   23.     : `${value} n'existe pas → ajouté`,
+   24.   arr: [...arr],
+   25.   result: [...result],
+   26.   i,
+   27. };
+
+
+🛟On fournit
+   * le résultat du test includes
+   * un message explicatif
+   * l’état actuel
+C’est l’étape où l’algorithme prend une décision.
+🚨Avec cette valeur, une interface affichera : 
+  
+
+ou 
+  
+
+🪛Étape "add" : ajouter la valeur si elle n’existe pas
+
+
+   29. if (!exists) {
+   30.   result.push(value);
+   31.    32.   yield {
+   33.     type: "add",
+   34.     message: `${value} ajouté à result`,
+   35.     arr: [...arr],
+   36.     result: [...result],
+   37.     i,
+   38.   };
+   39. }
+
+
+🛟 Si la valeur est nouvelle :
+   * On l'ajoute à result
+   * On envoi une étape “add”
+   * On montre le tableau mis à jour
+C’est l’étape où l’algorithme agit.
+🚨Avec cette valeur, une interface affichera : 
+  
+
+🪛Étape finale
+
+
+   42. yield {
+   43.   type: "end",
+   44.   message: "Fin de l'algorithme",
+   45.   arr: [...arr],
+   46.   result: [...result],
+   47. };
+
+
+🛟On fournit :
+   * le résultat final
+   * un message de fin
+   * l’état complet
+C’est la conclusion de la séquence.
+🚨Avec cette valeur, une interface affichera : 
+  
+
+
+
+🚀Reste à examiner comment prendre les images une par une. Autrement dit comment lancer le code de chaque field pour prendre une image 📷!
+📷Comment faire avancer l'algo ?
+Un bouton    permet à l'utilisateur d'avancer l’algorithme d’un pas en consommant une étape du générateur. C'est comme si on prenait une 🖼️photo en appuyant sur le bouton de l'appareil photo ! 
+
+
+La mise en place est assurée par des écouteurs sur des balises boutons.
+
+
+Résumé du code
+btnNext.addEventListener("click", () => {
+          const step = iterator.next();
+  if (step.done) return;
+const s = step.value;
+switch (s.type) {
+                    case "info": action
+                    …
+
+
+Vous trouverez le détail du code    : https://github.com/dupontdenis/uniqueNewPlace/blob/d36a2067bfa158cce0da569503564c2ad006f298/app.mjs#L32-L65
+Explications
+
+
+🛟À chaque clic sur le bouton   
+🪛On demande la prochaine étape : 
+const step = iterator.next();
+
+
+🪛Si l’algorithme est terminé, on arrête
+if (step.done) return;
+
+
+🪛On récupère l’étape
+const s = step.value;
+
+
+🪛On affiche l’étape selon son type
+   * info → message d’information
+   * compare → comparaison
+   * add → ajout dans le résultat
+   * end → fin de l’algorithme
+
+
+EOF
+________________
+[1] Notez le * ( syntaxe pour définir un générateur )
+[2] Notez le * ( syntaxe pour définir un générateur )

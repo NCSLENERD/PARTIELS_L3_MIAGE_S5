@@ -1,0 +1,32 @@
+# Entrainement au DS : API
+2026-11-16 ['https://dupontl3.blogspot.com/2026/11/entrainement-au-ds-api.html']
+
+
+Rappels des cours étudiés API Django
+
+ API avec Django 
+API Django   : intro
+Préparer le projet Django
+API Django : Partie 2
+Construire l'API
+API Django : partie 3
+Consommer l'API
+API Django : partie 4
+CORS
+API Django : CORS partie 5
+En action 🍕
+API Django : multi modèle 
+
+Faire le point
+API Django : APIView aux vues génériques 
+
+
+
+LINKS:
+https://docs.google.com/document/d/1OlVS-BHeUQiyzEVJ338CWUuHqVVzXMDzRdKBVPOqhHQ/edit?usp=sharing
+https://docs.google.com/document/d/1SisinPgTk0l-gOQDLs7QYzhtza-VD09uBebymwT4ji8/edit?usp=sharing
+https://docs.google.com/document/d/1oyi1Mev0H9NhwfubKZFRtFFJvaKGZIgjGJ6gpKfL-Ao/edit?usp=sharing
+https://docs.google.com/document/d/1sMscAKRzqEQAm3Fx3MFsSymd4Tj0RLFNMjAqUZ8G1mg/edit?usp=sharing
+https://docs.google.com/document/d/1kw_w0zToGm4SMChA2rBJnvJGzzuKfrWL91nL-zplrjU/edit?usp=sharing
+https://docs.google.com/document/d/1MwW-s8Mr4gshLbPqwDxIaAOYkye25J0Ke4dbyaDDlIQ/edit?usp=sharing
+https://docs.google.com/document/d/1qOVxI5dIHXHJPgbHYv7JqsitoH-NZoq5nLvp-NRs2Tg/edit?usp=sharing

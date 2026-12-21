@@ -1,0 +1,490 @@
+﻿Sqlite3 p.
+SQLite3 ! 
+Chargement
+Pour charger le code :  SQLite Download Page
+ou vérifier son installation avec la commande
+$ sqlite3 --version
+3.44.2 2023-11-24 11:41:44 ebead0e7230cd33bcec9f95d2183069565b9e709bf745c9b5db65cc0cbf9alt1 (64-bit)
+installation via choco
+Vérifiez que vous disposez de Chocolatey (Windows) 
+PS C:\Windows\system32> choco --version
+2.3.0
+🪛Sinon, installez chocolatey 
+chocolatey 
+Lancez PowerShell ou Invite de commandes en 🚨tant qu’administrateur.  
+Recherchez Powershell puis cliquez sur Exécuter en tant qu'administrateur
+  
+
+Copiez le code suivant : 
+Set-ExecutionPolicy Bypass -Scope Process -Force; `
+[System.Net.ServicePointManager]::SecurityProtocol = `
+[System.Net.ServicePointManager]::SecurityProtocol -bor 3072; `
+iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+et lancez son exécution dans le terminal.
+
+
+Installer SQLite (ligne de commande)
+Ouvrir un terminal admin  
+1. Label: PowerShell ou Invite de commandes en 🚨tant qu’administrateur.
+🪛Installer SQLite via Chocolatey
+PS C:\Windows\system32> choco install sqlite
+2. Ensuite, vérifiez avec :
+sqlite3 --version
+
+
+Working with SQL in the Terminal
+Nous pouvons commencer par créer un fichier pour notre base de données, soit en créant manuellement un nouveau fichier, soit en exécutant touch flights.sql dans le terminal. 
+$ touch flights.sql
+Maintenant, si nous lançons la commande sqlite3 flights.sql dans le terminal, nous serons amenés à une invite SQLite où nous pourrons exécuter des commandes SQL.
+$ sqlite3 flights.sql
+SQLite version 3.44.2 2023-11-24 11:41:44 (UTF-16 console I/O)
+Enter ".help" for usage hints.
+sqlite> 
+
+
+Visualisation
+Pour visualiser vos bases et lancez des commandes vous pouvez installer DB Browser : Downloads - DB Browser for SQLite  
+Tables
+Pour commencer à utiliser SQL pour interagir avec une base de données, commençons par créer une nouvelle table. La commande de création d'une nouvelle table ressemble à ceci :
+🪛En action 
+sqlite>
+   1. CREATE TABLE flights (
+   2.     id INTEGER PRIMARY KEY AUTOINCREMENT,
+   3.     origin TEXT NOT NULL,
+   4.     destination TEXT NOT NULL,
+   5.     duration INTEGER NOT NULL
+   6. );
+
+
+Dans la commande ci-dessus, nous créons une nouvelle table que nous avons décidé d'appeler flights et nous y avons ajouté quatre colonnes :
+
+
+id : Il est souvent utile d'avoir un nombre qui nous permet d'identifier de manière unique chaque ligne d'un tableau. Ici, nous avons spécifié que id est un nombre entier et qu'il s'agit de notre clé primaire, c'est-à-dire de notre identifiant unique. Nous avons également spécifié qu'il sera AUTOINCREMENT, ce qui signifie que nous n'aurons pas à fournir un identifiant à chaque fois que nous ajouterons des données à la table, car cela se fera automatiquement.
+origin : Nous avons spécifié ici qu'il s'agira d'un champ texte, et en écrivant NOT NULL, nous avons exigé qu'il ait une valeur.
+destination : Nous avons à nouveau spécifié qu'il s'agirait d'un champ de texte et nous l'avons empêché d'être nul.
+duration : Cette valeur ne peut pas être nulle, mais cette fois-ci, elle est représentée par un nombre entier plutôt que par du texte.
+
+
+🪛Pour vérifier la présence de la table exécutez la commande  .tables
+sqlite> .tables
+
+
+Insertion
+🚀Le format général d'une instruction INSERT est le suivant :
+INSERT INTO table_name (column1, column2, ...) 
+VALUES (value1, value2, ...);
+avec
+table_name : Le nom de la table dans laquelle vous souhaitez insérer les données.
+(column1, column2, ) : Les colonnes de la table dans lesquelles les données seront insérées.
+VALUES (valeur1, valeur2, ) : Les valeurs à insérer dans les colonnes spécifiées.
+🪛Exemple : 
+INSERT INTO flights (origin) VALUES ('New York');
+Cette instruction insère une nouvelle ligne dans la table flights avec les valeurs spécifiées pour origin.
+
+
+🪛En action
+sqlite>
+   1. INSERT INTO flights (origin, destination, duration) VALUES ('New York', 'London', 415);
+   2. INSERT INTO flights (origin, destination, duration) VALUES ('Shanghai', 'Paris', 760);
+   3. INSERT INTO flights (origin, destination, duration) VALUES ('Istanbul', 'Tokyo', 700);
+   4. INSERT INTO flights (origin, destination, duration) VALUES ('New York', 'Paris', 435);
+   5. INSERT INTO flights (origin, destination, duration) VALUES ('Moscow', 'Paris', 245);
+   6. INSERT INTO flights (origin, destination, duration) VALUES ('Lima', 'New York', 455);
+
+
+Dans chacune des commandes ci-dessus, nous avons spécifié le nom de la table dans laquelle nous souhaitons insérer, puis nous avons fourni une liste des noms des colonnes sur lesquelles nous fournirons des informations, et enfin nous avons spécifié les VALUES que nous souhaitons utiliser pour remplir cette ligne dans la table, en nous assurant que les VALUES viennent dans le même ordre que notre liste de colonnes correspondante. 
+🥷Notez que nous n'avons pas besoin de fournir une valeur pour id car elle s'incrémente automatiquement.
+
+
+Select
+Une fois qu'une table a été remplie avec quelques lignes, nous voudrions probablement avoir un moyen d'accéder aux données de cette table. 
+
+
+🚀Le format général d'une instruction SQL SELECT est le suivant :
+SELECT column1, column2, column3, ...
+FROM table_name
+WHERE condition
+ORDER BY column1, column2, ... ASC|DESC;
+avec
+column1, ... : les colonnes que vous souhaitez récupérer.
+table_name : le nom de la table à partir de laquelle les données doivent être extraites.
+WHERE condition : (Facultatif) Une condition pour filtrer les lignes.
+ORDER BY column1,  ... ASC|DESC : (Facultatif) Spécifie l'ordre des résultats.
+
+
+Dans notre cas, la requête SELECT la plus simple pour notre table flights est
+sqlite> SELECT * FROM flights; Ne pas oublier le ";"
+
+
+Visualisation
+Dans visualStudio code
+Bouton de droite sur le fichier, puis Open With…
+  
+
+Recherchez SQLite Viewer
+  
+
+Dans DB Browser
+Lancez le logiciel DB Browser et cliquez l'onglet   "Ouvrir une base de données" puis "parcourir les données"
+  
+
+Dans sqlite, on peut améliorer l'affichage avec ces deux commandes (notez le .)
+sqlite> .mode columns
+sqlite> .headers yes
+sqlite> SELECT * FROM flights; 
+On voit apparaître les noms des colonnes sous forme d'en-tête ! 
+  
+
+
+
+Il se peut cependant que nous n'ayons pas besoin de toutes les colonnes de la base de données, mais seulement de l'origine et de la destination. Pour accéder à ces colonnes uniquement, nous pouvons remplacer les * par les noms des colonnes auxquelles nous souhaitons accéder. La requête suivante renvoie toutes les origines et les destinations.
+🪛Exécutez la commande : 
+sqlite>SELECT origin, destination FROM flights;
+Visualisation
+Nous pourrons également lancer la commande dans l'outil DB browser. Cliquez sur l'onglet "Exécuter le SQL".
+  
+
+WHERE
+WHERE est une condition pour filtrer les lignes. 
+Voici quelques conditions courantes que vous pouvez utiliser dans la clause WHERE :
+Equality: column = value
+Inequality: column != value ou column <> value
+
+
+
+
+Greater than / Less than: column > value, column < value, column >= value, column <= value
+BETWEEN: column BETWEEN value1 AND value2
+IN: column IN (value1, value2, value3, ...)
+LIKE (for pattern matching): column LIKE 'pattern'
+IS NULL / IS NOT NULL: column IS NULL, column IS NOT NULL
+AND / OR (for combining conditions): condition1 AND condition2, condition1 OR condition2
+NOT (for negating a condition): NOT condition
+
+
+🪛Je vous laisse tester les commandes suivantes  !
+SELECT * FROM flights WHERE id = 3;
+SELECT * FROM flights WHERE origin = 'New York';
+SELECT * FROM flights WHERE duration > 500;
+SELECT * FROM flights WHERE duration > 500 AND destination = 'Paris';
+SELECT * FROM flights WHERE duration > 500 OR destination = 'Paris';
+SELECT * FROM flights WHERE origin IN ('New York', 'Lima');
+SELECT * FROM flights WHERE origin LIKE '%a%';
+%a% indique contient la lettre a.
+
+
+Visualisation
+Vérifiez par exemple la commande SELECT * FROM flights WHERE origin = 'New York'; dans l'outil de visualisation
+  
+
+
+
+Update
+Nous avons vu comment ajouter et rechercher des tables, mais nous pouvons aussi vouloir mettre à jour des lignes d'une table qui existe déjà. Pour ce faire, nous utilisons la commande UPDATE, comme indiqué ci-dessous. 
+UPDATE flights
+    SET duration = 430
+    WHERE origin = "New York"
+    AND destination = "London";
+La commande recherche tous les vols qui vont de New York à Londres, puis fixe leur durée à 430.
+Delete
+Nous pourrions également vouloir supprimer des lignes de notre base de données, ce que nous pouvons faire à l'aide de la commande DELETE. Le code suivant supprime tous les vols qui atterrissent à Tokyo :
+
+
+DELETE FROM flights WHERE destination = "Tokyo";
+Joining tables
+Jusqu'à présent, nous n'avons travaillé qu'avec une seule table à la fois, mais dans la pratique, de nombreuses bases de données sont constituées d'un certain nombre de tables qui sont toutes liées les unes aux autres d'une manière ou d'une autre. Dans notre exemple des vols, imaginons que nous voulions également ajouter un code d'aéroport à celui de la ville. Compte tenu de la structure actuelle de notre tableau, nous devrions ajouter deux colonnes supplémentaires pour chaque ligne. Nous répéterions également des informations, car nous devrions écrire à plusieurs endroits que la ville X est associée au code Y.
+
+
+Pour résoudre ce problème, nous pouvons décider d'avoir un tableau qui répertorie les vols et un autre qui répertorie les aéroports.
+
+
+La deuxième table pourrait ressembler à ceci :
+-- Create the airports table
+CREATE TABLE airports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL,
+    city TEXT NOT NULL
+);
+
+
+Nous pouvons ajouter des valeurs :[1]
+-- Insert values into the airports table
+INSERT INTO airports (code, city) VALUES ('JFK', 'New York');
+INSERT INTO airports (code, city) VALUES ('LAX', 'Los Angeles');
+INSERT INTO airports (code, city) VALUES ('ORD', 'Chicago');
+INSERT INTO airports (code, city) VALUES ('ATL', 'Atlanta');
+INSERT INTO airports (code, city) VALUES ('CDG', 'Paris');
+INSERT INTO airports (code, city) VALUES ('HND', 'Tokyo');
+
+
+
+
+Création d'une table intermédiaire ! 
+Notez qu'il faudra peut-être supprimer la table flights
+
+
+DROP TABLE flights;
+
+
+Pour modifier les valeurs ! 
+sqlite> DELETE FROM flights;                              
+sqlite> DELETE FROM sqlite_sequence WHERE name='flights'; 
+Puis insérez de nouveau.
+
+
+
+
+Maintenant que nous disposons d'une table associant les codes et les villes, plutôt que de stocker un nom de ville entier dans notre table des vols, nous économiserons de l'espace de stockage si nous pouvons simplement enregistrer l'identifiant de l'aéroport en question. 
+Nous devons donc réécrire la table des vols en conséquence. 
+Puisque nous utilisons la colonne id de la table des aéroports pour remplir origin_id et destination_id, nous appelons ces valeurs des clés étrangères.
+
+
+-- Create the flights table with origin_id and destination_id
+CREATE TABLE flights (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    origin_id INTEGER NOT NULL,
+    destination_id INTEGER NOT NULL,
+    duration INTEGER NOT NULL,
+    FOREIGN KEY (origin_id) REFERENCES airports(id),
+    FOREIGN KEY (destination_id) REFERENCES airports(id)
+);
+
+
+
+
+Nous pouvons ajouter des vols ! 
+-- Insert values into the flights table
+INSERT INTO flights (origin_id, destination_id, duration) VALUES (1, 5, 415); -- New York to Paris
+INSERT INTO flights (origin_id, destination_id, duration) VALUES (2, 4, 760); -- Los Angeles to Atlanta
+INSERT INTO flights (origin_id, destination_id, duration) VALUES (3, 6, 700); -- Chicago to Tokyo
+INSERT INTO flights (origin_id, destination_id, duration) VALUES (1, 4, 435); -- New York to Atlanta
+INSERT INTO flights (origin_id, destination_id, duration) VALUES (5, 4, 245); -- Paris to Atlanta
+INSERT INTO flights (origin_id, destination_id, duration) VALUES (6, 1, 455); -- Tokyo to New York
+
+
+  
+
+Outre les vols et les aéroports, une compagnie aérienne peut également vouloir stocker des données sur ses passagers, comme le vol sur lequel chaque passager sera embarqué. Grâce à la puissance des bases de données relationnelles, nous pouvons ajouter une autre table qui stocke les noms et prénoms, ainsi qu'une clé étrangère représentant le vol sur lequel ils se trouvent
+-- Create the people table
+CREATE TABLE people (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    first_name TEXT NOT NULL,
+    last_name TEXT NOT NULL
+);
+
+
+Insertions de valeurs
+-- Insert example values into the people table
+INSERT INTO people (first_name, last_name) VALUES ('John', 'Doe');
+INSERT INTO people (first_name, last_name) VALUES ('Jane', 'Doe');
+INSERT INTO people (first_name, last_name) VALUES ('Alice', 'Smith');
+INSERT INTO people (first_name, last_name) VALUES ('Bob', 'Brown');
+INSERT INTO people (first_name, last_name) VALUES ('Charlie', 'Davis');
+
+
+Nous pouvons donc créer une nouvel table
+-- Create the passengers table
+CREATE TABLE passengers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    person_id INTEGER NOT NULL,
+    flight_id INTEGER NOT NULL,
+    FOREIGN KEY (person_id) REFERENCES people(id),
+    FOREIGN KEY (flight_id) REFERENCES flights(id)
+);
+
+
+puis insérer des valeurs.
+-- Insert example values into the passengers table
+INSERT INTO passengers (person_id, flight_id) VALUES (1, 1); -- John Doe on flight 1
+INSERT INTO passengers (person_id, flight_id) VALUES (2, 1); -- Jane Doe on flight 1
+INSERT INTO passengers (person_id, flight_id) VALUES (3, 1); -- Alice Smith on flight 1
+INSERT INTO passengers (person_id, flight_id) VALUES (4, 2); -- Bob Brown on flight 2
+INSERT INTO passengers (person_id, flight_id) VALUES (5, 3); -- Charlie Davis on flight 3
+ Cinq personnes sont sur des vols !
+Jointure
+Bien que nos données soient désormais stockées de manière plus efficace, il semble qu'il soit plus difficile de les interroger. Heureusement, SQL dispose d'une requête JOIN qui permet de combiner deux tables pour les besoins d'une autre requête.
+
+
+-- Join to find origin, destination, and first name of each passenger's trip
+SELECT
+    people.first_name,
+    origin_airport.city AS origin,
+    destination_airport.city AS destination
+FROM
+    passengers
+JOIN
+    people ON passengers.person_id = people.id
+JOIN
+    flights ON passengers.flight_id = flights.id
+JOIN
+    airports AS origin_airport ON flights.origin_id = origin_airport.id
+JOIN
+    airports AS destination_airport ON flights.destination_id = destination_airport.id;
+
+
+
+
+
+
+Code
+Toutes les commandes que nous avons vues peuvent être regroupées dans un fichier pour être exécutées.
+🪛Créez un fichier flights.sql dans la console.
+➕Copiez et collez le code suivant :
+   1. .headers on
+   2. .mode column
+   3. -- Create the airports table
+   4. CREATE TABLE airports (
+   5.     id INTEGER PRIMARY KEY AUTOINCREMENT,
+   6.     code TEXT NOT NULL,
+   7.     city TEXT NOT NULL
+   8. );
+   9.    10. -- Insert values into the airports table
+   11. INSERT INTO airports (code, city) VALUES ('JFK', 'New York');
+   12. INSERT INTO airports (code, city) VALUES ('LAX', 'Los Angeles');
+   13. INSERT INTO airports (code, city) VALUES ('ORD', 'Chicago');
+   14. INSERT INTO airports (code, city) VALUES ('ATL', 'Atlanta');
+   15. INSERT INTO airports (code, city) VALUES ('CDG', 'Paris');
+   16. INSERT INTO airports (code, city) VALUES ('HND', 'Tokyo');
+   17.    18. -- Create the flights table with origin_id and destination_id
+   19. CREATE TABLE flights (
+   20.     id INTEGER PRIMARY KEY AUTOINCREMENT,
+   21.     origin_id INTEGER NOT NULL,
+   22.     destination_id INTEGER NOT NULL,
+   23.     duration INTEGER NOT NULL,
+   24.     FOREIGN KEY (origin_id) REFERENCES airports(id),
+   25.     FOREIGN KEY (destination_id) REFERENCES airports(id)
+   26. );
+   27.    28. -- Insert values into the flights table
+   29. INSERT INTO flights (origin_id, destination_id, duration) VALUES (1, 5, 415); -- New York to Paris
+   30. INSERT INTO flights (origin_id, destination_id, duration) VALUES (2, 4, 760); -- Los Angeles to Atlanta
+   31. INSERT INTO flights (origin_id, destination_id, duration) VALUES (3, 6, 700); -- Chicago to Tokyo
+   32. INSERT INTO flights (origin_id, destination_id, duration) VALUES (1, 4, 435); -- New York to Atlanta
+   33. INSERT INTO flights (origin_id, destination_id, duration) VALUES (5, 4, 245); -- Paris to Atlanta
+   34. INSERT INTO flights (origin_id, destination_id, duration) VALUES (6, 1, 455); -- Tokyo to New York
+   35.    36. -- Create the people table
+   37. CREATE TABLE people (
+   38.     id INTEGER PRIMARY KEY AUTOINCREMENT,
+   39.     first_name TEXT NOT NULL,
+   40.     last_name TEXT NOT NULL
+   41. );
+   42.    43. -- Insert example values into the people table
+   44. INSERT INTO people (first_name, last_name) VALUES ('John', 'Doe');
+   45. INSERT INTO people (first_name, last_name) VALUES ('Jane', 'Doe');
+   46. INSERT INTO people (first_name, last_name) VALUES ('Alice', 'Smith');
+   47. INSERT INTO people (first_name, last_name) VALUES ('Bob', 'Brown');
+   48. INSERT INTO people (first_name, last_name) VALUES ('Charlie', 'Davis');
+   49.    50. -- Create the passengers table
+   51. CREATE TABLE passengers (
+   52.     id INTEGER PRIMARY KEY AUTOINCREMENT,
+   53.     person_id INTEGER NOT NULL,
+   54.     flight_id INTEGER NOT NULL,
+   55.     FOREIGN KEY (person_id) REFERENCES people(id),
+   56.     FOREIGN KEY (flight_id) REFERENCES flights(id)
+   57. );
+   58.    59. -- Insert example values into the passengers table
+   60. INSERT INTO passengers (person_id, flight_id) VALUES (1, 1); -- John Doe on flight 1
+   61. INSERT INTO passengers (person_id, flight_id) VALUES (2, 1); -- Jane Doe on flight 1
+   62. INSERT INTO passengers (person_id, flight_id) VALUES (3, 1); -- Alice Smith on flight 1
+   63. INSERT INTO passengers (person_id, flight_id) VALUES (4, 2); -- Bob Brown on flight 2
+   64. INSERT INTO passengers (person_id, flight_id) VALUES (5, 3); -- Charlie Davis on flight 3
+   65.    66. -- Queries
+   67. SELECT * FROM flights WHERE duration > 500;
+   68. SELECT * FROM flights WHERE duration > 500 AND destination_id = 4; -- Paris
+   69. SELECT * FROM flights WHERE duration > 500 OR destination_id = 4; -- Paris
+   70. SELECT * FROM flights WHERE origin_id IN (1, 6); -- New York, Tokyo
+   71. SELECT * FROM flights WHERE origin_id IN (SELECT id FROM airports WHERE city LIKE '%a%');
+   72.    73. -- Update
+   74. UPDATE flights SET duration = 430 WHERE origin_id = 1 AND destination_id = 5; -- New York to Paris
+   75.    76. -- Delete
+   77. DELETE FROM flights WHERE destination_id = 6; -- Tokyo
+   78.    79. -- Join to find origin, destination, and first name of each passenger's trip
+   80. SELECT 
+   81.     people.first_name, 
+   82.     origin_airport.city AS[2] origin, 
+   83.     destination_airport.city AS destination
+   84. FROM 
+   85.     passengers
+   86. JOIN 
+   87.     people ON passengers.person_id = people.id
+   88. JOIN 
+   89.     flights ON passengers.flight_id = flights.id
+   90. JOIN 
+   91.     airports AS origin_airport ON flights.origin_id = origin_airport.id
+   92. JOIN 
+   93.     airports AS destination_airport ON flights.destination_id = destination_airport.id;
+Vous pouvez maintenant exécuter le fichier avec la commande : 
+ sqlite3 flights.db < flights.sql
+  
+________________
+
+
+
+EOF
+________________
+🛟JOIN
+Syntaxe
+SELECT         = ce que je veux afficher
+FROM                = table de départ  
+JOIN                = j’ajoute une autre table parce qu’il me manque des infos  
+ON                = comment les deux tables se relient  
+
+
+🛟 JOIN L'idée est la suivante : 
+Nous voudrions ajouter à la ville (origin et destination) l'information de l'aéroport (Il y a plusieurs aéroports à New-york). Pour Paris on aurait deux aéroports CDG (Charles de Gaulle) et ORL (Orly)
+  
+
+Nous pourrions ajouter des colonnes (orign_code, destination_code), comme le montre le tableau suivant : 
+  
+
+Dans le tableau, on ajoute pour New York  "JFK", pour London "LHR" … 
+
+
+🚨Ajouter des colonnes est valide mais la taille des tableaux explose avec des informations redondantes (on note plusieurs fois New York associé à JFK).
+
+
+🛟Il est préférable de séparer les tables en ajoutant des références les unes aux autres.
+
+
+🚀Reprenons notre exemple et commençons par définir la table airports.
+table airports🛬
+  
+
+🥷🏼On définit la table Flights, en remplaçant les noms des villes par une référence. 
+Ainsi origin_id et destination_id sont des références au id=1 de la table airports.
+✈️table flights
+  
+
+
+
+🎯 Objectif des jointures ! 
+🚀Afficher les vols avec le nom de l’aéroport de départ ! 
+🥷🏼La table flights ne contient pas le nom de l’aéroport. Elle contient seulement origin_id  c’est‑à‑dire des numéros. 
+Ces numéros correspondent à des lignes dans airports, qui elle contient :
+   * id, code, city
+Donc :
+   * flights a l’ID
+   * airports a l’information
+➡️ Pour afficher le nom de l’aéroport, il faut aller chercher l’info dans une autre table.
+Il faut donc relier des tables. Et pour 
+relier les deux tables, on utilise JOIN.
+🛟En action
+SELECT airports.city
+FROM flights
+JOIN airports ON flights.origin_id = airports.id;
+
+
+
+
+
+
+
+
+________________
+[1] Si nous avons déjà créer des airports, voici comment tout supprimer
+sqlite> DELETE FROM airports;
+sqlite> DELETE FROM sqlite_sequence WHERE name='airports'; 
+
+
+[2] En SQL, le mot-clé AS est utilisé pour créer un alias. Un alias est un nom temporaire donné à une table ou à une colonne pour les besoins d'une requête SQL particulière. Il rend la sortie de la requête plus lisible et plus facile à comprendre. 
+   * origin_airport.city AS origin renomme la colonne city de la table origin_airport en origin dans le jeu de résultats.
+   * destination_airport.city AS destination renomme la colonne ville de la table destination_airport en destination dans le jeu de résultats.

@@ -1,0 +1,503 @@
+﻿Django : task generic p. 
+Tutoriel Django : créer une application de gestion des tâches (ToDo)
+voir vanilla ToDo[1] ! 
+Creation
+	Liste des tâches
+	Détails
+	  
+
+	  
+
+	  
+
+	Ce projet permet de créer une application web avec Django et Bootstrap pour gérer une liste de tâches. L'application propose quatre fonctionnalités principales : créer une tâche, afficher la liste des tâches, consulter les détails d'une tâche, modifier et supprimer une tâche.
+
+
+Créer un environnement virtuel .venv
+Dans un terminal PowerShell, exécute : 
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+Explications :
+* py : lance Python sur Windows.
+* -m venv : demande à Python de créer un environnement virtuel.
+* .venv : nom du dossier qui contiendra cet environnement.
+* Activate.ps1 : active l'environnement virtuel dans PowerShell.
+L'environnement virtuel permet d'isoler les bibliothèques du projet des autres projets Python installés sur ton ordinateur.
+Une fois activé, le terminal affiche généralement (.venv) au début de la ligne.
+Si PowerShell bloque l'activation à cause de la politique d'exécution, il faudra adapter cette politique ou utiliser un autre terminal compatible.
+
+
+** Install Django/bootstrap** 
+ pip install django django-bootstrap5
+Voici quelques explications : 
+* pip est l'outil qui installe les bibliothèques Python.
+* django est le framework utilisé pour construire l'application web.
+* django-bootstrap5  permet d'intégrer Bootstrap 4 dans les templates Django, notamment pour mettre en forme les formulaires.
+Django gère les modèles de données, les URL, les vues et les interactions avec la base de données. Bootstrap facilite la création d'une interface visuelle agréable.
+Pour vérifier l'installation de Django : Sous powershell
+python -m django --version
+** Create a new Django project**
+  django-admin startproject taskproject
+
+
+**Navigate to the project directory**:
+   cd .\taskproject\
+La première commande crée le projet Django nommé taskproject. La seconde permet d'entrer dans son dossier.
+Le projet a la structure suivante:taskproject/
+│
+├── manage.py
+│
+└── taskproject/
+    ├── __init__.py
+    ├── settings.py
+    ├── urls.py
+    ├── asgi.py
+    └── wsgi.py
+
+
+Vous avez les fichiers suivants : 
+* manage.py : permet d'exécuter les commandes d'administration de Django.
+* settings.py : contient les paramètres du projet, comme les applications installées et la configuration de la base de données.
+* urls.py : définit les URL principales du site.
+* asgi.py et wsgi.py : servent de points d'entrée pour le déploiement du projet.
+
+
+** Create a new Django app**
+Dans le dossier qui contient manage.py, exécutez la commande
+python manage.py startapp task
+Cette commande crée une application appelée task.
+La différence entre un projet et une application est importante :
+Le projet taskproject regroupe la configuration générale du site.
+Tandisque, l'application task contient les fonctionnalités de gestion des tâches.
+
+
+La structure du projet devient alors :
+taskproject/
+├── manage.py
+├── taskproject/
+│   ├── settings.py
+│   └── urls.py
+└── task/
+    ├── admin.py
+    ├── apps.py
+    ├── models.py
+    ├── tests.py
+    ├── views.py
+    └── migrations/
+
+
+ 5. Configurer l'application
+5.1. Modifier settings.py
+Ouvre le fichier    filepath: taskproject\taskproject\settings.py
+  
+settings.py
+1. INSTALLED_APPS = [
+2.  
+3. …
+4.     'django.contrib.admin',
+5.    'task',
+6.    'django_bootstrap5',
+7.  ]
+Les applications django.contrib... sont les composants intégrés de Django : administration, authentification, sessions, etc.
+'task' ou task.config. déclare notre application de gestion des tâches.
+'bootstrap5' active les fonctionnalités du paquet django-bootstrap5 dans les templates.
+
+
+Django doit connaître l'application pour charger ses modèles, ses migrations et ses autres composants.
+5.2.   Configurer les URL principales
+Dans    taskproject\taskproject\urls.py ajoutez
+  
+urls.py
+1. from django.contrib import admin
+2. from django.urls import include, path
+3. 4. urlpatterns = [
+5.     path('admin/', admin.site.urls),
+6.     path('', include('task.urls')),
+7. ]
+path() associe une adresse URL à une vue ou à un ensemble d'URL.
+admin.site.urls donne accès à l'administration Django.
+Et include('task.urls') délègue à l'application task la gestion des URL commençant ici par la racine du site.
+
+
+Par conséquent, lorsque l'utilisateur visite http://127.0.0.1:8000/, Django consulte les routes définies dans task/urls.py.
+6. Créer le modèle Task
+** Model     
+Ajoutez à    myproject\task\models.py
+1. from django.db import models
+2. 3. # Create your models here.
+4. class Task(models.Model):
+5.     title = models.CharField(max_length=200)
+6.     description = models.TextField(max_length=1000, blank=True)
+7.     completed = models.BooleanField(default=False)
+8. 9.     def __str__(self):
+10.         return self.title
+ 
+
+
+Champ
+	Type
+	Rôle
+	title
+	CharField
+	Stocke le titre, limité à 200 caractères.
+	description
+	TextField
+	Stocke une description de 1 000 caractères maximum.
+	completed
+	BooleanField
+	Indique si la tâche est terminée.
+	En détails : 
+
+
+* max_length=200 limite la longueur du titre.
+* blank=True autorise un champ vide lors de la validation d'un formulaire Django.
+* default=False signifie qu'une nouvelle tâche est considérée comme non terminée par défaut.
+* __str__() renvoie le titre de la tâche lorsqu'un objet est affiché sous forme de texte, par exemple dans l'administration Django.
+
+
+Attention : notre template task_detail.html affiche task.due_date, mais le modèle fourni ne contient pas de champ due_date. Cette valeur restera donc vide tant que nous n'ajouterons pas ce champ au modèle.
+7. Créer et appliquer les migrations
+Dans le terminal, toujours à l'emplacement de manage.py lancez les commandes
+** Migrations**
+    python manage.py makemigrations task
+    python manage.py migrate
+
+
+makemigrations task analyse les modifications du modèle et génère un fichier de migration.
+
+
+migrate applique les migrations à la base de données.
+
+
+Les migrations permettent de traduire la structure définie dans models.py en tables et en colonnes dans la base de données.
+Par défaut, Django utilise SQLite pour un nouveau projet.
+Par exemple, le modèle Task donnera une table contenant des colonnes correspondant à l'identifiant, au titre, à la description et à l'état de chaque tâche.
+Il faut généralement relancer makemigrations puis migrate chaque fois que tu modifies la structure d'un modèle.
+
+
+ainsi pour le modèle 
+1. class Task(models.Model):
+2.     title = models.CharField(max_length=200)
+3.     description = models.TextField(max_length=1000, blank=True)
+4.     completed = models.BooleanField(default=False)
+5.     due_date = models.DateField(
+6.         null=True,
+7.         blank=True,
+8.         verbose_name="Date limite"
+9.     )
+10. 11.     def __str__(self):
+12.         return self.title
+Avec
+* models.DateField : stocke une date, par exemple le 25/10/2026.
+* null=True : autorise une valeur NULL dans la base de données.
+* blank=True : permet de laisser le champ vide dans le formulaire.
+* verbose_name="Date limite" : définit le libellé du champ, notamment dans les formulaires Django.
+
+
+Appliquer les migrations
+Après avoir enregistré le fichier models.py, exécutez de nouveau les commandes dans le terminal, à l'emplacement de manage.py :
+python manage.py makemigrations task
+python manage.py migrate
+Ces commandes mettent à jour la structure de la base de données pour ajouter le champ due_date. Les tâches existantes pourront conserver une date limite vide.
+
+
+**Create a URL  routes**:
+Créez le fichier  myproject\task\urls.py
+1. from django.urls import path
+2. from . import views
+3. 4. app_name='task'
+5. 6. urlpatterns = [
+7.     path('', views.TaskListView.as_view(), name='task-list'),
+8.     path('create/', views.TaskCreateView.as_view(), name='task-create'),
+9.     path('update/<int:pk>/', views.TaskUpdateView.as_view(), name='task-update'),
+10.     path('delete/<int:pk>/', views.TaskDeleteView.as_view(), name='task-delete'),
+11.     path('detail/<int:pk>/', views.TaskDetailView.as_view(), name='task-detail'),
+12. ]
+les routes sont donc
+URL
+	Fonction
+	/
+	Affiche la liste des tâches.
+	/create/
+	Affiche le formulaire de création.
+	/update/1/
+	Modifie la tâche dont l'identifiant est 1.
+	/delete/1/
+	Demande la confirmation de suppression de la tâche 1.
+	/detail/1/
+	Affiche les détails de la tâche 1.
+	
+
+Ainsi dans la route  
+path('detail/<int:pk>/', views.TaskDetailView.as_view(), name='task-detail')
+* <int:pk> représente un nombre entier transmis à la vue.
+* pk correspond à la clé primaire, généralement l'identifiant de la tâche.
+* as_view() permet d'utiliser une vue basée sur une classe.
+* name='task-detail' donne un nom à la route afin de pouvoir la référencer dans les templates.
+
+
+app_name = 'task' définit un espace de noms. Cela permet d'utiliser des références comme {% url 'task:task-detail' pk=task.id %} sans coder directement les URL dans les templates.
+**   Create views**
+Les vues font le lien entre les requêtes du navigateur, les données et les templates HTML.
+Django fournit ici des vues génériques : elles évitent d'écrire manuellement une grande partie du code nécessaire pour afficher, créer, modifier ou supprimer des objets.
+Ajoutez à    taskproject\task\views.py le code :
+1. from django.shortcuts import render
+2. from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+3. from .models import Task
+4. from .forms import TaskCreateForm
+5. from django.urls import reverse_lazy
+6. 7. 8. class TaskListView(ListView):
+9.     model = Task
+10. 11. class TaskCreateView(CreateView):
+12.     model = Task
+13.     form_class = TaskCreateForm
+14.     success_url = reverse_lazy('task:task-list')
+15. 16. class TaskDetailView(DetailView):
+17.     model = Task
+18.     fields = ['title', 'completed']
+19.     success_url = reverse_lazy('task:task-list')
+20.     
+21. class TaskUpdateView(UpdateView):
+22.     model = Task
+23.     form_class = TaskCreateForm
+24.     success_url = reverse_lazy('task:task-list')
+25. 26. class TaskDeleteView(DeleteView):
+27.     model = Task
+28.     success_url = reverse_lazy('task:task-list')
+
+
+La classe TaskListView
+class TaskListView(ListView):
+    model = Task
+Cette vue récupère les tâches et les transmet au template task_list.html.
+
+
+Par défaut, une vue ListView utilise le nom de contexte task_list, ce qui correspond à la boucle présente dans ton template.
+
+
+La classe TaskCreateView
+class TaskCreateView(CreateView):
+    model = Task
+    form_class = TaskCreateForm
+    success_url = reverse_lazy('task:task-list')
+
+
+Cette vue affiche le formulaire, valide les données envoyées et enregistre la nouvelle tâche si elles sont correctes.
+Après une création réussie, success_url redirige l'utilisateur vers la liste des tâches.
+
+
+La classe TaskDetailView
+class TaskDetailView(DetailView):
+    model = Task
+Cette vue récupère une tâche à partir de son identifiant et transmet l'objet au template task_detail.html.
+
+
+La classe TaskUpdateView
+Cette vue récupère une tâche existante, préremplit le formulaire avec ses valeurs et enregistre les modifications après validation.
+
+
+La classe TaskDeleteView
+Cette vue affiche une page de confirmation et supprime l'objet après la validation du formulaire de suppression. Elle redirige ensuite vers la liste.
+
+
+reverse_lazy() permet de résoudre l'URL de destination à partir de son nom, sans avoir à coder son chemin en dur.
+
+
+Créer le formulaire dans forms.py
+** Create form **
+Créez le fichier   taskproject\task\forms.py
+1. from django import forms
+2. from .models import Task
+3. 4. class TaskCreateForm(forms.ModelForm):
+5.     class Meta:
+6.         model = Task
+7.         fields = '__all__'  # Correctly include all fields from the Task model
+Nous avons
+* forms.ModelForm permet de construire automatiquement un formulaire à partir d'un modèle Django.
+* model = Task indique que le formulaire utilise le modèle Task.
+* fields = '__all__' inclut tous les champs du modèle : title, description et completed.
+
+
+Django génère les champs du formulaire, vérifie les données envoyées et signale les erreurs de validation.
+
+
+Le même formulaire est utilisé pour créer et modifier les tâches.
+
+
+Bonne pratique : dans une application où certains champs doivent être réservés au serveur, il est préférable d'indiquer explicitement les champs autorisés, par exemple fields = ['title', 'description', 'completed']. Cela évite d'inclure involontairement de futurs champs sensibles.
+
+
+Créer les templates HTML
+Les templates définissent l'apparence de l'application. Ils utilisent le langage de templates Django pour afficher les données et générer des liens dynamiques.
+Conventions des fichiers HTML
+Django déduit le nom du template à partir du nom du modèle et du type de vue.
+Vue générique
+	Template par défaut
+	ListView
+	task_list.html
+	DetailView
+	task_detail.html
+	CreateView
+	task_form.html
+	UpdateView
+	task_form.html
+	DeleteView
+	task_confirm_delete.html
+	
+
+Créez l'arborescence :
+task/
+└── templates/
+    └── task/
+        ├── layout.html
+        ├── task_list.html
+        ├── task_form.html
+        ├── task_detail.html
+        └── task_confirm_delete.html
+ ** Create templates **:
+L'intérêt de ce fichier est d'éviter de recopier toute la structure HTML dans chaque page. Les autres templates utilisent {% extends 'task/layout.html' %} pour hériter de cette structure.
+
+
+   - Créez  myproject\task\templates\task\layout.html
+1. <!DOCTYPE html>
+2. <html lang="en">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+6.     <title>{% block title %}Task Manager{% endblock %}</title>
+7.     {% load bootstrap5 %}
+8.     {% bootstrap_css %}
+9. </head>
+10. <body>
+11.     <div class="container">
+12.         {% block content %}{% endblock %}
+13.     </div>
+14.     {% bootstrap_javascript jquery='full' %}
+15. </body>
+16. </html>
+Conventions des variables transmises aux templates
+Vue
+	Variable disponible par défaut
+	Contenu
+	ListView
+	object_list ou task_list
+	La liste des tâches
+	DetailView
+	object ou task
+	Une tâche
+	CreateView
+	form
+	Le formulaire de création
+	UpdateView
+	form et object ou task
+	Le formulaire prérempli et la tâche
+	DeleteView
+	object ou task
+	La tâche à supprimer
+	Les noms task_list et task sont automatiquement déduits du nom du modèle Task. 
+🧑‍🎓On peut les personnaliser avec context_object_name.
+
+
+   - Créez    taskproject\task\templates\task\task_list.html
+1. {% extends 'task/layout.html' %} 
+2. {% load bootstrap5 %}
+3. {% block title %}Tasks{%endblock %} 
+4. 5. {% block content %}
+6. <h1 class="my-4">Tasks</h1>
+7. <a href="{% url 'task:task-create' %}" class="btn btn-primary mt-4">Add Task</a>
+8. <div class="list-group">
+9.   {% for task in task_list %}
+10.   <div class="list-group-item">
+11.     <h5>{{ task.title }}</h5>
+12.     <div class="btn-group" role="group">
+13.       <a href="{% url 'task:task-detail' pk=task.id %}" class="btn btn-info"
+14.         >Detail</a
+15.       >
+16.       <a href="{% url 'task:task-update' pk=task.id %}" class="btn btn-warning"
+17.         >Update</a
+18.       >
+19.       <a href="{% url 'task:task-delete' pk=task.id %}" class="btn btn-danger"
+20.         >Delete</a
+21.       >
+22.     </div>
+23.   </div>
+24.   {% endfor %}
+25. </div>
+26. {% endblock %}
+
+
+   - Créez   taskproject\task\templates\task\task_form.html
+1. {% extends 'task/layout.html' %}
+2. {% load bootstrap5 %}
+3. 4. {% block title %}{% if form.instance.pk %}Update{% else %}Create{% endif %} Task{% endblock %}
+5. 6. {% block content %}
+7. <h1 class="my-4">{% if form.instance.pk %}Update{% else %}Create{% endif %} Task</h1>
+8. <form action="{% if form.instance.pk %}{% url 'task:task-update' form.instance.pk %}{% else %}{% url 'task:task-create' %}{% endif %}" method="post">
+9.     {% csrf_token %}
+10.     {% bootstrap_form form %}
+11.     <button type="submit" class="btn btn-success">{% if form.instance.pk %}Update{% else %}Create{% endif %} Task</button>
+12. </form>
+13. <a href="{% url 'task:task-list' %}" class="btn btn-secondary mt-4">Back to Task List</a>
+14. {% endblock %}
+
+
+-Créez   taskproject\task\templates\task\task_detail.html
+
+
+1. {% extends 'task/layout.html' %}
+2. {% load bootstrap5 %}
+3. 4. {% block title %}Task Detail{% endblock %}
+5. 6. {% block content %}
+7. <h1 class="my-4">{{ task.title }}</h1>
+8. <p>{{ task.description }}</p>
+9. <p>Completed: {{ task.completed }}</p>
+10. <p>Due Date: {{ task.due_date }}</p>  <!-- Display the new field -->
+11. <a href="{% url 'task:task-list' %}" class="btn btn-secondary mt-4">Back to Task List</a>
+12. {% endblock %}
+
+
+-create   taskproject\task\templates\task\task_confirm_delete.html
+1. <!-- filepath: /C:/Users/dupon/Desktop/TaskSimple/taskproject/task/templates/task/task_confirm_delete.html -->
+2. {% extends 'task/layout.html' %}
+3. {% load bootstrap5 %}
+4. 5. {% block title %}Delete Task{% endblock %}
+6. 7. {% block content %}
+8. <h1 class="my-4">Confirm !</h1>
+9. <form action="" method="post">
+10.     {% csrf_token %}
+11.     <button type="submit" class="btn btn-danger">Delete</button>
+12.     <a href="{% url 'task:task-list' %}" class="btn btn-secondary">Cancel</a>
+13. </form>
+14. {% endblock %}
+
+
+** Add data**
+python manage.py shell
+>>>from task.models import Task
+
+
+# Create some tasks
+task1 = Task.objects.create(title="Task 1", description="Description for Task 1", completed=False)
+task2 = Task.objects.create(title="Task 2", description="Description for Task 2", completed=True)
+task3 = Task.objects.create(title="Task 3", description="Description for Task 3", completed=False)
+
+
+# Verify the tasks were created
+tasks = Task.objects.all()
+for task in tasks:
+    print(task)
+
+
+** Run the development server**:
+python manage.py runserver
+
+
+  
+
+
+
+Le dépôt GitHub du projet est disponible ici : https://github.com/dupontdenis/taskproject.git
+
+
+________________
+[1] Vanilla JS : To Do app

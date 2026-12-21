@@ -1,0 +1,11 @@
+# QCM modele 🍅🍕
+2026-11-23 ['https://dupontl3.blogspot.com/2026/11/qcm-modele.html']
+
+
+
+QCM et exercices — Rechercher et filtrer avec Django ORM
+
+
+
+LINKS:
+https://docs.google.com/document/d/1EfIORL_qT77d9hJX5Rs5l71_5H3tA0G7Tf2LjwsgANM/edit?usp=sharing

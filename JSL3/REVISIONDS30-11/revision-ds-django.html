@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révision DS Django</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, study: clear, dense, encouraging without fluff
+   IDEA the DS sheet itself: code with blanks to fill, like the prof's "--📚--" holes
+   PICTURE the 4-day plan as a ticking schedule in the green band, then live QCM and fill-in code
+   COLOUR Django green ground band, white page, basil green support, tomato red accent (pizza theme)
+   TYPE Inter Tight 700 + Inter, JetBrains Mono for code
+   LAYOUT laptop: band with title + plan rows full width, sticky nav, sections; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1813);--ink:light-dark(#10201a,#e4eee8);--soft:light-dark(#4a5d54,#a9bdb2);--dj:#0c4b33;--djd:#092e20;--leaf:light-dark(#1f8a5f,#55c796);--tom:light-dark(#c8321f,#ff7461);--panel:light-dark(#f0f6f2,#15241c);--line:light-dark(#d3e1d9,#294036);--code:#0d231a;--codeink:#e3f2e9}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:10px}
+h3{font-size:19px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--leaf)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--dj);color:#fff}
+.hero a{color:#b9f0d3}
+.hero .lead{font-size:18px;max-width:62ch;margin-top:14px;color:#dcefe4}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
+.facts span{background:var(--djd);border:1px solid #2f6b52;border-radius:6px;padding:6px 10px;font-size:14px;white-space:nowrap}
+.plan{display:grid;gap:2px;background:#2f6b52;border-radius:10px;overflow:hidden}
+.day{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);background:var(--djd)}
+.day .when{padding:16px 18px;border-right:1px solid #2f6b52}
+.day .when b{display:block;font:700 26px/1.05 "Inter Tight",sans-serif}
+.day .when small{color:#a9d6bf;font-size:14px}
+.day ul{list-style:none;margin:0;padding:10px 18px;display:grid;gap:4px}
+.day label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:4px 0}
+.day input{width:20px;height:20px;margin-top:2px;accent-color:#44b78b;flex:none}
+.day label:has(input:checked) span{text-decoration:line-through;color:#8fb9a4}
+.prog{margin-top:12px;font-size:14px;color:#cfe8da}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:6px;font-weight:500;font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--panel)}
+section{border-bottom:1px solid var(--line)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.box h3{margin-top:0}
+.box ul{margin:0;padding-left:20px}
+.box li{margin:4px 0}
+.in h3{color:var(--leaf)}.out h3{color:var(--tom)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--leaf) 16%,transparent);color:var(--leaf);white-space:nowrap}
+.tag.t2{background:color-mix(in srgb,var(--tom) 14%,transparent);color:var(--tom)}
+.scroll,pre{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+code{font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+td code,p code,li code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px}
+.box td code,.box li code{background:var(--bg)}
+pre{background:var(--code);color:var(--codeink);border-radius:10px;padding:16px 18px;margin:10px 0;font:14px/1.7 "JetBrains Mono",ui-monospace,monospace}
+pre code{background:none;border:0;padding:0;overflow-wrap:normal;white-space:pre}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 18px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--leaf)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+button[aria-pressed=true]{background:var(--dj);color:#fff;border-color:var(--dj)}
+.score{margin-left:auto;font:700 20px "Inter Tight",sans-serif;white-space:nowrap}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.q{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.q .n{font-size:13px;color:var(--soft);margin-bottom:4px}
+.q p{font-weight:600;margin-bottom:8px}
+.q pre{font-size:13px;padding:10px 12px;margin:6px 0 10px}
+.opts{display:grid;gap:6px}
+.opt{text-align:left;font-weight:500;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.4}
+.opt.txt{font-family:Inter,sans-serif;font-size:15px}
+.opt.ok{background:color-mix(in srgb,var(--leaf) 22%,var(--bg));border-color:var(--leaf)}
+.opt.ko{background:color-mix(in srgb,var(--tom) 18%,var(--bg));border-color:var(--tom)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.ex{margin-top:10px;font-size:15px;color:var(--soft);border-left:3px solid var(--leaf);padding-left:10px}
+.ex.bad{border-color:var(--tom)}
+.hole{font:14px "JetBrains Mono",monospace;background:#1b3a2d;color:#fff;border:1px solid #3f7d61;border-radius:4px;padding:1px 4px;height:26px;vertical-align:baseline}
+.hole.ok{background:#1d5c3f;border-color:#55c796}
+.hole.ko{background:#5c241c;border-color:#ff7461}
+.hole.shown{background:#3b3a1a;border-color:#e0c95a}
+.ex-card{border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:22px}
+.ex-card h3{margin-top:0}
+.res{font-weight:600;margin-left:6px}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;background:var(--panel)}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details[open] summary{margin-bottom:8px}
+.traps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;padding:0;list-style:none}
+.traps li{border-top:2px solid var(--tom);padding-top:8px}
+.traps b{display:block}
+.note{font-size:14px;color:var(--soft)}
+footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft)}
+@media(max-width:820px){.qs,.grid2,.cols,.traps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.day{grid-template-columns:minmax(0,1fr)}.day .when{border-right:0;border-bottom:1px solid #2f6b52;padding-bottom:10px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}.score{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.opt,.hole{transition:background .2s,border-color .2s}}
+</style>
+</head>
+<body>
+<header class="hero band">
+<div class="wrap">
+<h1>DS Django du lundi 30 novembre : modèles et API</h1>
+<p class="lead">D'après les deux posts « Entraînement DS » du prof (16/11), le DS porte sur l'ORM (ForeignKey, ManyToMany, requêtes) et sur l'API Django REST Framework. Le format probable : du code à trous, 10 questions, environ 30 minutes, comme ses deux DS d'entraînement.</p>
+<div class="facts"><span>Partie 1 : modèles + ORM</span><span>Partie 2 : API DRF + client fetch</span><span>Thème récurrent : 🍕 pizzas / ingrédients</span><span>Autre thème : auteurs / livres, vols / aéroports</span></div>
+<div class="plan" id="plan"></div>
+<p class="prog" id="prog"></p>
+</div>
+</header>
+<nav><div class="scroll">
+<a href="#perimetre">Périmètre</a><a href="#fiches">Fiches</a><a href="#qcm">QCM</a><a href="#trous">Code à trous</a><a href="#ecrire">À écrire</a><a href="#pieges">Pièges</a><a href="#sources">Sources</a>
+</div></nav>
+
+<section id="perimetre" class="band"><div class="wrap">
+<h2>Ce qui tombe, ce que tu peux laisser</h2>
+<p>J'ai trié les 41 posts de l'année et les 53 Google Docs du blog. Seuls ceux que le prof cite dans ses posts de préparation au DS sont gardés à gauche.</p>
+<div class="cols">
+<div class="box in"><h3>Au programme</h3><ul>
+<li>Modèles : <code>models.Model</code>, <code>CharField</code>, <code>DecimalField</code>, <code>IntegerField</code>, <code>__str__</code>, <code>unique</code>, <code>blank</code></li>
+<li>Migrations : <code>makemigrations</code> puis <code>migrate</code>, le shell</li>
+<li><code>ForeignKey</code> + <code>on_delete</code>, <code>ManyToManyField</code>, <code>related_name</code>, <code>related_query_name</code>, <code>_set</code></li>
+<li>ORM : <code>create</code>, <code>all</code>, <code>get</code>, <code>filter</code>, <code>exclude</code>, <code>order_by</code>, <code>count</code>, <code>exists</code>, <code>distinct</code>, <code>add</code></li>
+<li>Lookups : <code>__</code> à travers les relations, <code>__gt/__gte/__lt/__lte</code>, <code>__in</code>, <code>__startswith</code>, <code>__icontains</code>, <code>__isnull</code></li>
+<li>ET (filtres chaînés) et OU (<code>__in</code> + <code>distinct()</code>)</li>
+<li>API : client/serveur, HTTP (GET, POST, PUT, PATCH, DELETE), JSON, endpoint, REST</li>
+<li>DRF : <code>ModelSerializer</code>, <code>Meta</code>, serializer imbriqué, <code>many=True</code>, <code>APIView</code>, <code>Response</code>, <code>RetrieveAPIView</code>, <code>ListAPIView</code>, <code>get_queryset</code>, <code>lookup_field</code></li>
+<li>Routes : <code>path</code>, <code>&lt;int:pk&gt;</code>, <code>as_view()</code>, <code>include</code>, <code>self.kwargs</code> vs <code>query_params</code></li>
+<li>CORS (<code>django-cors-headers</code>), consommer l'API avec <code>fetch</code>, <code>response.ok</code>, <code>textContent</code></li>
+<li><span class="tag t2">probable</span> JS : remplacer des ids par les objets (<code>map</code>, <code>find</code>, <code>Object.fromEntries</code>), le « DS JS » du 21/11</li>
+</ul></div>
+<div class="box out"><h3>Hors DS (à laisser de côté ce week-end)</h3><ul>
+<li>Formulaires, <code>Form</code>, <code>ModelForm</code>, generic views HTML (CRUD avec templates), CSRF</li>
+<li>Templates, héritage de templates, Bootstrap</li>
+<li>Les projets à rendre (Django auteurs/livres, React), deadline 20/12</li>
+<li>JS de base hors API : DOM, délégation, générateurs, méthodes d'<code>Object</code>, todo, accordéon, SPA</li>
+<li>Installation Python/Django, venv, SQLite3, DB Browser</li>
+<li>Fixtures, commandes personnalisées, admin (à connaître de nom seulement)</li>
+<li>Tout ce qui date d'avant septembre 2026 : Node, Express, MongoDB, Mongoose (autres années)</li>
+</ul>
+<p class="note" style="margin-top:12px">Le tri vient des posts du prof, pas d'une annonce officielle du sujet. Si le prof a dit autre chose en cours, c'est lui qui a raison.</p></div>
+</div>
+</div></section>
+
+<section id="fiches" class="band"><div class="wrap">
+<h2>Fiches à connaître par cœur</h2>
+<div class="grid2">
+<div>
+<h3>Les deux relations</h3>
+<pre><code>class Auteur(models.Model):
+    name = models.CharField(max_length=100)
+    def __str__(self):
+        return self.name
+
+class Livre(models.Model):
+    title = models.CharField(max_length=200)
+    auteur = models.ForeignKey(          # 1 auteur → n livres
+        Auteur,
+        on_delete=models.CASCADE,        # auteur supprimé → livres supprimés
+        related_name="livres",           # auteur.livres.all()
+        related_query_name="livre",      # Auteur.objects.filter(livre__title=...)
+    )
+
+class Ingredient(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    price = models.DecimalField(max_digits=5, decimal_places=2)  # max 999.99
+
+class Pizza(models.Model):
+    name = models.CharField(max_length=50, unique=True)
+    ingredients = models.ManyToManyField(  # n ↔ n, table intermédiaire auto
+        Ingredient,
+        related_name="pizzas",             # tomate.pizzas.all()
+        blank=True,
+    )</code></pre>
+</div>
+<div>
+<h3>Nom de l'accès inverse</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Ce que tu déclares</th><th>Accès Python</th><th>Dans un filtre</th></tr></thead>
+<tbody>
+<tr><td>rien</td><td><code>auteur.livre_set.all()</code></td><td><code>livre__title</code></td></tr>
+<tr><td><code>related_name="livres"</code></td><td><code>auteur.livres.all()</code></td><td><code>livres__title</code></td></tr>
+<tr><td>+ <code>related_query_name="livre"</code></td><td><code>auteur.livres.all()</code></td><td><code>livre__title</code></td></tr>
+</tbody></table></div>
+<h3>Créer et relier</h3>
+<pre><code>orwell = Auteur.objects.create(name="George Orwell")
+Livre.objects.create(title="1984", auteur=orwell)
+orwell.livres.create(title="La Ferme des animaux")
+
+tomate = Ingredient.objects.get(name="Tomate")
+pizza = Pizza.objects.create(name="Margherita")
+pizza.ingredients.add(tomate, mozza)   # M2M : après create
+pizza.ingredients.remove(mozza)
+
+q = Question(question_text="...")      # en mémoire seulement
+q.save()                               # maintenant en base</code></pre>
+</div>
+</div>
+
+<h3>Requêtes ORM</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Besoin</th><th>Code</th><th>Renvoie</th></tr></thead>
+<tbody>
+<tr><td>Tout</td><td><code>Pizza.objects.all()</code></td><td>QuerySet</td></tr>
+<tr><td>Un seul objet</td><td><code>Pizza.objects.get(name="Reine")</code></td><td>Objet, ou erreur <code>DoesNotExist</code> / <code>MultipleObjectsReturned</code></td></tr>
+<tr><td>Filtrer</td><td><code>Ingredient.objects.filter(price__lt=2)</code></td><td>QuerySet (0, 1 ou n)</td></tr>
+<tr><td>Exclure</td><td><code>Pizza.objects.exclude(name="Reine")</code></td><td>QuerySet</td></tr>
+<tr><td>Trier</td><td><code>order_by("price")</code>, <code>order_by("-price")</code></td><td>QuerySet</td></tr>
+<tr><td>Compter, tester</td><td><code>.count()</code>, <code>.filter(...).exists()</code></td><td>int, bool</td></tr>
+<tr><td>À travers une relation</td><td><code>Pizza.objects.filter(ingredients__name="Tomate")</code></td><td>pizzas qui contiennent (au moins) la tomate</td></tr>
+<tr><td>Relation inverse</td><td><code>Ingredient.objects.filter(pizzas__name="Reine")</code></td><td>ingrédients de la Reine</td></tr>
+<tr><td>ET</td><td><code>.filter(ingredients__name="Tomate").filter(ingredients__name="Jambon")</code></td><td>les deux</td></tr>
+<tr><td>OU</td><td><code>.filter(ingredients__name__in=["Tomate","Jambon"]).distinct()</code></td><td>au moins un</td></tr>
+<tr><td>Jamais utilisé</td><td><code>Ingredient.objects.filter(pizzas__isnull=True)</code></td><td>ingrédients sans pizza</td></tr>
+<tr><td>Bonus calcul</td><td><code>Pizza.objects.annotate(total=Sum("ingredients__price"))</code></td><td>champ calculé <code>total</code></td></tr>
+</tbody></table></div>
+<p class="note">Lookups : <code>exact</code>, <code>contains</code>, <code>icontains</code>, <code>startswith</code>, <code>istartswith</code>, <code>endswith</code>, <code>gt</code>, <code>gte</code>, <code>lt</code>, <code>lte</code>, <code>in</code>, <code>isnull</code>, <code>year</code> (dates). Toujours deux underscores.</p>
+
+<div class="grid2">
+<div>
+<h3>DRF : le trajet d'une requête</h3>
+<p>Client → <b>URL</b> (urls.py) → <b>vue</b> (views.py) → <b>modèle</b> (ORM) → <b>serializer</b> → <code>Response</code> JSON → client.</p>
+<pre><code># serializers.py
+class IngredientSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Ingredient
+        fields = ["id", "name", "price"]   # ou "__all__"
+
+class PizzaSerializer(serializers.ModelSerializer):
+    # sans cette ligne : "ingredients": [1, 3]  (des ids)
+    ingredients = IngredientSerializer(many=True, read_only=True)
+    class Meta:
+        model = Pizza
+        fields = ["id", "name", "ingredients"]</code></pre>
+<pre><code># settings.py
+INSTALLED_APPS += ["rest_framework", "corsheaders", "pizzas.apps.PizzasConfig"]
+MIDDLEWARE = [..., "corsheaders.middleware.CorsMiddleware",
+              "django.middleware.common.CommonMiddleware", ...]
+CORS_ALLOWED_ORIGINS = ["http://localhost:5500"]  # ou CORS_ALLOW_ALL_ORIGINS = True</code></pre>
+</div>
+<div>
+<h3>Quatre façons d'écrire la même vue</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Vue</th><th>Tu écris</th><th>Fait pour toi</th></tr></thead>
+<tbody>
+<tr><td>fonction + <code>JsonResponse</code></td><td>recherche, dictionnaire à la main, réponse (<code>safe=False</code> pour une liste)</td><td>rien de DRF</td></tr>
+<tr><td><code>APIView</code></td><td><code>def get(self, request, pk)</code> : recherche, <code>Serializer(obj)</code>, <code>Response(s.data)</code></td><td>dispatch get/post…, request DRF, erreurs, permissions</td></tr>
+<tr><td><code>RetrieveAPIView</code></td><td><code>queryset</code> + <code>serializer_class</code> (+ <code>lookup_field</code>)</td><td>recherche par pk, 404, sérialisation</td></tr>
+<tr><td><code>ListAPIView</code></td><td><code>queryset</code> ou <code>get_queryset()</code> + <code>serializer_class</code></td><td>liste, <code>many=True</code> implicite</td></tr>
+</tbody></table></div>
+<pre><code># urls.py de l'app
+urlpatterns = [
+    path("pizzas/", PizzaListApi.as_view()),
+    path("pizzas/&lt;int:pk&gt;/", PizzaDetailApi.as_view()),
+]
+# urls.py du projet
+path("api/", include("pizzas.urls"))     # → /api/pizzas/</code></pre>
+<div class="scroll"><table>
+<thead><tr><th>URL</th><th>Dans la vue</th></tr></thead>
+<tbody>
+<tr><td><code>/pizzas/price/15/</code></td><td><code>self.kwargs["price"]</code> (ou paramètre <code>price</code> de <code>get</code>)</td></tr>
+<tr><td><code>/pizzas/?price=15</code></td><td><code>request.query_params.get("price")</code></td></tr>
+</tbody></table></div>
+</div>
+</div>
+</div></section>
+
+<section id="qcm" class="band"><div class="wrap">
+<h2>QCM</h2>
+<p>Clique une réponse : la correction et l'explication s'affichent. Les questions 🅿 sont reprises du QCM du prof (23/11), les autres viennent de ses cours.</p>
+<div class="bar" id="qbar">
+<button data-f="all" aria-pressed="true">Tout</button><button data-f="mod">Modèles</button><button data-f="orm">Requêtes ORM</button><button data-f="api">API DRF</button><button data-f="js">Client JS</button>
+<button id="qreset">Recommencer</button><span class="score" id="qscore"></span>
+</div>
+<div class="qs" id="qs"></div>
+</div></section>
+
+<section id="trous" class="band"><div class="wrap">
+<h2>Code à trous, format DS</h2>
+<p>Même format que les DS d'entraînement du prof, mais sur d'autres modèles pour vérifier que tu as compris et pas juste mémorisé. Tape, puis « Vérifier ». La casse compte, comme en Python.</p>
+<div id="holes"></div>
+</div></section>
+
+<section id="ecrire" class="band"><div class="wrap">
+<h2>À écrire en entier, sur papier</h2>
+<p>Écris d'abord sans regarder, puis ouvre le corrigé.</p>
+<div id="open"></div>
+</div></section>
+
+<section id="pieges" class="band"><div class="wrap">
+<h2>Les pièges qui coûtent des points</h2>
+<ul class="traps">
+<li><b><code>get</code> ou <code>filter</code> ?</b><code>get</code> renvoie un objet (sinon erreur), <code>filter</code> renvoie toujours un QuerySet, même vide. Pour <code>.livres.all()</code> il faut un objet, donc <code>get</code>.</li>
+<li><b>Le nom dans un filtre inverse</b>Avec seulement <code>related_name="livres"</code>, on filtre avec <code>livres__title</code>. <code>livre__title</code> ne marche que si <code>related_query_name="livre"</code>. Attention : le corrigé du DS ForeignKey du prof (Q9) écrit <code>livre__</code> alors que son modèle n'a pas de <code>related_query_name</code>.</li>
+<li><b>ET n'est pas <code>__in</code></b><code>__in</code> = OU. Pour ET en ManyToMany, on chaîne <code>.filter().filter()</code>.</li>
+<li><b><code>distinct()</code></b>Après un filtre à travers une ManyToMany (surtout <code>__in</code>), une pizza peut sortir plusieurs fois.</li>
+<li><b>M2M et <code>create</code></b><code>Pizza.objects.create(ingredients=[...])</code> ne marche pas : on crée, puis <code>pizza.ingredients.add(...)</code>.</li>
+<li><b>Deux FK vers le même modèle</b><code>origin</code> et <code>destination</code> vers <code>Airport</code> : sans <code>related_name</code> différents, Django refuse (deux <code>flight_set</code>).</li>
+<li><b><code>DecimalField</code></b><code>max_digits</code> compte tous les chiffres : <code>max_digits=5, decimal_places=2</code> → 999.99. Le « Faire le point » DRF met <code>max_digits=2</code>, ce qui limite à 0.99.</li>
+<li><b><code>many=True</code></b>Obligatoire quand tu sérialises une liste toi-même (APIView). Inutile avec <code>ListAPIView</code>. Jamais pour un seul objet.</li>
+<li><b><code>as_view()</code></b>Une vue en classe s'utilise dans <code>path</code> avec <code>.as_view()</code>, sinon erreur.</li>
+<li><b>Le prix arrive en texte</b>DRF renvoie un <code>DecimalField</code> en chaîne (<code>"0.50"</code>) : <code>Number(ingredient.price)</code> avant d'additionner en JS.</li>
+<li><b><code>fetch</code> et les 404</b>La promesse ne rejette pas sur un 404 ou un 500 : il faut tester <code>response.ok</code>.</li>
+<li><b>CORS</b>5500 et 8000 = deux origines. <code>CorsMiddleware</code> se place avant <code>CommonMiddleware</code>.</li>
+</ul>
+</div></section>
+
+<section id="sources" class="band"><div class="wrap">
+<h2>Sources du blog (dans l'ordre de révision)</h2>
+<div class="cols">
+<div><h3>Modèles</h3><ul>
+<li><a href="https://docs.google.com/document/d/1WlWpuQtcHpVhuEWwUfILoBV_1AkIhHi431glPlld3H4/edit">Cours : Django Model / shell</a></li>
+<li><a href="https://docs.google.com/document/d/1ew4veR7WVJhwOEm6_nOGLbIERe311xQ56cqprl_Dxhs/edit">Fiche mémo ForeignKey</a> · <a href="https://docs.google.com/document/d/1DvbpF2H8SSp0HgGQBLSe_Jd4qcujLjBPE6rVHY2VMJA/edit">Fiche mémo many-to-many</a></li>
+<li><a href="https://docs.google.com/document/d/1JDcBQLjpA7MNPokX66mOtnnpzYK7of8J6aAUs32XKDE/edit">DS d'entraînement ForeignKey</a> · <a href="https://docs.google.com/document/d/184VeMPZK-Lv1z_DmBXWLRWlgJvz_oUv92ibhI_waFME/edit">DS d'entraînement many-to-many</a></li>
+<li><a href="https://docs.google.com/document/d/1EfIORL_qT77d9hJX5Rs5l71_5H3tA0G7Tf2LjwsgANM/edit">QCM et exercices ORM</a> · <a href="https://docs.google.com/document/d/1vK64H_Q7dFiXE1H3aLGMf1mAffY-podLPAMRM6elEho/edit">Toutes les relations (Personne/Cours)</a></li>
+<li>TD Flight <a href="https://docs.google.com/document/d/15qzKfSaavYBnDOjANtFN4WS-ysCtID9V7guCpRBu3qM/edit">1</a>, <a href="https://docs.google.com/document/d/1RkP-BBPuJZPgul-n4mxoRIUKZ0mKfhyN-pGU8_QuC_c/edit">2</a>, <a href="https://docs.google.com/document/d/1NYb_J9cUj5zYGj31QqKU3KTdi2Mo_-c-0AycieJ9kx8/edit">3</a></li>
+</ul></div>
+<div><h3>API</h3><ul>
+<li>Cours API <a href="https://docs.google.com/document/d/1OlVS-BHeUQiyzEVJ338CWUuHqVVzXMDzRdKBVPOqhHQ/edit">1 intro</a>, <a href="https://docs.google.com/document/d/1SisinPgTk0l-gOQDLs7QYzhtza-VD09uBebymwT4ji8/edit">2 projet</a>, <a href="https://docs.google.com/document/d/1oyi1Mev0H9NhwfubKZFRtFFJvaKGZIgjGJ6gpKfL-Ao/edit">3 REST</a>, <a href="https://docs.google.com/document/d/1sMscAKRzqEQAm3Fx3MFsSymd4Tj0RLFNMjAqUZ8G1mg/edit">4 fetch</a>, <a href="https://docs.google.com/document/d/1kw_w0zToGm4SMChA2rBJnvJGzzuKfrWL91nL-zplrjU/edit">5 CORS</a></li>
+<li><a href="https://docs.google.com/document/d/1qOVxI5dIHXHJPgbHYv7JqsitoH-NZoq5nLvp-NRs2Tg/edit">De APIView aux vues génériques</a></li>
+<li><a href="https://docs.google.com/document/d/1MwW-s8Mr4gshLbPqwDxIaAOYkye25J0Ke4dbyaDDlIQ/edit">API multi-modèle (filtre OU/ET)</a></li>
+<li><a href="https://docs.google.com/document/d/1xok4-uc9PqxltsbSn8vSHxEMFnPnR3zNL2wE4RI22zM/edit">Faire le point sur DRF</a></li>
+<li><a href="https://docs.google.com/document/d/1jtghzdOkxIcd7Y_zXBb3SYke4CPoB2-rH5ImHnut75U/edit">Aide au DS client vanilla</a> · <a href="https://dupontl3.blogspot.com/2026/11/api-pizzas-api-pizzas-api-ingredients-1.html">DS JS (21/11)</a></li>
+</ul></div>
+</div>
+</div></section>
+<footer>Fait à partir de <a href="https://dupontl3.blogspot.com/">dupontl3.blogspot.com</a>, récupéré le 27/11/2026. Les cases cochées et tes réponses restent dans ce navigateur.</footer>
+
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- Plan ---------- */
+const PLAN = [
+ {d:"Ven 27", h:"ce soir, 1 h", t:["Lire la fiche ForeignKey (Auteur/Livre) et les tableaux « relations » et « requêtes » ci-dessus","Refaire le DS ForeignKey du prof sans regarder le corrigé (chrono 30 min)","QCM : filtre « Modèles » jusqu'à 100 %"]},
+ {d:"Sam 28", h:"2 à 3 h", t:["Fiche many-to-many + DS many-to-many du prof (chrono)","QCM du prof (pizzas) + filtre « Requêtes ORM »","Code à trous A (vols/aéroports) et B (passagers)","À écrire 1 (Personne/Cours) sur papier"]},
+ {d:"Dim 29", h:"2 à 3 h", t:["Relire « De APIView aux vues génériques » et « Faire le point DRF »","Cours API multi-modèle : la vue filtre OU/ET, l'expliquer à voix haute","QCM « API DRF » et « Client JS »","Code à trous C (DRF), D (settings/CORS), E (client JS)","À écrire 2 à 5"]},
+ {d:"Lun 30", h:"matin, 30 min", t:["Relire la section Pièges","Refaire tout le QCM d'une traite, revoir uniquement les erreurs"]}
+];
+const done = store.get("ds-plan", {});
+const planEl = document.getElementById("plan");
+planEl.innerHTML = PLAN.map((p,i) => '<div class="day"><div class="when"><b>'+esc(p.d)+'</b><small>'+esc(p.h)+'</small></div><ul>'+p.t.map((t,j)=>'<li><label><input type="checkbox" id="p'+i+'-'+j+'"'+(done[i+'-'+j]?' checked':'')+'><span>'+esc(t)+'</span></label></li>').join('')+'</ul></div>').join('');
+const prog = () => { const all = planEl.querySelectorAll("input"), n = [...all].filter(x=>x.checked).length; document.getElementById("prog").textContent = n+" tâche"+(n>1?"s":"")+" sur "+all.length+" faites."; };
+planEl.addEventListener("change", e => { const k = e.target.id.slice(1); done[k] = e.target.checked; store.set("ds-plan", done); prog(); });
+prog();
+
+/* ---------- QCM ---------- */
+const Q = [
+ {c:"mod",q:"Quel champ pour un prix en euros avec centimes ?",o:["models.FloatField()","models.DecimalField(max_digits=6, decimal_places=2)","models.IntegerField()"],a:1,e:"Le cours utilise DecimalField : valeur exacte, max_digits (tous les chiffres) et decimal_places sont obligatoires."},
+ {c:"mod",q:"DecimalField(max_digits=5, decimal_places=2) : quelle est la plus grande valeur ?",o:["99999.99","999.99","99.99"],a:1,e:"5 chiffres au total dont 2 après la virgule, donc 3 avant : 999.99."},
+ {c:"mod",q:"Tu viens de modifier models.py. Dans quel ordre ?",o:["migrate puis makemigrations","makemigrations puis migrate","runserver suffit"],a:1,t:1,e:"makemigrations écrit le fichier de migration, migrate l'applique à la base."},
+ {c:"mod",q:"Livre.auteur = ForeignKey(Auteur, on_delete=models.CASCADE). On supprime un auteur :",o:["ses livres sont supprimés aussi","ses livres restent avec auteur vide","Django refuse la suppression"],a:0,t:1,e:"CASCADE propage la suppression. Le refus, ce serait PROTECT ; garder les livres avec auteur vide, ce serait SET_NULL (avec null=True)."},
+ {c:"mod",q:"Sans related_name, comment obtenir les livres d'un auteur ?",o:["auteur.livres.all()","auteur.livre_set.all()","auteur.Livre.all()"],a:1,e:"Par défaut Django crée <modèle en minuscules>_set."},
+ {c:"mod",q:"Avec related_name=\"livres\" et related_query_name=\"livre\", trouver les auteurs de « 1984 » :",o:["Auteur.objects.filter(livres__title=\"1984\")","Auteur.objects.filter(livre__title=\"1984\")","Auteur.objects.filter(title=\"1984\")"],a:1,e:"related_query_name fixe le nom utilisé dans les filtres inverses. related_name sert à auteur.livres.all()."},
+ {c:"mod",q:"Seulement related_name=\"livres\" (pas de related_query_name). Le filtre inverse s'écrit :",o:["livre__title","livres__title","livre_set__title"],a:1,e:"Sans related_query_name, Django réutilise related_name. Piège : le corrigé du DS ForeignKey du prof écrit livre__."},
+ {c:"mod",q:"Une pizza a plusieurs ingrédients et un ingrédient va dans plusieurs pizzas. Combien de tables ?",o:["2","3","4"],a:1,t:1,e:"Pizza, Ingredient et la table intermédiaire que Django crée pour la ManyToManyField."},
+ {c:"mod",q:"À quoi sert __str__ dans un modèle ?",o:["à définir la clé primaire","à afficher l'objet en texte (shell, admin)","à valider les données"],a:1,t:1,e:"Sans __str__, le shell affiche « Pizza object (1) »."},
+ {c:"mod",q:"Flight a origin et destination, deux ForeignKey vers Airport. Que faut-il ?",o:["rien de spécial","un related_name différent sur chacune","une ManyToManyField à la place"],a:1,t:1,e:"Sinon les deux accès inverses s'appelleraient flight_set : conflit. D'où departures et arrivals dans le TD 2."},
+ {c:"mod",q:"q = Question(question_text=\"Ville ?\") sans rien d'autre. L'objet est :",o:["en base","seulement en mémoire Python","supprimé"],a:1,t:1,e:"Il faut q.save(). Objects.create() fait la création et l'enregistrement d'un coup."},
+ {c:"orm",q:"🅿 Récupérer tous les ingrédients",o:["Ingredient.objects.get()","Ingredient.objects.all()","Ingredient.objects.filter()"],a:1,e:"all() renvoie un QuerySet de tous les objets."},
+ {c:"orm",q:"🅿 Récupérer l'ingrédient dont le nom est Tomate",o:["Ingredient.objects.get(name=\"Tomate\")","Ingredient.objects.get(\"name=Tomate\")","Ingredient.objects.all(name=\"Tomate\")"],a:0,e:"Argument nommé champ=valeur, et get() pour un objet unique."},
+ {c:"orm",q:"Ingredient.objects.get(name=\"Ananas\") alors qu'il n'y en a pas :",o:["renvoie None","lève Ingredient.DoesNotExist","renvoie un QuerySet vide"],a:1,t:1,e:"C'est filter() qui renverrait un QuerySet vide. Dans une vue API, get_object_or_404 transforme ça en 404."},
+ {c:"orm",q:"🅿 Ingrédients dont le prix est inférieur à 2 €",o:["filter(price < 2)","filter(price=2)","filter(price__lt=2)"],a:2,e:"Lookups : lt <, lte ≤, gt >, gte ≥."},
+ {c:"orm",q:"🅿 Prix supérieur ou égal à 3 €",o:["filter(price__gte=3)","filter(price>=3)","filter(price__gt=3)"],a:0,e:"gte = greater than or equal."},
+ {c:"orm",q:"🅿 Exclure les pizzas dont le nom est Reine",o:["Pizza.objects.filter(name=\"Reine\").exclude()","Pizza.objects.exclude(name=\"Reine\")","Pizza.objects.get(name!=\"Reine\")"],a:1,e:"exclude() prend les mêmes arguments que filter()."},
+ {c:"orm",q:"🅿 Trier les ingrédients du plus cher au moins cher",o:["order_by(\"price\")","order_by(\"-price\")","sort(\"price\")"],a:1,e:"Le signe moins inverse l'ordre."},
+ {c:"orm",q:"Ingrédients dont le nom contient « tom », sans tenir compte des majuscules",o:["name__contains=\"tom\"","name__icontains=\"tom\"","name=\"%tom%\""],a:1,e:"Le i de icontains, istartswith… = insensible à la casse."},
+ {c:"orm",q:"🅿 Pizza.objects.filter(ingredients__name=\"Tomate\") renvoie :",o:["les pizzas avec uniquement de la tomate","les pizzas qui contiennent de la tomate, avec d'autres ingrédients éventuels","les pizzas nommées Tomate"],a:1,t:1,e:"On exige la présence d'un ingrédient Tomate, pas l'exclusivité."},
+ {c:"orm",q:"🅿 Depuis l'objet tomate, récupérer ses pizzas (related_name=\"pizzas\")",o:["tomate.pizzas.get()","tomate.pizzas.all()","tomate.Pizza.all()"],a:1,e:"La relation inverse est un manager : on appelle all()."},
+ {c:"orm",q:"Pizzas avec tomate ET jambon :",o:["filter(ingredients__name=\"Tomate\").filter(ingredients__name=\"Jambon\")","filter(ingredients__name__in=[\"Tomate\",\"Jambon\"])","filter(ingredients__name=\"Tomate\" and \"Jambon\")"],a:0,e:"Chaque filter() restreint le précédent. __in, c'est OU."},
+ {c:"orm",q:"Pourquoi .distinct() après filter(ingredients__name__in=[\"Tomate\",\"Jambon\"]) ?",o:["pour trier","parce qu'une pizza qui a les deux ingrédients sortirait deux fois","c'est obligatoire après tout filter"],a:1,t:1,e:"La jointure produit une ligne par ingrédient trouvé."},
+ {c:"orm",q:"Associer tomate et mozza à une pizza qui existe déjà",o:["pizza.ingredients.add(tomate, mozza)","Pizza.objects.create(ingredients=[tomate, mozza])","pizza.ingredients = [tomate, mozza]"],a:0,e:"Une ManyToMany se remplit après la création, avec add() (ou set())."},
+ {c:"orm",q:"Ingrédients utilisés dans aucune pizza",o:["Ingredient.objects.filter(pizzas=None).count()","Ingredient.objects.filter(pizzas__isnull=True)","Ingredient.objects.exclude(pizzas__isnull=True)"],a:1,e:"isnull=True : pas d'association. isnull=False (+ distinct) : au moins une pizza."},
+ {c:"orm",q:"Livres d'Orwell ou de Rowling",o:["filter(auteur__name__in=[\"George Orwell\",\"J. K. Rowling\"])","filter(auteur__name=\"George Orwell\").filter(auteur__name=\"J. K. Rowling\")","filter(auteur=\"George Orwell\" or \"J. K. Rowling\")"],a:0,e:"Avec une ForeignKey, un livre n'a qu'un auteur : les deux filtres chaînés ne renverraient rien."},
+ {c:"api",q:"Dans quel ordre une requête traverse l'API ?",o:["vue → URL → serializer → modèle","URL → vue → modèle → serializer → réponse JSON","modèle → URL → vue → serializer"],a:1,t:1,e:"Schéma du cours partie 3."},
+ {c:"api",q:"Le rôle d'un serializer :",o:["stocker les données en base","convertir les objets Django en données JSON (et valider les données reçues)","définir les routes"],a:1,t:1,e:"Le modèle décrit la base, le serializer décrit la représentation dans l'API."},
+ {c:"api",q:"Dans une APIView qui renvoie toutes les pizzas :",o:["PizzaSerializer(pizzas)","PizzaSerializer(pizzas, many=True)","PizzaSerializer(many=True)"],a:1,e:"many=True parce qu'on sérialise une liste. Pas de many=True pour un seul objet."},
+ {c:"api",q:"Avec ListAPIView, faut-il écrire many=True ?",o:["oui, dans serializer_class","non, la vue générique s'en occupe","oui, dans la route"],a:1,t:1,e:"Il suffit de queryset et serializer_class."},
+ {c:"api",q:"Pizza a une ManyToMany vers Ingredient. Sans serializer imbriqué, \"ingredients\" vaut :",o:["[1, 3, 4] (des ids)","[{\"id\":1,\"name\":\"Tomate\"}, …]","une erreur"],a:0,e:"D'où ingredients = IngredientSerializer(many=True, read_only=True), ou le travail de mapping côté JS du DS JS."},
+ {c:"api",q:"Un DecimalField 0.50 arrive dans le JSON comme :",o:["0.5","\"0.50\"","50"],a:1,e:"Une chaîne. En JS, Number(ingredient.price) avant de calculer."},
+ {c:"api",q:"Pourquoi PizzaListApi.as_view() dans path() ?",o:["pour activer le cache","parce que path attend une fonction-vue, as_view() la fabrique à partir de la classe","pour autoriser CORS"],a:1,t:1,e:"Oublier as_view() est une erreur classique."},
+ {c:"api",q:"Qu'est-ce qu'APIView ne fait PAS à ta place ?",o:["appeler get() pour une requête GET","rechercher la pizza et la sérialiser","fournir request.query_params"],a:1,t:1,e:"Avec APIView, ta méthode get() cherche, sérialise et renvoie. C'est RetrieveAPIView qui automatise ça."},
+ {c:"api",q:"RetrieveAPIView qui cherche par nom au lieu de pk :",o:["lookup_field = \"name\"","queryset = Pizza.objects.get(name)","search = \"name\""],a:0,e:"Et la route : path(\"pizzas/name/<str:name>/\", PizzaByNameApi.as_view())."},
+ {c:"api",q:"URL /api/pizzas/?ingredients=Tomate,Mozza&mode=and. Lire mode :",o:["self.kwargs[\"mode\"]","request.query_params.get(\"mode\", \"or\")","request.GET.mode"],a:1,e:"query_params = après le ?. kwargs = paramètres du chemin déclarés entre chevrons."},
+ {c:"api",q:"URL /api/pizzas/price/15/ avec path(\"pizzas/price/<int:price>/\", …). Dans get_queryset :",o:["self.kwargs[\"price\"]","self.request.query_params.get(\"price\")","self.price"],a:0,e:"Le chemin remplit self.kwargs = {\"price\": 15}."},
+ {c:"api",q:"Pizza inexistante dans une APIView de détail : la façon du cours",o:["get_object_or_404(Pizza, pk=pk)","Pizza.objects.filter(pk=pk)","return None"],a:0,e:"Ou try/except Pizza.DoesNotExist et Response({\"error\": …}, status=404)."},
+ {c:"api",q:"path(\"api/\", include(\"pizzas.urls\")) et dans l'app path(\"pizzas/\", …) : l'URL finale est",o:["/pizzas/","/api/pizzas/","/pizzas/api/"],a:1,t:1,e:"include ajoute le préfixe."},
+ {c:"api",q:"HTTP : modifier seulement le nom d'une pizza",o:["PUT","PATCH","POST"],a:1,t:1,e:"GET lire, POST créer, PUT remplacer, PATCH modifier certains champs, DELETE supprimer."},
+ {c:"api",q:"JsonResponse(data) avec data une liste Python :",o:["marche directement","demande safe=False","renvoie du HTML"],a:1,e:"Par défaut JsonResponse n'accepte qu'un dict (cours sans DRF)."},
+ {c:"api",q:"Client sur localhost:5500, API sur localhost:8000. La requête est bloquée par le navigateur. Pourquoi ?",o:["mauvais port Django","deux origines différentes, il faut CORS côté serveur","fetch ne marche qu'en HTTPS"],a:1,t:1,e:"Origine = schéma + hôte + port. Installer django-cors-headers, CorsMiddleware avant CommonMiddleware."},
+ {c:"api",q:"Que faut-il ajouter dans INSTALLED_APPS pour DRF ?",o:["\"djangorestframework\"","\"rest_framework\"","\"drf\""],a:1,e:"Le paquet pip s'appelle djangorestframework, l'app s'appelle rest_framework."},
+ {c:"js",q:"fetch reçoit un 404. La promesse :",o:["est rejetée, on passe dans le catch","est résolue : il faut tester response.ok","renvoie null"],a:1,t:1,e:"D'où if (!response.ok) throw new Error(…) dans le cours."},
+ {c:"js",q:"Afficher pizza.name venant de l'API dans un <li> sans risque XSS :",o:["li.innerHTML = pizza.name","li.textContent = pizza.name","document.write(pizza.name)"],a:1,e:"textContent affiche du texte sans interpréter les balises."},
+ {c:"js",q:"Remplacer les ids d'ingrédients par les objets :",o:["pizzas.map(p => ({...p, ingredients: p.ingredients.map(id => ingredients.find(i => i.id === id))}))","pizzas.filter(p => ingredients.includes(p.id))","pizzas.forEach(p => p.ingredients = ingredients)"],a:0,e:"map pour les pizzas, map pour les ids, find pour retrouver l'objet. Plus rapide : un index avec Object.fromEntries."},
+ {c:"js",q:"Object.fromEntries(ingredients.map(i => [i.id, i])) donne :",o:["un tableau de paires","un objet { 1: {…}, 3: {…} } indexé par id","un Map trié"],a:1,e:"On écrit ensuite ingredientsById[id] au lieu de find()."},
+ {c:"js",q:"Prix total d'une pizza reçue de l'API (prix en chaînes) :",o:["pizza.ingredients.reduce((t, i) => t + i.price, 0)","pizza.ingredients.reduce((t, i) => t + Number(i.price), 0)","pizza.ingredients.sum(\"price\")"],a:1,e:"Sans Number(), 0 + \"0.50\" concatène des chaînes."}
+];
+const answers = store.get("ds-qcm", {});
+let filt = "all";
+const qsEl = document.getElementById("qs");
+const LAB = {mod:"Modèles",orm:"Requêtes ORM",api:"API DRF",js:"Client JS"};
+function renderQ(){
+  const list = Q.map((q,i)=>({...q,i})).filter(q => filt==="all" || q.c===filt);
+  qsEl.innerHTML = list.map((q,k) => {
+    const a = answers[q.i];
+    return '<div class="q" data-i="'+q.i+'"><div class="n">'+(k+1)+' · '+LAB[q.c]+'</div><p>'+esc(q.q)+'</p><div class="opts">'+
+      q.o.map((o,j)=>{let cl="opt"+(q.t?" txt":""); if(a!==undefined){ if(j===q.a) cl+=" ok"; else if(j===a) cl+=" ko"; }
+        return '<button class="'+cl+'" data-j="'+j+'"'+(a!==undefined?' disabled':'')+'>'+String.fromCharCode(65+j)+'. '+esc(o)+'</button>';}).join('')+
+      '</div>'+(a!==undefined?'<div class="ex'+(a===q.a?'':' bad')+'">'+(a===q.a?'Juste. ':'Réponse '+String.fromCharCode(65+q.a)+'. ')+esc(q.e)+'</div>':'')+'</div>';
+  }).join('');
+  const sub = list.filter(q => answers[q.i]!==undefined), good = sub.filter(q => answers[q.i]===q.a).length;
+  document.getElementById("qscore").textContent = good+" / "+sub.length+" juste"+(good>1?"s":"")+" ("+list.length+" questions)";
+}
+qsEl.addEventListener("click", e => {
+  const b = e.target.closest("button[data-j]"); if(!b) return;
+  const i = +b.closest(".q").dataset.i; if(answers[i]!==undefined) return;
+  answers[i] = +b.dataset.j; store.set("ds-qcm", answers); renderQ();
+});
+document.getElementById("qbar").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.id==="qreset"){ Q.forEach((q,i)=>{ if(filt==="all"||q.c===filt) delete answers[i]; }); store.set("ds-qcm", answers); renderQ(); return; }
+  filt = b.dataset.f;
+  document.querySelectorAll("#qbar [data-f]").forEach(x => x.setAttribute("aria-pressed", x===b));
+  renderQ();
+});
+renderQ();
+
+/* ---------- Code à trous ---------- */
+const H = [
+ {t:"A. ForeignKey : vols et aéroports (TD 2)", i:"Un vol part d'un aéroport et arrive dans un autre. On veut écrire cdg.departures.all() et cdg.arrivals.all().",
+  c:`class Airport(models.[[Model]]):
+    code = models.[[CharField]](max_length=3, unique=True)
+    city = models.CharField(max_length=64)
+
+    def [[__str__]](self):
+        return f"{self.city} ({self.code})"
+
+class Flight(models.Model):
+    origin = models.[[ForeignKey]](
+        Airport, on_delete=models.[[CASCADE]], related_name="[[departures]]")
+    destination = models.ForeignKey(
+        Airport, on_delete=models.CASCADE, related_name="[[arrivals]]")
+    duration = models.[[IntegerField|PositiveIntegerField]]()
+
+# Q1 l'aéroport CDG (un seul objet)
+cdg = Airport.objects.[[get]](code="CDG")
+nrt = Airport.objects.get(code="NRT")
+# Q2 créer un vol CDG → NRT de 735 minutes
+Flight.objects.[[create]](origin=cdg, destination=[[nrt]], duration=735)
+# Q3 les vols qui partent de CDG
+cdg.[[departures]].[[all]]()
+# Q4 les vols à destination de Tokyo
+Flight.objects.filter(destination[[__]]city="Tokyo")
+# Q5 les vols de plus de 600 minutes
+Flight.objects.filter(duration[[__gt]]=600)
+# Q6 les vols triés du plus long au plus court
+Flight.objects.order_by("[[-duration]]")
+# Q7 les aéroports d'où part au moins un vol vers NRT, sans doublons
+Airport.objects.filter([[departures]]__destination__code="NRT").[[distinct]]()`},
+ {t:"B. ManyToMany : passagers (TD 3)", i:"Un passager prend plusieurs vols, un vol accueille plusieurs passagers. On veut écrire flight.passengers.all().",
+  c:`class Passenger(models.Model):
+    first = models.CharField(max_length=64)
+    last = models.CharField(max_length=64)
+    flights = models.[[ManyToManyField]](
+        [[Flight]], blank=True, related_name="[[passengers]]")
+
+# Q1 créer Alice puis l'inscrire sur les vols f1 et f2
+alice = Passenger.objects.create(first="Alice", last="Martin")
+alice.[[flights]].[[add]](f1, f2)
+# Q2 la désinscrire du vol f2
+alice.flights.[[remove]](f2)
+# Q3 les passagers du vol f1
+f1.[[passengers]].all()
+# Q4 les passagers partant de Paris (relation puis relation)
+Passenger.objects.filter(flights__origin[[__]]city="Paris").distinct()
+# Q5 les vols sans aucun passager
+Flight.objects.filter(passengers__[[isnull]]=True)
+# Q6 les passagers allant à NRT OU à HND
+Passenger.objects.filter(
+    flights__destination__code[[__in]]=["NRT", "HND"]).[[distinct]]()
+# Q7 les passagers ayant un vol vers NRT ET un vol vers HND
+Passenger.objects.filter(flights__destination__code="NRT").[[filter]](
+    flights__destination__code="HND")
+# Q8 combien de passagers sur f1 ?
+f1.passengers.[[count]]()`},
+ {t:"C. API DRF : pizzas et ingrédients", i:"Liste filtrable par ingrédients (mode OU), détail par id avec une vue générique, ingrédients renvoyés en objets.",
+  c:`from rest_framework import serializers
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.generics import RetrieveAPIView
+
+class IngredientSerializer(serializers.[[ModelSerializer]]):
+    class [[Meta]]:
+        model = Ingredient
+        fields = ["id", "name", "price"]
+
+class PizzaSerializer(serializers.ModelSerializer):
+    ingredients = [[IngredientSerializer]](many=True, [[read_only]]=True)
+    class Meta:
+        model = [[Pizza]]
+        fields = ["id", "name", "ingredients"]
+
+class PizzaListApi([[APIView]]):
+    def [[get]](self, request):
+        pizzas = Pizza.objects.all()
+        raw = request.[[query_params]].get("ingredients", "")
+        names = [n.strip() for n in raw.split(",") if n.strip()]
+        if names:
+            pizzas = pizzas.filter(ingredients__name[[__in]]=names).distinct()
+        serializer = PizzaSerializer(pizzas, [[many]]=True)
+        return [[Response]](serializer.[[data]])
+
+class PizzaDetailApi([[RetrieveAPIView]]):
+    [[queryset]] = Pizza.objects.prefetch_related("ingredients")
+    [[serializer_class]] = PizzaSerializer
+
+# pizzas/urls.py
+urlpatterns = [
+    path("pizzas/", PizzaListApi.[[as_view]]()),
+    path("pizzas/<[[int]]:pk>/", PizzaDetailApi.as_view()),
+]
+# urls.py du projet
+urlpatterns = [path("api/", [[include]]("pizzas.urls"))]`},
+ {t:"D. Mode ET et settings", i:"Compléter le mode ET de la vue, puis la configuration du projet pour un client servi par Live Server.",
+  c:`mode = request.query_params.get("mode", "[[or]]").lower()
+if mode == "and":
+    for name in names:
+        pizzas = pizzas.[[filter]](ingredients__name=name)
+
+# settings.py
+INSTALLED_APPS = [
+    ...,
+    "[[rest_framework]]",
+    "[[corsheaders]]",
+    "pizzas.apps.PizzasConfig",
+]
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.[[CorsMiddleware]]",
+    "django.middleware.common.[[CommonMiddleware]]",
+    ...
+]
+CORS_ALLOWED_ORIGINS = ["http://localhost:[[5500]]"]`},
+ {t:"E. Client JS : consommer l'API (DS JS)", i:"L'API pizzas ne renvoie que des ids d'ingrédients. On recharge les deux API et on remplace chaque id par l'objet.",
+  c:`async function getJSON(url) {
+  const response = await [[fetch]](url);
+  if (!response.[[ok]]) {
+    throw new Error("Erreur HTTP : " + response.status);
+  }
+  return response.[[json]]();
+}
+
+const [pizzas, ingredients] = await Promise.[[all]]([
+  getJSON("http://localhost:8000/api/pizzas/"),
+  getJSON("http://localhost:8000/api/ingredients/"),
+]);
+
+const byId = Object.[[fromEntries]](ingredients.map(i => [i.id, i]));
+const full = pizzas.[[map]](pizza => ({
+  [[...]]pizza,
+  ingredients: pizza.ingredients.map(id => [[byId]][id]),
+}));
+
+const total = full[0].ingredients.[[reduce]]((t, i) => t + [[Number]](i.price), 0);
+li.[[textContent]] = full[0].name;`}
+];
+const holesEl = document.getElementById("holes");
+const saved = store.get("ds-holes", {});
+holesEl.innerHTML = H.map((h,hi) => {
+  let k = 0;
+  const html = h.c.split(/(\[\[.+?\]\])/).map(part => {
+    const m = part.match(/^\[\[(.+)\]\]$/);
+    if(!m) return esc(part);
+    const alts = m[1].split("|"), id = "h"+hi+"-"+(k++), w = Math.max(...alts.map(a=>a.length))+2;
+    return '<input class="hole" id="'+id+'" data-a="'+esc(m[1])+'" size="'+w+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="trou" value="'+esc(saved[id]||"")+'">';
+  }).join('');
+  return '<div class="ex-card" data-h="'+hi+'"><h3>'+esc(h.t)+'</h3><p>'+esc(h.i)+'</p><pre><code>'+html+'</code></pre><div class="bar"><button data-act="check">Vérifier</button><button data-act="show">Voir le corrigé</button><button data-act="clear">Effacer</button><span class="res" aria-live="polite"></span></div></div>';
+}).join('');
+const norm = s => s.trim().replace(/\s+/g,"").replace(/^["']|["']$/g,"");
+holesEl.addEventListener("input", e => { if(e.target.classList.contains("hole")){ e.target.classList.remove("ok","ko","shown"); saved[e.target.id]=e.target.value; store.set("ds-holes", saved);} });
+holesEl.addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if(!b) return;
+  const card = b.closest(".ex-card"), ins = [...card.querySelectorAll(".hole")], res = card.querySelector(".res");
+  if(b.dataset.act==="check"){
+    let good = 0;
+    ins.forEach(x => { const ok = x.dataset.a.split("|").some(a => norm(a)===norm(x.value)); x.classList.toggle("ok",ok); x.classList.toggle("ko",!ok); x.classList.remove("shown"); if(ok) good++; });
+    res.textContent = good+" / "+ins.length+" trous justes";
+  } else if(b.dataset.act==="show"){
+    ins.forEach(x => { if(!x.classList.contains("ok")){ x.value = x.dataset.a.split("|")[0]; x.classList.remove("ko"); x.classList.add("shown"); } });
+    res.textContent = "Corrigé affiché en jaune";
+  } else {
+    ins.forEach(x => { x.value=""; x.classList.remove("ok","ko","shown"); delete saved[x.id]; }); store.set("ds-holes", saved); res.textContent = "";
+  }
+});
+
+/* ---------- À écrire ---------- */
+const O = [
+ {t:"1. Personne et Cours (le cours « toutes les relations »)", q:"Un cours a un professeur (une Personne) et plusieurs étudiants (des Personnes). Écris les modèles pour pouvoir faire prof.cours_enseignes.all() et alice.cours_suivis.all(). Puis : les cours de Dupont ; les cours suivis par Alice ; les professeurs qui ont Bob en cours ; le nombre de cours suivis par chaque personne.",
+  s:`class Personne(models.Model):
+    nom = models.CharField(max_length=100)
+    def __str__(self):
+        return self.nom
+
+class Cours(models.Model):
+    titre = models.CharField(max_length=100)
+    professeur = models.ForeignKey(
+        Personne, on_delete=models.CASCADE, related_name="cours_enseignes")
+    etudiants = models.ManyToManyField(
+        Personne, related_name="cours_suivis", blank=True)
+
+dupont = Personne.objects.get(nom="Dupont")
+dupont.cours_enseignes.all()          # ou Cours.objects.filter(professeur=dupont)
+alice = Personne.objects.get(nom="Alice")
+alice.cours_suivis.all()              # ou Cours.objects.filter(etudiants=alice)
+Personne.objects.filter(cours_enseignes__etudiants__nom="Bob").distinct()
+
+from django.db.models import Count
+Personne.objects.annotate(nb_cours=Count("cours_suivis")).order_by("-nb_cours")`},
+ {t:"2. Auteurs et livres en API", q:"Avec les modèles Auteur/Livre (related_name=\"livres\"), écris un serializer qui renvoie chaque auteur avec la liste de ses livres en objets, la vue liste avec ListAPIView et la route /api/auteurs/.",
+  s:`class LivreSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Livre
+        fields = ["id", "title"]
+
+class AuteurSerializer(serializers.ModelSerializer):
+    livres = LivreSerializer(many=True, read_only=True)   # nom = related_name
+    class Meta:
+        model = Auteur
+        fields = ["id", "name", "livres"]
+
+class AuteurListApi(ListAPIView):
+    queryset = Auteur.objects.prefetch_related("livres")
+    serializer_class = AuteurSerializer
+
+# app/urls.py
+urlpatterns = [path("auteurs/", AuteurListApi.as_view())]
+# projet/urls.py
+urlpatterns = [path("api/", include("app.urls"))]`},
+ {t:"3. La même vue de détail, trois fois", q:"Écris la vue « détail d'une pizza par pk » : (a) fonction + JsonResponse, (b) APIView, (c) RetrieveAPIView. Donne la route de chacune.",
+  s:`# (a) sans DRF
+def pizza_detail(request, pk):
+    pizza = get_object_or_404(Pizza, pk=pk)
+    return JsonResponse({"id": pizza.id, "name": pizza.name, "price": str(pizza.price)})
+# path("pizzas/<int:pk>/", pizza_detail)
+
+# (b) APIView
+class PizzaDetailApi(APIView):
+    def get(self, request, pk):
+        pizza = get_object_or_404(Pizza, pk=pk)
+        serializer = PizzaSerializer(pizza)
+        return Response(serializer.data)
+# path("pizzas/<int:pk>/", PizzaDetailApi.as_view())
+
+# (c) vue générique
+class PizzaDetailApi(RetrieveAPIView):
+    queryset = Pizza.objects.all()
+    serializer_class = PizzaSerializer
+# path("pizzas/<int:pk>/", PizzaDetailApi.as_view())`},
+ {t:"4. Pizzas sous un prix maximum", q:"Deux versions : /api/pizzas/?price_max=12 sur un modèle Pizza qui a un champ price, et /api/pizzas/price/10/ où le prix est la somme des ingrédients.",
+  s:`# version 1 : paramètre de requête, champ price
+class PizzaListApi(ListAPIView):
+    serializer_class = PizzaSerializer
+    def get_queryset(self):
+        pizzas = Pizza.objects.all()
+        price_max = self.request.query_params.get("price_max")
+        if price_max:
+            pizzas = pizzas.filter(price__lt=price_max)
+        return pizzas
+
+# version 2 : paramètre de chemin, prix calculé
+from django.db.models import Sum
+class PizzaUnderPriceApi(ListAPIView):
+    serializer_class = PizzaSerializer
+    def get_queryset(self):
+        return (Pizza.objects
+                .annotate(total_price=Sum("ingredients__price"))
+                .filter(total_price__lt=self.kwargs["price"])
+                .prefetch_related("ingredients"))
+# path("pizzas/price/<int:price>/", PizzaUnderPriceApi.as_view())`},
+ {t:"5. Client : afficher la liste et le total des calories", q:"Charge /api/pizzas/ (ingrédients imbriqués avec calories), affiche un <li> par pizza « Nom : X kcal » dans <ul id=\"pizza-list\"> sans innerHTML, et un message si la liste est vide ou si l'API répond en erreur.",
+  s:`const list = document.getElementById("pizza-list");
+
+async function loadPizzas() {
+  try {
+    const response = await fetch("http://localhost:8000/api/pizzas/");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const pizzas = await response.json();
+    list.replaceChildren();
+    if (pizzas.length === 0) {
+      list.textContent = "Aucune pizza trouvée.";
+      return;
+    }
+    pizzas.forEach(pizza => {
+      const kcal = pizza.ingredients.reduce((t, i) => t + i.calories, 0);
+      const li = document.createElement("li");
+      li.textContent = pizza.name + " : " + kcal + " kcal";
+      list.append(li);
+    });
+  } catch (error) {
+    list.textContent = "Impossible de charger les pizzas.";
+    console.error(error);
+  }
+}
+loadPizzas();`}
+];
+document.getElementById("open").innerHTML = O.map(o => '<div class="ex-card"><h3>'+esc(o.t)+'</h3><p>'+esc(o.q)+'</p><details><summary>Corrigé</summary><pre><code>'+esc(o.s)+'</code></pre></details></div>').join('');
+}
+</script>
+</body>
+</html>

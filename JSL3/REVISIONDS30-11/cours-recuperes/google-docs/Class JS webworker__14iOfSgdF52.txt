@@ -1,0 +1,77 @@
+﻿Pré-requis Webworker p.
+Une classe JS
+🚀Prenons une classe toute simple pour comprendre pourquoi on peut se passer de new ! 
+1. Une classe classique
+class Bonjour {
+  direBonjour() {
+    console.log("Bonjour !");
+  }
+}
+
+
+const b = new Bonjour();
+b.direBonjour();
+Ici, on doit écrire new Bonjour() pour créer un objet. La méthode direBonjour() appartient à cet objet.
+2. Une classe avec une méthode static
+class Bonjour {
+  static direBonjour() {
+    console.log("Bonjour !");
+  }
+}
+
+
+Bonjour.direBonjour();
+👨🏻‍🎓 static signifie que la méthode appartient à la classe elle-même, et non aux objets créés à partir de cette classe.
+
+
+On appelle directement : Bonjour.direBonjour() sans passer par new.
+3. Une classe avec une donnée static
+class Bonjour {
+  static message = "Bonjour !";
+
+
+  static direBonjour() {
+    console.log(this.message);
+  }
+}
+
+
+Bonjour.direBonjour();
+👨🏻‍🎓Dans une méthode static, this désigne ici la classe Bonjour.
+
+
+4. Appliquons cela au code IA
+Dans la suite du document WebWorker 2 la classe TextGenerationPipeline commence ainsi :
+class TextGenerationPipeline {
+  static model_id = "onnx-community/Qwen3-0.6B-ONNX";
+
+
+  static async getInstance() {
+    // ...
+  }
+}
+🛟Comme getInstance() est déclarée static, on peut l'appeler directement :
+const [tokenizer, model] =
+  await TextGenerationPipeline.getInstance();
+Il n'y a pas de new TextGenerationPipeline().
+Attention : cela ne signifie pas qu'aucun objet n'est créé. La méthode charge un tokenizer et un modèle, qui sont eux-mêmes des objets.
+5. et ??= 
+L'instruction  signifie :
+this.tokenizer ??= AutoTokenizer.from_pretrained(
+  this.model_id
+);
+
+Si this.tokenizer vaut null ou undefined, affecte-lui le résultat de AutoTokenizer.from_pretrained(...). Sinon, conserve sa valeur actuelle.
+C'est une manière concise d'écrire :
+if (this.tokenizer === undefined || this.tokenizer === null) {
+  this.tokenizer = AutoTokenizer.from_pretrained(this.model_id);
+}
+Dans la méthode static, this.tokenizer désigne une propriété de la classe. Elle permet donc de conserver le résultat pour les appels suivants, plutôt que de relancer systématiquement le chargement.
+🥷🏾Le modèle est mémorisé de la même façon avec this.model ??=.
+6. Et pourquoi Promise.all() ?
+return Promise.all([this.tokenizer, this.model]);
+Le tokenizer et le modèle sont chargés de façon asynchrone. 
+Promise.all() attend que les deux opérations soient terminées, puis renvoie leurs résultats dans un tableau.
+const [tokenizer, model] =
+  await TextGenerationPipeline.getInstance();
+La décomposition récupère alors les deux objets dans les variables tokenizer et model.

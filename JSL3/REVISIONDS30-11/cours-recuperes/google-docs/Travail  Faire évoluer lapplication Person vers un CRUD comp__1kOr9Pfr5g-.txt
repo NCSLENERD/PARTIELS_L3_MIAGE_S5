@@ -1,0 +1,102 @@
+﻿Travail — Faire évoluer l’application Person vers un CRUD complet
+
+
+L’objectif est de reprendre le CRUD de l’étape 1 — créer, afficher, consulter, modifier et supprimer une personne — en utilisant les notions de l’étape 3. Les vues restent écrites manuellement : nous n’utilisons pas encore les vues génériques de l’étape 4.
+
+
+https://github.com/dupontdenis/Django-etape-formModel.git
+
+
+Partie 1 — Travail demandé : réaliser un CRUD avec ModelForm
+Objectifs
+Nous allons compléter notre application Django de gestion des personnes.
+Chaque personne possède deux informations :
+* son prénom (first_name) ;
+* son nom (last_name).
+Nous voulons pouvoir effectuer les opérations suivantes :
+* Create : créer une personne ;
+* Read : afficher la liste des personnes et consulter une personne ;
+* Update : modifier une personne ;
+* Delete : supprimer une personne.
+L’interface utilisera Bootstrap pour améliorer la présentation. Les différentes pages partageront un même template layout.html.
+Dans cette version, nous utiliserons un formulaire lié au modèle, appelé ModelForm.
+1. Préparer le projet
+Nous partons du projet Django de l’étape 3, dans lequel le modèle Person existe déjà.
+Le modèle est le suivant :
+  
+myapp\models.py
+1. from django.db import models
+2. 3. class Person(models.Model):
+4.     first_name = models.CharField(max_length=100)
+5.     last_name = models.CharField(max_length=100)
+6. 7.     def __str__(self):
+8.         return f"{self.first_name} {self.last_name}"
+
+
+Migration
+Vérifiez que les migrations ont été effectuées :
+py manage.py makemigrations
+py manage.py migrate
+Si le modèle existe déjà et que les migrations sont à jour, il n’est pas nécessaire de recréer la base de données.
+2. Le formulaire lié au modèle
+
+
+Concerver fichier   \modelform\myapp\forms.py
+  
+myapp\forms.py
+1. from django import forms
+2. from .models import Person
+3. 4. class PersonForm(forms.ModelForm):
+5.     class Meta:
+6.         model = Person
+7.         fields = ['first_name', 'last_name']
+3. Réaliser les vues
+Dans   myapp\views.py, écrivez les vues suivantes :
+* person_list : afficher toutes les personnes ;
+* person_detail : afficher les informations d’une personne ;
+* person_create : créer une personne à l’aide de PersonForm ;
+* person_update : modifier une personne à l’aide du même formulaire ;
+* person_delete : demander confirmation avant de supprimer une personne.
+Pour les formulaires de création et de modification :
+1. Distinguez les requêtes GET et POST.
+2. Vérifiez le formulaire avec form.is_valid().
+3. Enregistrez les données avec form.save().
+4. Après une opération réussie, redirigez l’utilisateur vers une page adaptée.
+Pour la modification, pensez à transmettre la personne existante au formulaire avec le paramètre instance.
+4. Définir les URL
+Dans myapp/urls.py, prévoyez les routes suivantes :
+URL
+	Fonction
+	/
+	Liste des personnes
+	/create/
+	Création
+	/<int:pk>/
+	Détail
+	/<int:pk>/update/
+	Modification
+	/<int:pk>/delete/
+	Suppression
+	Chaque route devra posséder un nom afin de pouvoir utiliser le tag Django {% url %} dans les templates.
+5. Créer les templates
+Créez les fichiers suivants :
+  
+myapp\templates\myapp\layout.html
+  
+myapp\templates\myapp\person_list.html
+  
+myapp\templates\myapp\person_detail.html
+  
+myapp\templates\myapp\person_create.html
+  
+myapp\templates\myapp\person_update.html
+  
+myapp\templates\myapp\person_delete.html
+Le fichier layout.html devra contenir la structure HTML commune et charger Bootstrap.
+Les autres templates devront hériter de ce layout avec {% extends "myapp/layout.html" %}.
+Utilisez une présentation Bootstrap pour les listes, les formulaires et les boutons. Les formulaires devront afficher les éventuelles erreurs de validation et inclure {% csrf_token %}.
+6. Tester l’application
+Lancez le serveur :
+py manage.py runserver
+Testez successivement la création, la consultation, la modification et la suppression de plusieurs personnes.
+Vérifiez notamment qu’un formulaire invalide n’enregistre pas de données et que les informations saisies restent visibles lorsque la validation échoue.

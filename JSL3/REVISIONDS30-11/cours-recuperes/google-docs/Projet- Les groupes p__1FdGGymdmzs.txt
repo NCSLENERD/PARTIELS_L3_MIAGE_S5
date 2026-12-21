@@ -1,0 +1,423 @@
+﻿Projet- Les groupes p.
+Regrouper les étudiants par groupe
+
+
+👑 Idée pédagogique centrale : 
+Ne pas commencer par coder, mais décomposer le problème en étapes indépendantes. 
+Objectif
+À partir d'un tableau d'étudiants, réaliser une page web qui affiche les étudiants regroupés par groupe.
+Le visuel est fourni. Il est donné ci-dessous.
+  
+
+Le travail consiste à comprendre le problème, à concevoir un algorithme, à rechercher les méthodes JavaScript nécessaires, puis à écrire le programme.
+Règle du projet : ne pas commencer par coder.
+🪛Vous devez d'abord déterminer l'algorithme, ensuite rechercher les méthodes JavaScript adaptées, puis réaliser l'affichage dans le DOM. C'est ce qui constitue une application.
+Une application
+L'application se décompose en trois responsabilités : 
+1. 🗄️Extraire les données
+Récupérer le tableau fourni par un module avec import.
+2. 🛠️Transformer les données
+Regrouper les étudiants par groupe et préparer les données nécessaires à l'affichage.
+3. 🖥️Afficher les données
+Parcourir les groupes, construire les cartes HTML et les insérer dans la page.
+Le résultat attendu
+La page HTML et son CSS sont fournis. Ils définissent l'apparence des cartes et leur disposition.
+Le JavaScript doit produire une carte par groupe. Chaque carte contient le nom du groupe et la liste des étudiants qui lui appartiennent.
+Les données sont disponibles dans le module data.mjs. Chaque étudiant possède notamment une propriété name et une propriété group.
+Étape — Concevoir l'algorithme
+Avant d'écrire du JavaScript, répondez aux questions suivantes.
+1. Où se trouvent les données des étudiants ?
+2. 🚀Comment déterminer les différents groupes présents dans le tableau ?
+3. Comment retrouver les étudiants appartenant à chaque groupe ?
+4. Comment construire le HTML d'un groupe ?
+5. 🚀Comment ajouter les noms des étudiants dans ce HTML ?
+6. Comment réunir les différentes cartes ?
+7. Comment afficher le résultat dans la page ?
+
+
+🪛Écrivez ensuite un algorithme en français ou en perce ou en pseudo-code[1].
+Exemple de départ :
+* Récupérer les données des étudiants.
+* Déterminer les groupes existants.
+* Pour chaque groupe :
+   * récupérer ses étudiants ;
+   * construire le titre du groupe ;
+   * construire la liste des étudiants ;
+   * ajouter la carte au résultat final.
+* Insérer le résultat dans la page HTML.
+🪛À rendre : l'algorithme, sans code JavaScript.
+Étape - Rechercher les méthodes JavaScript
+L'algorithme étant défini, recherchez les outils qui permettent de réaliser chaque opération.
+Problème à résoudre
+	Piste de recherche
+	Importer les données d'un autre fichier
+	import
+	Regrouper les étudiants selon une propriété
+	Object.groupBy()
+	Parcourir les groupes et récupérer leurs clés
+	Object.entries()
+	Parcourir les étudiants d'un groupe
+	for...of
+	Remplacer une partie d'un texte
+	replace()
+	Ajouter du HTML à une chaîne
+	Opérateur +=
+	Insérer le résultat dans la page
+	innerHTML
+	
+
+👩🏼‍🎓Pour chaque méthode, expliquez son rôle et testez-la séparément dans un petit exemple.
+🪛Exemple pour l'import
+Créez un 📁répertoire de test. 
+Ajoutez un fichier   import.js.
+Les données sont dans le module data.mjs.
+  
+data.mjs
+	  
+test/import.mjs
+	export const students = [
+  { name: "Charle", group: "bio", mark: 13 },
+  { name: "Alice", group: "info", mark: 15 },
+];
+	import {students} from "./../data.mjs";
+
+
+
+
+console.log(students[0].name);
+
+
+	🪛Dans un terminal lancez les commandes : 
+>cd test
+>node import.mjs
+
+
+Réaliser le programme
+Contraintes :
+* Les données doivent être importées depuis data.mjs.
+* Le programme doit fonctionner si le nombre de groupes change.
+* Il ne faut pas écrire manuellement les noms des groupes.
+* Chaque groupe doit être affiché avec ses propres étudiants.
+* Le code doit respecter la séparation entre transformation des données et affichage.
+🪛Complétez les💥dans le fichier   simple.mjs.
+  
+simple.mjs
+1. import { students } from 💥 "../data.mjs";
+2. 3. const app = document.querySelector("#app");
+4. 5. // Transformer : regrouper les étudiants
+6. const groups = 💥Object.groupBy(
+7.     students,
+8.     (student) => student.group
+9. );
+10. 11. // Préparer le modèle HTML
+12. const groupTemplate = `
+13.     <section>
+14.         <h2>Groupe {{group}}</h2>
+15.         <ul>
+16.             {{students}}
+17.         </ul>
+18.     </section>
+19. `;
+20. 21. // Afficher : construire toutes les cartes
+22. let html = "";
+23. 24. for (const [group, members] of 💥Object.entries(groups)) {
+25.     const studentItems = members
+26.         .💥map((student) => `<li>${student.name}</li>`)
+27.         .join("");
+28. 29.     let groupHtml = groupTemplate;
+30.     groupHtml = groupHtml.💥replace("{{group}}", group);
+31.     groupHtml = groupHtml.replace("{{students}}", 💥studentItems);
+32. 33.     html += 💥groupHtml;
+34. }
+35. 36. // 4. Insérer le résultat dans la page
+37. app.innerHTML = html;
+
+
+Solution
+🪛Complétez le fichier   simple.mjs.
+  
+simple.mjs
+1. import { students } from 💥 "../data.mjs";
+2. 3. const app = document.querySelector("#app");
+4. 5. // Transformer : regrouper les étudiants
+6. const groups = 💥Object.groupBy(
+7.     students,
+8.     (student) => student.group
+9. );
+10. 11. // Préparer le modèle HTML
+12. const groupTemplate = `
+13.     <section>
+14.         <h2>Groupe {{group}}</h2>
+15.         <ul>
+16.             {{students}}
+17.         </ul>
+18.     </section>
+19. `;
+20. 21. // Afficher : construire toutes les cartes
+22. let html = "";
+23. 24. for (const [group, members] of 💥Object.entries(groups)) {
+25.     const studentItems = members
+26.         .💥map((student) => `<li>${student.name}</li>`)
+27.         .join("");
+28. 29.     let groupHtml = groupTemplate;
+30.     groupHtml = groupHtml.💥replace("{{group}}", group);
+31.     groupHtml = groupHtml.replace("{{students}}", 💥studentItems);
+32. 33.     html += 💥groupHtml;
+34. }
+35. 36. // 4. Insérer le résultat dans la page
+37. app.innerHTML = html;
+38. 
+
+Questions de bilan
+* Pourquoi importer les données plutôt que les recopier dans simple.mjs ?
+* Quel est le rôle de Object.groupBy() ?
+* Que contient la variable groups après le regroupement ?
+* Pourquoi utilise-t-on Object.entries(groups) ?
+* Pourquoi faut-il parcourir les étudiants de chaque groupe ?
+* Quelle partie du programme faudrait-il modifier pour changer la présentation des cartes sans modifier le regroupement ?
+* Le programme fonctionne-t-il si l'on ajoute un nouvel étudiant ou un nouveau groupe dans data.mjs ?
+Livrables
+* L'algorithme en pseudo-code. 
+* Un tableau associant les problèmes aux méthodes JavaScript recherchées.
+* Le fichier simple.mjs complété.
+Correction — Questions de bilan
+Pourquoi importer les données plutôt que les recopier dans simple.mjs ?
+Pour séparer les données du programme qui les utilise. Ainsi, on peut modifier ou compléter les étudiants dans data.mjs sans modifier le code de simple.mjs. Cela évite aussi de dupliquer les données.
+Quel est le rôle de Object.groupBy() ?
+Cette méthode permet de regrouper les éléments d'un tableau selon un critère. Ici, elle rassemble les étudiants qui possèdent la même valeur de group.
+1. const groups = Object.groupBy(
+2.     students,
+3.     (student) => student.group
+4. );
+5.  console.log(groups);
+
+
+Que contient la variable groups après le regroupement ?
+Elle contient un objet dont les propriétés sont les noms des groupes et dont les valeurs sont les tableaux d'étudiants correspondants.
+Par exemple, si les données contiennent les groupes bio et info, on obtient une structure de ce type :
+groups est un →object
+→{
+  bio: [
+    { name: 'Charle', group: 'bio', mark: 13 },
+    { name: 'Charlie', group: 'bio', mark: 14 }
+  ],
+  info: [
+    { name: 'Alice', group: 'info', mark: 15 },
+    { name: 'Mohamed', group: 'info', mark: 12 }
+  ],
+  droit: [ 
+     { name: 'Charlo', group: 'droit', mark: 16 }
+ ]
+→}
+
+
+🚀Pourquoi utilise-t-on Object.entries(groups) ?
+Object.entries() transforme les propriétés de l'objet en un tableau de paires [clé, valeur]. On peut ainsi parcourir chaque groupe en récupérant simultanément son nom et la liste de ses étudiants.
+1. for (const [group, members] of Object.entries(groups)) {
+2.     // group : nom du groupe
+3.     // members : tableau des étudiants du groupe
+4. }
+
+
+
+
+Pourquoi faut-il parcourir les étudiants de chaque groupe ?
+Parce que chaque groupe peut contenir plusieurs étudiants. Il faut donc parcourir le tableau members pour récupérer leurs noms et construire les éléments HTML de la liste.
+Quelle partie du programme faudrait-il modifier pour changer la présentation des cartes sans modifier le regroupement ?
+Il faut modifier la partie consacrée à l'affichage : le template HTML groupTemplate et, si nécessaire, le code qui construit le HTML.
+Le regroupement avec Object.groupBy() reste inchangé, car il répond à un autre besoin : organiser les données, indépendamment de leur présentation.
+Le programme fonctionne-t-il si l'on ajoute un nouvel étudiant ou un nouveau groupe dans data.mjs ?
+Oui, à condition que les nouvelles données respectent la structure attendue, notamment les propriétés name et group.
+Le programme importe les données, calcule automatiquement les groupes avec Object.groupBy() et parcourt les groupes obtenus. Il n'est donc pas nécessaire de modifier simple.mjs lorsqu'un étudiant ou un groupe est ajouté.
+À retenir : 
+Le programme est dynamique parce qu'il s'adapte aux données fournies, sans avoir besoin de connaître à l'avance les noms des groupes ni le nombre d'étudiants.
+🥷🏽Analyse du chef de projet que vous êtes !
+Notre première version fonctionne ! Elle produit bien une carte pour chaque groupe et s'adapte aux données disponibles.
+Mais un chef de projet ne se contente pas de vérifier que le programme fonctionne. Il doit aussi évaluer la qualité du code, sa lisibilité et sa facilité de maintenance.
+🚀Peut-on obtenir le même résultat avec un code plus clair, plus facile à comprendre et à faire évoluer ?
+1. Analyser notre première solution
+Voici la partie du programme qui génère les cartes :
+1. const groupTemplate = `
+2.     <div class="col-md-4">
+3.         <section class="card h-100 shadow-sm">
+4.             <div class="card-header fw-bold">Groupe {{group}}</div>
+5.             <div class="card-body">
+6.                 <ul class="list-group list-group-flush">{{students}}</ul>
+7.             </div>
+8.         </section>
+9.     </div>
+10. `;
+11. 12. let html = "";
+13. 14. for (const [group, members] of Object.entries(groups)) {
+15.   const studentItems = members
+16.     .map((student) => `<li class="list-group-item">${student.name}</li>`)
+17.     .join("");
+18. 19.   let groupHtml = groupTemplate;
+20.   groupHtml = groupHtml.replace("{{group}}", group);
+21.   groupHtml = groupHtml.replace("{{students}}", studentItems);
+22.   html += groupHtml;
+23. }
+Voici les avantages et les inconvénients : 
+➕Les avantages :
+* Le modèle HTML est défini une seule fois.
+* Les marqueurs permettent de repérer facilement les parties dynamiques.
+* Cette approche est intéressante pour introduire progressivement la génération de HTML à partir d'une chaîne de caractères.
+➖Les inconvénients :
+* Il faut créer une variable intermédiaire, groupHtml, pour chaque groupe.
+* Les appels successifs à replace() alourdissent le code.
+* La structure HTML et sa logique de génération sont séparées : il faut constamment passer du modèle aux remplacements pour comprendre le résultat.
+* Le code utilise une boucle for...of et une accumulation avec html +=, alors que map() et join() permettent d'exprimer directement la transformation.
+👨🏿‍🎓Relisez en premier lieu le code pour la génération d'un tableau ! 
+https://github.com/dupontdenis/JS-to-HTML-cours/blob/master/array/app.mjs
+2. Rechercher une solution plus lisible
+Avant de modifier le code, observons une autre manière de procéder : nous avons déjà utilisé map() pour transformer un tableau d'étudiants en éléments HTML.
+Nous pouvons appliquer la même idée à l'ensemble des groupes.
+Le principe est le suivant :
+1. Parcourir les groupes avec Object.entries().
+2. Transformer chaque groupe en une carte HTML avec map().
+3. Réunir les cartes avec join("").
+4. Insérer le résultat dans la page avec innerHTML.
+Nous pouvons alors écrire :
+1. const html = Object.entries(studentsByGroup)
+2.   .map(([group, students]) => renderGroupCard(group, students))
+3.   .join("");
+La boucle et l'accumulation ont disparu. 
+🪛Mais une nouvelle question se pose : où définir renderGroupCard() et comment organiser les autres opérations ?
+🛟Pour répondre à cette question, examinons les responsabilités du programme.
+3. Distinguer les responsabilités
+Notre application réalise trois opérations différentes.
+⚙️Transformer les données
+Regrouper les étudiants selon la valeur de leur propriété group.
+1. function groupStudentsByGroup(students) {
+2.     return Object.groupBy(students, (student) => student.group);
+3. }
+Cette fonction reçoit un tableau d'étudiants et renvoie un objet contenant les groupes. Elle ne produit aucun HTML.
+🪏Générer le HTML
+Construire les éléments HTML à partir des données : un élément de liste pour un étudiant, une liste pour les étudiants d'un groupe, puis une carte pour ce groupe.
+1. function renderStudentItem(student) {
+2.     return `<li class="list-group-item">${student.name}</li>`;
+3. }
+4. 5. function renderStudentsList(students) {
+6.     const studentItems = students.map(renderStudentItem).join("");
+7. 8.     return `<ul class="list-group list-group-flush">${studentItems}</ul>`;
+9. }
+10. 11. function renderGroupCard(group, students) {
+12.     return `
+13.         <div class="col-md-4">
+14.             <section class="card h-100 shadow-sm">
+15.                 <div class="card-header fw-bold">Groupe ${group}</div>
+16.                 <div class="card-body">
+17.                     ${renderStudentsList(students)}
+18.                 </div>
+19.             </section>
+20.         </div>
+21.     `;
+Chaque fonction a un rôle précis. renderGroupCard() utilise ▶ renderStudentsList(), qui utilise à son tour ▶renderStudentItem().
+🧑🏽‍🍳Orchestrer l'application
+Le programme principal appelle les fonctions dans le bon ordre et insère le résultat dans la page.
+1. const groups = groupStudentsByGroup(students);
+2. 3. const html = Object.entries(groups)
+4.     .map(([group, members]) => renderGroupCard(group, members))
+5.     .join("");
+6. 7. document.querySelector("#app").innerHTML = html;
+🚀Il n'a pas besoin de connaître les détails du regroupement ni ceux de la construction des cartes.
+4. Organiser le code en modules
+🥷🏼Nous avons maintenant identifié trois responsabilités. Nous pouvons les répartir dans trois fichiers JavaScript.
+  
+
+L'objectif n'est pas de créer des fichiers supplémentaires pour le plaisir : il s'agit de séparer les parties du programme qui répondent à des besoins différents.
+🗄️Module 1 — transform.mjs : transformer les données
+1. // Regroupe les étudiants selon leur groupe.
+2. export function transformStudentsToGroups(students) {
+3.     return Object.groupBy(students, (student) => student.group);
+4. }
+🛟Le mot-clé export rend la fonction accessible aux autres modules.
+
+
+🗄️Module 2 — render.mjs : générer le HTML
+Ce module contient les fonctions qui construisent les éléments HTML.
+1. // Génère l'élément de liste HTML d'un étudiant.
+2. function renderStudentItem(student) {
+3.     return `<li class="list-group-item">${student.name}</li>`;
+4. }
+5. 6. // Génère une liste HTML contenant les étudiants du groupe.
+1. function renderStudentsList(students) {
+2.     const studentItems = students.map(renderStudentItem).join("");
+3. 4.     return `<ul class="list-group list-group-flush">${studentItems}</ul>`;
+5. }
+6. 7. // Génère la carte HTML d'un groupe et de ses étudiants.
+8. export function renderGroupCard(group, students) {
+9.     return `
+10.         <div class="col-md-4">
+11.             <section class="card h-100 shadow-sm">
+12.                 <div class="card-header fw-bold">Groupe ${group}</div>
+13.                 <div class="card-body">
+14.                     ${renderStudentsList(students)}
+15.                 </div>
+16.             </section>
+17.         </div>
+18.     `;
+19. }
+Seule renderGroupCard() est exportée, car c'est la fonction dont le programme principal a besoin. Les deux autres fonctions restent internes au module : elles servent uniquement à construire la carte.
+🗄️Module 3 — main.mjs : orchestrer l'application
+Ce module importe les données et les fonctions nécessaires, puis coordonne les opérations.
+1. import { students } from "../data.mjs";
+2. import { transformStudentsToGroups } from "./transform.mjs";
+3. import { renderGroupCard } from "./render.mjs";
+4. const groups = transformStudentsToGroups(students);
+5. 6. const html = Object.entries(groups)
+7.     .map(([group, groupStudents]) => renderGroupCard(group, groupStudents))
+8.     .join("");
+9. 10. document.querySelector("#app").innerHTML = html;
+
+
+🛟Remarquez les deux import supplémentaires : le module principal utilise les fonctions exportées par les deux autres modules.
+Il n'a pas besoin d'importer renderStudentItem() ou renderStudentsList(), car elles ne sont pas exportées.
+5. En quoi cette organisation est-elle intéressante ?
+Imaginons maintenant que le chef de projet demande plusieurs modifications.
+* Ajouter un étudiant ou un groupe : nous modifions les données dans data.mjs. Le regroupement s'adapte automatiquement.
+* Modifier l'apparence des cartes : nous intervenons dans render.mjs, sans toucher à la transformation des données.
+* Changer la manière de regrouper les étudiants : nous intervenons dans transform.mjs, sans avoir à réécrire la présentation des cartes.
+* Comprendre le déroulement de l'application : nous consultons main.mjs, qui donne une vue d'ensemble du traitement.
+Cette organisation facilite donc la lecture, la réutilisation et la maintenance du code.
+Elle ne signifie pas qu'il faut systématiquement créer trois modules pour chaque petit programme. Pour un exemple très simple, un seul fichier peut suffire. La séparation devient intéressante lorsque les responsabilités sont suffisamment distinctes et que le programme est appelé à évoluer.
+Finalement
+Une application ne consiste pas seulement à écrire du code qui fonctionne. Il faut aussi réfléchir à la façon de l'organiser.
+Dans notre exemple :
+* data.mjs fournit les données ;
+* transform.mjs organise les données ;
+* render.mjs transforme les données en HTML ;
+* main.mjs orchestre les opérations et affiche le résultat.
+Le principe à retenir : une responsabilité clairement identifiée, une fonction adaptée et, lorsque cela devient utile, un module dédié.
+🚀 Code complet : https://github.com/dupontdenis/introDOM-projet/tree/master/group-cards
+🚀 Voir le résultat : https://dupontdenis.github.io/introDOM-projet/group-cards/index.html
+Remarques : 
+⚠️ Une séparation des responsabilités, mais pas une indépendance totale
+La séparation en modules permet de limiter les dépendances entre les différentes parties du programme. Cependant, ces modules ne sont pas totalement indépendants : ils doivent s'accorder sur la structure des données qu'ils échangent.
+
+
+🛟Prenons quelques exemples :
+🖌️ Modifier l'apparence des cartes : si nous changeons uniquement le CSS ou la structure HTML, nous intervenons principalement dans render.mjs. En revanche, si la nouvelle présentation nécessite une donnée qui n'est pas disponible, il faudra également adapter le traitement des données.
+🧩 Changer les règles de regroupement : nous intervenons dans transform.mjs. Mais si le regroupement repose sur une propriété qui n'existe pas dans les données fournies par data.mjs, il faudra aussi modifier ces données ou leur préparation.
+🗄️ Modifier la structure des données : si nous remplaçons la propriété name par firstName, les modules qui utilisent cette propriété doivent être adaptés. Cela concerne notamment render.mjs, qui utilise student.name pour afficher le nom de chaque étudiant.
+
+
+👩🏽‍🎓La séparation des responsabilités ne supprime donc pas les dépendances. Elle permet surtout de les rendre plus claires et de limiter les modifications aux parties concernées.
+👨🏼‍🎓Les modules ont des responsabilités distinctes, mais ils collaborent. Une modification peut nécessiter d'intervenir dans plusieurs modules lorsque les données échangées ou les règles de traitement changent.
+
+
+👑Le véritable objectif est de limiter les dépendances et de faciliter les modifications, et non de les supprimer complètement. 
+________________
+🥷🏼 Pour aller plus loin — Une autre transformation
+Nous avons regroupé les étudiants selon leur groupe. Il est possible d'effectuer d'autres transformations pour organiser les données selon d'autres critères.
+Exemple : https://dupontdenis.github.io/cohorteStudents/
+
+
+
+
+
+
+
+
+________________
+[1] Vous le faites généralement dans votre tête … mais cela ne suffit pas !

@@ -1,0 +1,54 @@
+{
+  "COLUMNS": [
+    {
+      "key": "now",
+      "label": "Now",
+      "rationale": "Blocking the v2.4 release or actively losing user data."
+    },
+    {
+      "key": "next",
+      "label": "Next",
+      "rationale": "High-leverage and well-scoped — start the moment Now clears."
+    },
+    {
+      "key": "later",
+      "label": "Later",
+      "rationale": "Real, but can ride to a future cycle without anyone noticing."
+    },
+    {
+      "key": "cut",
+      "label": "Cut",
+      "rationale": "Not this quarter — close, dedupe, or push back to the requester."
+    }
+  ],
+  "EST_PTS": {
+    "S": 1,
+    "M": 2,
+    "L": 3
+  },
+  "INITIAL": [
+    {
+      "id": "BIR-219",
+      "title": "Migrate workspace permissions to new ACL table",
+      "tag": "debt",
+      "est": "L",
+      "owner": "AK",
+      "col": "now"
+    },
+    {
+      "id": "BIR-217",
+      "title": "🪛 Deplacez moi 🪛",
+      "tag": "feat",
+      "est": "L",
+      "owner": "DD",
+      "col": "later"
+    }
+  ],
+  "OWNER_CLASS": {
+    "AK": "o1",
+    "DD": "o2",
+    "RS": "o3",
+    "TN": "o4",
+    "EL": "o1"
+  }
+}

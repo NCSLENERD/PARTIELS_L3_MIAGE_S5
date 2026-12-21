@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Machine à écrire</title>
+
+  <style>
+    body {
+      font-family: monospace;
+      font-size: 1.5rem;
+      padding: 2rem;
+    }
+
+    #texte {
+      white-space: pre-wrap;
+    }
+
+    #curseur {
+      animation: clignoter 0.7s infinite;
+    }
+
+    @keyframes clignoter {
+      50% {
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Machine à écrire</h1>
+
+  <p>
+    <span id="texte"></span><span id="curseur">▍</span>
+  </p>
+
+  <button id="demarrer"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 22q-.825 0-1.412-.587T4 20V4q0-.825.588-1.412T6 2h8l6 6v12q0 .825-.587 1.413T18 22zm7-13V4H6v16h12V9zM6 4v5zv16z"></path></svg>Exemple</button>
+
+  <script>
+    const phrases = [
+      "Bonjour ! Je suis une intelligence artificielle. Je génère ma réponse progressivement, comme une machine à écrire.",
+      "",
+      "Tu crois vraiment que je suis une intelligence artificielle ?",
+      " ",
+      "Je ne suis qu'un programme informatique, mais je peux simuler une conversation humaine. C'est fascinant, n'est-ce pas ?",
+      " ",
+      "Mais derrière ce prompt se cache peut-être quelqu'un que tu connais déjà…",
+
+       "Quelqu'un qui vous a parlé de pizzas à longueur de temps, de modèles, d'ingrédients 🍅,🧅,🫑, d'API et de code JavaScript. Quelqu'un qui a passé plus de temps à vous expliquer comment construire une 🍕pizza qu'à vous demander de la manger.",
+
+      "Alors, suis-je vraiment une IA, ou simplement le reflet numérique d'un enseignant qui aime un peu trop les pizzas ?",
+
+      "a ravadeschi 🎅🏾",
+    ];
+
+    const texte = document.querySelector("#texte");
+    const bouton = document.querySelector("#demarrer");
+
+    bouton.addEventListener("click", function () {
+      let p = 0;
+      let i = 0;
+
+      texte.textContent = "";
+      bouton.disabled = true;
+
+      function ecrire() {
+        if (p < phrases.length) {
+          if (i < phrases[p].length) {
+            texte.textContent += phrases[p][i];
+            i++;
+            setTimeout(ecrire, 50);
+          } else {
+            texte.textContent += "\n\n";
+            p++;
+            i = 0;
+            setTimeout(ecrire, 1500);
+          }
+        } else {
+          bouton.disabled = false;
+        }
+      }
+
+      ecrire();
+    });
+  </script>
+</body>
+
+</html>

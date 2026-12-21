@@ -1,0 +1,323 @@
+﻿Generic Views P4 p. 
+  👑Objectifs
+Dans un projet Django Generic Views, on remplace les vues manuelles par les vues génériques. Et on adapte les URLs et templates.
+  
+
+L'idée générale
+Une Generic View automatise les opérations courantes en s'appuyant sur des conventions. 
+Prenons l'exemple de l'affichage de la liste des personnes dans une page HTML. 
+1. class Person(models.Model):
+2.     first_name = models.CharField(max_length=100)
+3.     last_name = models.CharField(max_length=100)
+
+
+Pour afficher cette liste, Django doit effectuer trois opérations :
+1️⃣Rechercher toutes les personnes dans la base de données.
+2️⃣Choisir le fichier HTML qui servira à afficher les résultats.
+3️⃣Transmettre les personnes au fichier HTML grâce au context.
+
+
+Django propose des vues génériques (Generic Views) qui automatisent les opérations courantes.
+Pour afficher une liste d'objets, on utilise ListView.
+
+
+Classique : 
+	GenericView
+	from django.shortcuts import render
+from .models import Person
+
+
+def person_list(request):
+    1️⃣persons = Person.objects.all()
+
+
+    return render(
+        request,
+       2️⃣ 'myapp/person_list.html',
+       3️⃣ {'persons': persons}
+    )
+
+
+	from django.views.generic import ListView
+from .models import Person
+
+
+class PersonListView(ListView):
+    🅰️model = Person
+
+
+	Django sait déjà qu'il doit :
+1️⃣Rechercher les objets du modèle Person.
+2️⃣Choisir un template.
+3️⃣Construire le contexte contenant les objets récupérés.
+
+
+Si l'on respecte des conventions de nommage on peut juste ecrire 
+1. class PersonListView(ListView):
+2.     model = Person
+
+
+🥷🏼Pour une ListView, Django applique les conventions suivantes :
+- Nom du template : <nom_application>/<nom_modèle_en_minuscule>_list.html
+- Nom de la variable du contexte : <nom_modèle_en_minuscule>_list
+
+
+🛟Exemple avec l'application myapp et le modèle Person :
+- Template : myapp/person_list.html
+  
+
+- Contexte : person_list
+Dans le template on écrit : 
+{% for person in person_list %}
+    <p>{{ person.first_name }} {{ person.last_name }}</p>
+{% endfor %}
+
+
+
+
+
+🚀Mais, ces noms peuvent être modifiés avec template_name et context_object_name…
+
+
+
+
+Commandes de base
+création virtuel
+python -m venv .venv 
+commandes
+	powershell
+	activation
+	.venv\Scripts\Activate.ps1
+	charger django
+py -m pip install Django
+Création projet
+django-admin startproject genericviews . (attention au point)
+Serveur
+py manage.py runserver
+Création d'une application
+py manage.py startapp myapp
+
+
+🪛Nous déclarons l’application myapp
+settings.py — ajouter l’application
+Dans un projet Django, on déclare les applications dans INSTALLED_APPS.
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+       # Déclaration correcte de l'application
+    'myapp.apps.MyappConfig',
+
+
+]
+Nous incluons les routes du projet
+
+
+  urls.py du PROJET
+Le fichier   genericviews\urls.py du projet doit rediriger vers les routes de l’application.
+Toutes les URL de l’application myapp commencent à la racine du site.
+  
+genericviews\urls.py
+1. from django.contrib import admin
+2. from django.urls import path, include
+3. 4. urlpatterns = [
+5.     path('admin/', admin.site.urls),
+6. 7.     # Inclusion des URLs de l'application
+8.     path('', include('myapp.urls')),
+9. ]
+  Le model
+  
+myapp\models.py
+1. from django.db import models
+2. 3. class Person(models.Model):
+4.     first_name = models.CharField(max_length=100)
+5.     last_name = models.CharField(max_length=100)
+6. 7.     def __str__(self):
+8.         return f"{self.first_name} {self.last_name}"
+Créer la table dans la base de données
+Après avoir défini le modèle Person, nous devons créer et appliquer les migrations.
+py manage.py makemigrations
+py manage.py migrate
+La première commande prépare les migrations correspondant aux modifications des modèles. La seconde les applique à la base de données
+  urls.py de l’application
+Créer le fichier    \genericviews\myapp\urls.py
+
+
+  
+urls.py
+1. from django.urls import path
+2. from .views import PersonListView, PersonCreateView
+3. 4. urlpatterns = [
+5.     path('', PersonListView.as_view(), name='person_list'),
+6.     path('create/', PersonCreateView.as_view(), name='person_create'),
+7. ]
+8. Form
+🚀CreateView peut créer le formulaire automatiquement. Ce fichier est inutile.
+
+
+  Les vues 
+  
+myapp\views.py
+1. from django.views.generic import ListView, CreateView
+2. from django.urls import reverse_lazy
+3. from .models import Person
+4. 5. class PersonListView(ListView):
+6.     model = Person
+7.     template_name = 'myapp/person_list.html'
+8.     context_object_name = 'persons'
+9. 10. class PersonCreateView(CreateView):
+11.     model = Person
+12.     fields = ['first_name', 'last_name']
+13.     template_name = 'myapp/person_create.html'
+14.     success_url = reverse_lazy('person_list')
+
+
+ListView : lister les objets
+ListView est une vue générique qui récupère les objets du modèle et les transmet au template dans le contexte.
+Par défaut, la liste est accessible sous le nom object_list.
+Nous pouvons choisir un nom plus explicite avec l’attribut context_object_name qui ici vaut persons : 
+class PersonListView(ListView):
+    model = Person
+    template_name = 'myapp/person_list.html'
+    context_object_name = 'persons'
+Dans le template  myapp/templates/myapp/person_list.htm , nous pouvons alors parcourir la liste avec :
+{% for p in persons %}
+    <li>{{ p.first_name }} {{ p.last_name }}</li>
+{% endfor %}
+Si nous supprimons context_object_name = 'persons', il faut utiliser object_list à la place de persons dans le template.
+
+
+🚀Nous pouvons également simplifier la vue :
+class PersonListView(ListView):
+    model = Person
+Django applique alors ses conventions pour choisir le template et le nom de la liste. Ainsi, cette simplification fonctionne parce que Django applique des conventions pour déterminer le template et le nom de la liste. Dans notre cas :
+* le template attendu est myapp/person_list.html ;
+* la liste des objets est accessible sous le nom object_list.
+
+
+
+
+Pourquoi utilise-t-on des attributs de classe ?
+Dans une Generic View, les attributs comme model, template_name et context_object_name servent à configurer la vue.
+Ils sont définis directement dans la classe :
+class PersonListView(ListView):
+    model = Person
+    template_name = 'myapp/person_list.html'
+    context_object_name = 'persons'
+Ils ne représentent pas des données propres à une personne : ils indiquent à Django comment la vue doit fonctionner.
+Nous retrouverons cette manière de configurer une classe dans d’autres parties de Django.
+CreateView : créer un objet
+CreateView est une vue générique qui automatise la création d’un objet.
+Avec les attributs suivants :
+class PersonCreateView(CreateView):
+    model = Person
+    fields = ['first_name', 'last_name']
+    template_name = 'myapp/person_create.html'
+    success_url = reverse_lazy('person_list')
+Django :
+1. génère un formulaire à partir des champs indiqués ;
+2. affiche le formulaire lors d’une requête GET ;
+3. vérifie les données envoyées lors d’une requête POST ;
+4. crée l’objet en base de données si les données sont valides ;
+5. redirige vers l’URL définie par success_url.
+Si les données ne sont pas valides, le formulaire est réaffiché avec les erreurs.
+
+
+  Les templates
+Créez l'arborescence myapp\templates\myapp\ et les deux fichiers   
+  
+myapp\templates\myapp\person_list.html
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <title>Liste des personnes</title>
+6. </head>
+7. <body>
+8. 9.     <h1>Liste des personnes</h1>
+10. 11.     {% if persons %}
+12.         <ul>
+13.             {% for p in persons %}
+14.                 <li>{{ p.first_name }} {{ p.last_name }}</li>
+15.             {% endfor %}
+16.         </ul>
+17.     {% else %}
+18.         <p>Aucune personne enregistrée.</p>
+19.     {% endif %}
+20. 21.     <p>
+22.         <a href="{% url 'person_create' %}">Créer une nouvelle personne &raquo;</a>
+23.     </p>
+24. 25. </body>
+26. </html>
+
+
+
+
+  
+myapp\templates\myapp\person_create.html
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <title>Créez une personne</title>
+6. </head>
+7. <body>
+8. 9.     <h1>Créer une personne</h1>
+10. 11.     <form method="post">
+12.         {% csrf_token %}
+13.         {{ form.as_p }}
+14.         <button type="submit">Créer</button>
+15.     </form>
+16. 17.     <p>
+18.         <a href="{% url 'person_list' %}">&laquo; Retour à la liste</a>
+19.     </p>
+20. 21. </body>
+22. </html>
+
+
+Remarque
+Grâce à CreateView, Django génère le formulaire à partir des champs du modèle indiqués dans fields. L’expression {{ form.as_p }} affiche les champs du formulaire dans des paragraphes HTML.
+
+
+
+
+Lancez le serveur
+Lancez le serveur, puis ouvrez l’adresse indiquée dans le terminal.
+> py manage.py runserver     
+
+
+  
+
+
+
+  
+
+Code
+https://github.com/dupontdenis/Django-etpae4-generic.git
+
+
+admin
+Le fichier   myapp/admin.py n’est pas indispensable pour le fonctionnement de cette application. Si vous souhaitez gérer les personnes depuis l’administration Django, vous pouvez ajouter ce fichier.
+  
+myapp/admin.py
+1. from django.contrib import admin
+2. from .models import Person
+3. 4. admin.site.register(Person)
+Pour accéder à l’administration, il faut créer un superutilisateur avec :
+> py manage.py createsuperuser
+
+
+Puis se connecter à /admin/. L’enregistrement de Person dans admin.py permet alors de gérer les personnes depuis cette interface.
+
+
+👩🏼‍🎓Version finale
+https://github.com/dupontdenis/Generic-CRUD.git
+
+
+Avec bootstrap en layout
+  
+
+https://github.com/dupontdenis/Generic-CRUD-bootstrap.git

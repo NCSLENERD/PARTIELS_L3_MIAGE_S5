@@ -1,0 +1,9 @@
+# DS de la rentrée : 💣
+2025-10-28 (maj 2025-10-28) https://dupontl3.blogspot.com/2025/10/ds-de-la-rentree.html
+
+Voici le DS → lien
+La correction → lien
+
+LINKS:
+https://dupontdenis.github.io/testXSS/
+https://github.com/dupontdenis/testXSS.git

@@ -1,0 +1,335 @@
+﻿Projet 2 : Django JSON p.
+Etude de JsonResponse
+La classe JsonResponse de Django est un moyen pratique de renvoyer des réponses codées en JSON à partir de vos vues. Il s'agit d'une sous-classe de HttpResponse, spécialement conçue pour gérer les données JSON.
+En action
+L'API renvoie des posts ! 
+  
+
+
+
+  
+
+
+
+  
+
+
+
+L'idée est que lorsque le scroll atteint la fin de la page d'autres posts sont chargés.
+  
+
+
+
+Etude
+Afin de mettre à jour et d'accéder à l'historique du navigateur, nous avons utilisé un objet JavaScript important connu sous le nom de fenêtre. Il existe d'autres propriétés de la fenêtre que nous pouvons utiliser pour améliorer l'aspect de nos sites :
+
+
+* window.innerWidth : largeur de la fenêtre en pixels
+* window.innerHeight : Hauteur de la fenêtre en pixels
+
+
+Alors que la fenêtre représente ce qui est actuellement visible par l'utilisateur, le document fait référence à la page web entière, qui est souvent beaucoup plus grande que la fenêtre, ce qui oblige l'utilisateur à faire défiler la page vers le haut ou vers le bas pour en voir le contenu. Pour travailler avec notre défilement, nous avons accès à d'autres variables :
+
+
+* window.scrollY : combien de pixels nous avons fait défiler depuis le haut de la page
+* document.body.offsetHeight : La hauteur en pixels de l'ensemble du document.
+
+
+Voici les différents attributs de Windows.
+  
+
+
+
+Nous pouvons utiliser ces mesures pour déterminer si l'utilisateur a défilé jusqu'à la fin de la page en utilisant la comparaison window.scrollY + window.innerHeight >= document.body.offsetHeight. La page suivante, par exemple, changera la couleur du fond d'écran en vert lorsque nous atteindrons le bas de la page :
+
+
+1. <!DOCTYPE html>
+2. <html lang="en">
+3.     <head>
+4.         <title>Scroll</title>
+5.         <script>
+6. 7.             // Event listener for scrolling
+8.             window.onscroll = () => {
+9. 10.                 // Check if we're at the bottom
+11.                 if (window.innerHeight + window.scrollY >= document.body.offsetHeight) {
+12. 13.                     // Change color to red
+14.                     document.querySelector('body').style.background = 'red';
+15.                 } else {
+16. 17.                     // Change color to white
+18.                     document.querySelector('body').style.background = 'white';
+19.                 }
+20. 21.             };
+22. 23.         </script>
+24.     </head>
+25.     <body>
+26.         <div>1</div>
+27.        <div>1</div>
+28.         <!-- More divs left out to save space -->
+29.         <div>50</div>
+30.     </body>
+31. </html>
+
+
+Défilement infini
+Changer la couleur de fond à la fin de la page n'est probablement pas très utile, mais nous pouvons vouloir détecter que nous sommes à la fin de la page si nous voulons mettre en œuvre le défilement infini. Par exemple, si vous êtes sur un site de médias sociaux, vous ne voulez pas avoir à charger tous les messages en même temps, vous pouvez charger les dix premiers, puis, lorsque l'utilisateur atteint le bas de la page, les dix suivants. Jetons un coup d'œil à une application Django qui pourrait faire cela. Cette application a deux chemins dans urls.py
+
+
+1. urlpatterns = [
+2.     path("", views.index, name="index"),
+3.     path("posts", views.posts, name="posts")
+4. ]
+
+
+Et deux vues correspondantes dans views.py :
+
+
+1. import time
+2. 3. from django.http import JsonResponse
+4. from django.shortcuts import render
+5. 6. # Create your views here.
+7. def index(request):
+8.     return render(request, "posts/index.html")
+9. 10. def posts(request):
+11. 12.     # Get start and end points
+13.     start = int(request.GET.get("start") or 0)
+14.     end = int(request.GET.get("end") or (start + 9))
+15. 16.     # Generate list of posts
+17.     data = []
+18.     for i in range(start, end + 1):
+19.         data.append(f"Post #{i}")
+20. 21.     # Artificially delay speed of response
+22.     time.sleep(1)
+23. 24.     # Return list of posts
+25.     return JsonResponse({
+26.         "posts": data
+27.     })
+
+
+Notez que la vue posts nécessite deux arguments : un point de départ et un point d'arrivée. Dans cette vue, nous avons créé notre propre API, que nous pouvons tester en visitant l'url localhost:8000/posts?start=10&end=15, qui renvoie le JSON suivant :
+
+
+1. {
+2.     "posts": [
+3.         "Post #10",
+4.         "Post #11", 
+5.         "Post #12", 
+6.         "Post #13", 
+7.         "Post #14", 
+8.         "Post #15"
+9.     ]
+10. }
+
+
+Dans le modèle index.html que le site charge, nous commençons par une div vide dans le corps de la page et quelques éléments de style. Remarquez que nous chargeons nos fichiers statiques au début, puis que nous faisons référence à un fichier JavaScript dans notre dossier statique.
+
+
+1. 2. {% load static %}
+3. <!DOCTYPE html>
+4. <html>
+5.     <head>
+6.         <title>My Webpage</title>
+7.         <style>
+8.             .post {
+9.                 background-color: #77dd11;
+10.                 padding: 20px;
+11.                 margin: 10px;
+12.             }
+13. 14.             body {
+15.                 padding-bottom: 50px;
+16.             }
+17.         </style>
+18.         <script scr="{% static 'posts/script.js' %}"></script>
+19.     </head>
+20.     <body>
+21.         <div id="posts">
+22.         </div>
+23.     </body>
+24. </html>
+
+
+Maintenant, avec JavaScript, nous attendrons que l'utilisateur fasse défiler la page jusqu'à la fin, puis nous chargerons d'autres messages à l'aide de notre API :
+1. // Start with first post
+2. let counter = 1;
+3. 4. // Load posts 20 at a time
+5. const quantity = 20;
+6. 7. // When DOM loads, render the first 20 posts
+8. document.addEventListener('DOMContentLoaded', load);
+9. 10. // If scrolled to bottom, load the next 20 posts
+11. window.onscroll = () => {
+12.     if (window.innerHeight + window.scrollY >= document.body.offsetHeight) {
+13.         load();
+14.     }
+15. };
+16. 17. // Load next set of posts
+18. function load() {
+19. 20.     // Set start and end post numbers, and update counter
+21.     const start = counter;
+22.     const end = start + quantity - 1;
+23.     counter = end + 1;
+24. 25.     // Get new posts and add posts
+26.     fetch(`/posts?start=${start}&end=${end}`)
+27.     .then(response => response.json())
+28.     .then(data => {
+29.         data.posts.forEach(add_post);
+30.     })
+31. };
+32. 33. // Add a new post with given contents to DOM
+34. function add_post(contents) {
+35. 36.     // Create new post
+37.     const post = document.createElement('div');
+38.     post.className = 'post';
+39.     post.innerHTML = contents;
+40. 41.     // Add post to DOM
+42.     document.querySelector('#posts').append(post);
+43. };
+
+
+Nous avons maintenant créé un site avec un défilement infini !
+
+
+Mais que propose Django and co ! Partons à la découverte.
+
+
+Objectifs
+JsonResponse est utilisé pour : 
+Applications à page unique (SPA) : Utile pour construire des SPA où le frontend interagit fréquemment avec le backend via AJAX (fetch).
+API : Essentiel pour créer des API RESTful qui renvoient des données JSON.
+
+
+Nous allons mettre en place une API très simple.
+Création d'une API
+Configurer votre environnement
+🪛Créez un environnement virtuel :
+>python -m venv .venv
+
+
+🪛Activez l'environnement virtuel :
+Sous Windows :
+>.venv\Scripts\activate
+
+
+Sur macOS et Linux :
+source .venv/bin/activate
+
+
+Installer Django et djangorestframework 
+>pip install django djangorestframework
+
+
+Création du Projet
+Je vous rappelle la commande :
+>django-admin startproject myproject
+>cd myproject
+Puis, créer l'application
+> python manage.py startapp myapp
+
+
+Vous devriez avoir la configuration suivante : 
+  
+
+
+
+Nous allons créer une vue
+Views
+Dans le fichier   myproject\myapp\views.py créez le code
+  
+views.py
+1. from rest_framework.views import APIView
+2. from django.http import JsonResponse
+3. 4. class ItemList(APIView):
+5.     def get(self, request):
+6.         items = [
+7.             {"id": 1, "name": "Item 1", "description": "Description of Item 1"},
+8.             {"id": 2, "name": "Item 2", "description": "Description of Item 2"},
+9.         ]
+10.         return JsonResponse(items, safe=False)
+11. 
+
+les routes
+Créez le fichier   myproject\myapp\urls.py et ajouter le code
+  
+urls.py
+1. from django.urls import path
+2. from .views import ItemList
+3. 4. urlpatterns = [
+5.     path('items/', ItemList.as_view(), name='item-list'),
+6. ]
+7.   
+
+
+
+Et n'oublions pas de déclarer dans le projet l'application. 
+Dans le fichier   myproject\myproject\urls.py complétez le code :
+  
+urls.py 
+1. from django.contrib import admin
+2. from django.urls import path, include
+3. 4. urlpatterns = [
+5.     path('admin/', admin.site.urls),
+6.     path('api/', include('myapp.urls')),
+7. ]
+
+
+Et dans le fichier   myproject\myproject\settings.py ajoutez l'application dans 
+INSTALLED_APPS = [
+    'myapp',
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contentty
+…]
+Serveur
+Il nous faut lancer le serveur avec la commande :
+>python manage.py runserver
+
+
+Testez l'API
+Allez à l'adresse : 
+ http://127.0.0.1:8000/api/items/
+
+
+Vous devriez obtenir les données !
+  
+
+
+
+Cherchez un moyen d'obtenir 
+  
+
+
+
+Il vous faut certainement ajouter le code
+1. class ItemDetail(APIView):
+2.     def get(self, request, item_id):
+3.         items = [
+4.             {"id": 1, "name": "Item 1", "description": "Description of Item 1"},
+5.             {"id": 2, "name": "Item 2", "description": "Description of Item 2"},
+6.         ]
+7.         item = next((item for item in items if item["id"] == item_id), None)[1]
+8.         if item is not None:
+9.             return JsonResponse(item)
+10.         else:
+11.             if item_id > 2:
+12.                 return JsonResponse({"error": "Item not found. Item ID must be 1 or 2."}, status=404)
+13.             else:
+14.                 raise Http404("Item not found")
+
+
+
+
+et dans urls
+1. urlpatterns = [
+2.     path('items/', ItemList.as_view(), name='item-list'),
+3.     path('items/<int:item_id>/', ItemDetail.as_view(), name='item-detail'),
+4. ]
+
+
+
+
+API en fonction d'un modèle
+Django REST framework
+
+
+________________
+[1]équivalent à 
+  generator = (item for item in items if item["id"] == item_id)
+  item = next(generator, None) # si rien, prend None !

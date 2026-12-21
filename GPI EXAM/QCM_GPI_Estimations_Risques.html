@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QCM GPI : estimations et risques</title>
+<meta name="claude:search" content="Un QCM d’entraînement de 24 questions au format examen de gestion de projet informatique : estimation des charges (personnes×mois, poker planning, FCT, nombre de designers) et gestion des risques (critères, criticité, marges). Les questions reprennent les annales, avec plusieurs bonnes réponses possibles. On coche puis on lance la correction, qui donne une note sur 20 et une explication pour chaque question.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#56606b,#9aa5b1);--line:light-dark(#dde2e7,#2a323b);--card:light-dark(#f5f7f9,#171d23);--y:#ffd84a;--ok:light-dark(#0f7a3d,#4fd18a);--ko:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+header,main,footer{max-width:860px;margin:0 auto;padding:0 18px}
+header{padding-top:36px;padding-bottom:12px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 12px;font-weight:800}
+header p{margin:0;color:var(--mut)}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar div{max-width:860px;margin:0 auto;padding:10px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.prog{flex:1 1 160px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ink);width:0;transition:width .2s}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+button:focus-visible,label:focus-within{outline:3px solid #2b6cb0;outline-offset:2px}
+h2{font-size:22px;margin:40px 0 4px}
+h2+p{margin:0 0 16px;color:var(--mut)}
+.q{border-top:1px solid var(--line);padding:22px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px;background:var(--y);color:#101418;margin-bottom:8px}
+.q h3{font-size:17px;margin:0 0 12px;font-weight:700}
+.q h3 b{display:inline-block;min-width:2.2em;color:var(--mut)}
+label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--card)}
+label input{width:18px;height:18px;margin:3px 0 0;flex:none;accent-color:var(--ink)}
+.done label{cursor:default}
+label.good{border:2px solid var(--ok)}
+label.bad{border:2px solid var(--ko)}
+.ex{display:none;margin-top:10px;padding:10px 12px;border-left:4px solid var(--ok);background:var(--card);font-size:15px}
+.done .ex{display:block}
+.done.wrong .ex{border-color:var(--ko)}
+.ex strong{display:block}
+#res{display:none;margin:36px 0 0;padding:26px;border-radius:10px;background:var(--y);color:#101418}
+#res big{display:block;font-size:56px;font-weight:800;line-height:1}
+#res p{margin:8px 0 0}
+footer{padding:30px 18px 60px;color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>QCM GPI : estimations et risques, version examen</h1>
+<p>24 questions reprises des annales (examen 2024, examen FA 2025, rattrapage 2024, exercices avril 2026) et de petites variantes chiffrées. Comme à l'examen : <strong>certaines questions peuvent avoir plusieurs bonnes réponses</strong>. Une question n'est juste que si toutes les bonnes cases, et elles seules, sont cochées.</p>
+</header>
+<div class="bar"><div><span id="cnt"></span><span class="prog"><i id="pg"></i></span><button id="go">Corriger</button><button id="re" class="alt">Recommencer</button></div></div>
+<main>
+<div id="res"><big id="note"></big><p id="det"></p></div>
+<div id="qs"></div>
+</main>
+<footer>Les étiquettes indiquent d'où vient chaque question. « Variante » : même exercice avec d'autres chiffres. Pas de corrigé officiel : les réponses suivent la fiche de révision.</footer>
+<script>
+{
+const S=[
+{t:'QCM déjà tombés',d:'Ces questions sont reprises telles quelles des sujets.',q:[
+['Exam 2024','Une charge de 60 personnes*mois peut signifier ?',['5 personnes pendant 2 ans','10 personnes pendant 12 mois','120 personnes pendant 2 semaines','Aucune de ces réponses'],[2],'120 × 0,5 mois = 60. Les deux premières font 5 × 24 = 120 et 10 × 12 = 120.'],
+['Exam FA 2025','Une charge de 22 personnes*mois peut signifier ?',['44 personnes pendant 2 ans','1,83 personnes/an','440 personnes/jour','Aucune de ces réponses'],[1,2],'22 / 12 = 1,83 personne×an ; 22 × 20 jours ouvrés = 440 personnes×jour. 44 personnes pendant 2 ans = 1056 personnes×mois. Les unités sont mal écrites dans le sujet : lis « personne×an » et « personnes×jour ».'],
+['Variante','Une charge de 36 personnes×mois peut signifier ?',['3 personnes pendant 1 an','72 personnes pendant 2 semaines','720 personnes×jour','18 personnes pendant 6 mois'],[0,1,2],'3 × 12 = 36 ; 72 × 0,5 = 36 ; 36 × 20 jours = 720. 18 × 6 = 108. Le piège : plusieurs réponses sont justes.'],
+['Exam FA 2025','Les risques d\'un projet sont :',['Uniquement identifiés dans la charte projet en début de projet et de façon définitive','Revus régulièrement pendant la phase d\'exécution du projet','Identifiés dans la charte projet et raffinés dans la phase de planification','À accepter comme tels. Il suffit seulement de budgéter un montant adéquat dans le budget du projet','Couverts de fait car j\'utilise une méthode « agile »'],[1,2],'Identifiés dans la charte, affinés en planification, revus régulièrement pendant l\'exécution (registre des risques tenu à jour).'],
+['Exam 2024','L\'analyse et la gestion des risques sont une série d\'étapes qui aident une équipe logicielle à comprendre et à gérer l\'incertitude ?',['Vrai','Faux','Peut-être','Je ne sais pas'],[0],'Vrai : identifier, évaluer, traiter, suivre.'],
+['Exam FA 2025','Les modifications qui surviennent au cours d\'un projet sont toujours la conséquence d\'une mauvaise estimation ou d\'une mauvaise gestion',['vrai','faux','Çà dépend'],[1],'Faux : un risque est inhérent au projet ; l\'environnement, le client et les besoins changent même quand le projet est bien géré.'],
+['Exam 2024','Pendant une estimation avec la méthode du Poker planning les coûts annoncés sont : Tom 3 pts, Chemse 8 pts, Sara 8 pts, Karl 20 pts. Quelle est la bonne action ?',['On conserve 8 pts (qui semble être la valeur moyenne)','On conserve la valeur 20 (pour limiter les risques du projet)','On demande à Tom et Karl d\'expliquer leurs choix, puis on re-vote','On demande au Scrum d\'arbitrer'],[2],'Les valeurs extrêmes expliquent leur choix, puis on revote jusqu\'au consensus. Même question en 2025 (Lola 2, Karl 20) et en avril 2026 (Charlie 1, Roméo 20).'],
+['Exam FA 2025','Le poker Agile est une méthode',['D\'évaluation des risques des tâches à base de cartes à jouer','D\'estimation du coût des tâches','Une méthode visant à un consensus de l\'équipe','Je ne sais pas'],[1,2],'Le poker sert à estimer le coût des user stories et vise le consensus de l\'équipe. Ce n\'est pas une méthode d\'évaluation des risques.'],
+]},
+{t:'Questions ouvertes en QCM',d:'Ces questions ouvertes sont tombées. Ici, elles sont transformées en cases à cocher pour vérifier que tu as les bons éléments de réponse.',q:[
+['Rattrapage 2024','Vous devez estimer la durée d\'une tâche de codage. Quelles méthodes permettent de l\'estimer ?',['Jugement à dire d\'expert','Estimation par analogie (projet similaire)','Diagramme de Gantt','Estimation à trois points (optimiste, plus probable, pessimiste)','Calcul du chemin critique','Planning poker'],[0,1,3,5],'Il en faut au moins trois. On peut aussi citer les méthodes paramétrique (COCOMO, points de fonction) et analytique (somme des tâches du WBS). Le Gantt et le chemin critique servent à planifier, pas à estimer.'],
+['Exam 2024','Vous devez classer des risques. Quels sont les 3 critères d\'évaluation à proposer ?',['La probabilité d\'occurrence','La gravité des conséquences','La détectabilité','Le coût horaire de l\'équipe','La durée totale du projet'],[0,1,2],'Probabilité, gravité, détectabilité.'],
+['Exam 2024','Si chacun de ces critères est noté entre 1 et 10, quel critère global permet de classer les risques ?',['La somme P + G + D','Le produit P × G × D (criticité)','La note la plus haute des trois','La moyenne des trois notes'],[1],'Criticité = P × G × D, de 1 à 1000 ici. On classe les risques par criticité décroissante et on traite d\'abord les plus critiques.'],
+['Variante','Probabilité 2, gravité 3, détectabilité 2, sur les échelles du cours. Criticité et niveau ?',['7, faible','12, moyenne','12, forte','24, très forte'],[1],'2 × 3 × 2 = 12, dans la tranche 9 à 12 : moyenne.'],
+['Exercices avril 2026','Mail de Marco : le risque 1 (serveurs) a des délais « difficiles à anticiper et parfois détectés tardivement ». Comment le noter ?',['Détectabilité élevée (3 : faiblement détectable), donc une criticité qui monte','Détectabilité 1, puisqu\'on sait déjà que le risque existe','Gravité 5, car le risque dépasse le projet','Probabilité nulle, car c\'est un problème du fournisseur'],[0],'Piège : l\'échelle de détectabilité est inversée. Plus un risque est difficile à voir venir, plus sa note est haute.'],
+['Exercices avril 2026','Dans le mail de Marco, quel risque a la gravité la plus forte ?',['Risque 1 : approvisionnement en serveurs (retards sur certaines briques)','Risque 2 : capacité du système (le client refuse toute restriction, la validité de la solution est remise en cause)','Risque 3 : dépendance à un composant externe (adaptation limitée, sans remise en cause globale)'],[1],'Le risque 2 peut remettre en cause la solution elle-même. Le risque 1 provoque des retards. Le mail dit lui-même que le risque 3 a un impact limité.'],
+['Exercices avril 2026','Que doit contenir votre réponse au mail de Marco ?',['Noter chaque risque en probabilité, gravité et détectabilité sur une échelle commune','Calculer la criticité P × G × D et classer les risques par ordre décroissant','Pour les plus critiques, choisir une stratégie (éviter, réduire, transférer, accepter) et une action','Ignorer le risque 3, car un risque à impact limité ne se suit pas'],[0,1,2],'Tous les risques entrent au registre et sont suivis, même les faibles. Exemple de réduction pour le risque 2 : des tests de charge plus tôt. Pour le risque 1 : commander tôt ou prévoir un fournisseur de secours.'],
+['Exam 2024','Vous protégez votre projet en prenant des marges. Lesquelles sont des marges de natures différentes ?',['Une marge sur les durées (pourcentage, « sprint de marge »)','Une réserve budgétaire (risques identifiés et aléas)','Une marge sur le contenu (périmètre réductible, MVP)','Annoncer une vélocité plus élevée que celle mesurée'],[0,1,2],'Les marges portent sur le délai, le budget et le contenu. Annoncer une vélocité gonflée enlève de la marge au lieu d\'en ajouter.'],
+['Exam FA 2025','Le directeur veut doubler votre équipe de design avec une équipe qui a « travaillé sur des sujets différents » pour « doubler la vitesse de codage ». Quels arguments lui opposer ?',['Selon Putnam, ajouter des ressources ne réduit pas la durée en proportion','Les nouveaux arrivants doivent monter en compétence, et ce sont les membres actuels qui les forment','Une équipe plus grande demande plus de communication et de coordination','Doubler l\'équipe double toujours la vitesse si le budget suit'],[0,1,2],'Accepter l\'offre, mais nuancer : le gain est retardé et ne sera pas ×2. Proposer d\'affecter les renforts à des tâches indépendantes et de réestimer.'],
+]},
+{t:'Exercices d\'estimation (FCT, designers)',d:'Exercices de 2 points au rattrapage 2024 et en avril 2026.',q:[
+['Rattrapage 2024','Période de test de 4 semaines, environ 2 défauts par semaine, 7 jours de correction par bug et par designer. Quelle charge de correction ?',['8 jours×personne','14 jours×personne','28 jours×personne','56 jours×personne'],[3],'4 × 2 = 8 bugs ; 8 × 7 = 56 jours×personne.'],
+['Rattrapage 2024','Même projet : vous voulez tout corriger en 20 jours ouvrés. Combien de designers prévoir ?',['2 designers','2,8 designers','3 designers','7 designers'],[2],'56 / 20 = 2,8, donc 3 designers : on arrondit à l\'entier supérieur.'],
+['Variante','3 semaines de test, environ 3 défauts par semaine, 6 jours par bug et par designer. Tout corriger en 15 jours ouvrés demande :',['3 designers','4 designers','6 designers','9 designers'],[1],'3 × 3 = 9 bugs × 6 = 54 jours×personne ; 54 / 15 = 3,6, donc 4 designers.'],
+['Exercices avril 2026','25 bugs, tous corrigés en 20 jours par 8 designers. Quel temps l\'équipe met-elle globalement pour corriger un bug ?',['0,8 jour','1,25 jour','2,5 jours','6,4 jours'],[0],'20 / 25 = 0,8 jour par bug pour toute l\'équipe.'],
+['Exercices avril 2026','Même projet. Quel est le FCT moyen (temps pour qu\'un designer corrige un bug) ?',['0,8 jour×personne','3,2 jours×personne','6,4 jours×personne','10 jours×personne'],[2],'8 designers × 20 jours / 25 bugs = 6,4 jours×personne par bug.'],
+['Variante','30 bugs corrigés en 15 jours par 6 designers. FCT moyen ?',['0,5 jour×personne','2 jours×personne','3 jours×personne','5 jours×personne'],[2],'6 × 15 / 30 = 3 jours×personne.'],
+['Exercices avril 2026','Tâche A : dOPT = 8 j, dPP = 10 j, dPES = 14 j. Durée moyenne selon PERT ?',['10 j','10,33 j','10,67 j','11 j'],[1],'PERT (bêta) : (8 + 4 × 10 + 14) / 6 = 62 / 6 ≈ 10,33 j. 10,67 j, c\'est la moyenne triangulaire (32 / 3).'],
+]}];
+const all=S.flatMap(s=>s.q),N=all.length,qs=document.getElementById('qs');
+const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+let ans={},done=false,i=0;
+qs.innerHTML=S.map(s=>`<h2>${s.t}</h2><p>${s.d}</p>`+s.q.map(q=>{const n=i++;return `<div class="q" id="q${n}"><span class="tag">${q[0]}</span><h3><b>${n+1}.</b>${q[1]}</h3>${q[2].map((o,k)=>`<label id="l${n}_${k}"><input type="checkbox" name="c${n}" value="${k}"> <span>${o}</span></label>`).join('')}<div class="ex"></div></div>`}).join('')).join('');
+const cnt=()=>{const c=Object.values(ans).filter(a=>a.length).length;document.getElementById('cnt').textContent=`${c} / ${N} répondues`;document.getElementById('pg').style.width=c/N*100+'%'};
+const sync=()=>{document.querySelectorAll('#qs input').forEach(e=>{const n=+e.name.slice(1);e.checked=(ans[n]||[]).includes(+e.value);e.disabled=done});cnt()};
+const correct=()=>{done=true;const per=S.map(()=>0);let ok=0,n=0;S.forEach((s,si)=>s.q.forEach(q=>{const a=ans[n]||[],d=document.getElementById('q'+n),good=same(a,q[3]);d.classList.add('done');q[3].forEach(k=>document.getElementById(`l${n}_${k}`).classList.add('good'));a.filter(k=>!q[3].includes(k)).forEach(k=>document.getElementById(`l${n}_${k}`).classList.add('bad'));if(good){ok++;per[si]++}else d.classList.add('wrong');d.querySelector('.ex').innerHTML=`<strong>${good?'Juste':a.length?'Faux':'Pas de réponse'} · ${q[3].length>1?'bonnes réponses':'bonne réponse'} encadrée${q[3].length>1?'s':''} en vert</strong>${q[4]}`;n++}));
+document.getElementById('note').textContent=`${(ok/N*20).toFixed(1).replace('.',',')} / 20`;
+document.getElementById('det').textContent=`${ok} questions justes sur ${N} · QCM tombés : ${per[0]} / ${S[0].q.length} · questions ouvertes : ${per[1]} / ${S[1].q.length} · exercices : ${per[2]} / ${S[2].q.length}.`;
+const r=document.getElementById('res');r.style.display='block';sync();r.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const reset=()=>{ans={};done=false;document.querySelectorAll('.q').forEach(d=>d.classList.remove('done','wrong'));document.querySelectorAll('label').forEach(l=>l.classList.remove('good','bad'));document.getElementById('res').style.display='none';sync();scrollTo(0,0)};
+qs.addEventListener('change',e=>{if(done)return;const n=+e.target.name.slice(1);ans[n]=[...document.querySelectorAll(`input[name=c${n}]:checked`)].map(x=>+x.value);cnt()});
+document.getElementById('go').addEventListener('click',()=>{if(!done)correct()});
+document.getElementById('re').addEventListener('click',reset);
+const start=d=>{ans=d?.ans&&typeof d.ans==='object'?Object.fromEntries(Object.entries(d.ans).filter(([,v])=>Array.isArray(v))):{};sync();if(d?.done)correct()};
+window.claude?.hot?.snapshot(()=>({ans,done}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

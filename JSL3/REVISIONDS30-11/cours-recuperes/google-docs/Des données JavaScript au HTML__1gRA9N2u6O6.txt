@@ -1,0 +1,359 @@
+﻿Des données JavaScript au HTML
+
+
+Retrouvez le code : https://github.com/dupontdenis/JS-to-HTML-cours.git
+🚀en action : https://dupontdenis.github.io/JS-to-HTML-cours/
+  
+
+👑Objectif
+À partir d'un tableau d'étudiants, nous voulons générer automatiquement une carte HTML pour chaque étudiant.
+  
+
+👩🏼‍🎓Nous allons étudier trois méthodes qui génère du HTML:
+* Construire les éléments HTML avec les méthodes du DOM.
+* Définir un modèle HTML et remplacer des marqueurs avec replace().
+*   Utiliser les template literals et une fonction de génération HTML.
+Dans un premier temps, chaque étudiant sera affiché sous la forme d'une carte avec son nom. Dans le TD, nous ajouterons son groupe.
+  
+
+En projet, nous transformerons les cartes en un tableau HTML.
+L'objectif est de comprendre comment séparer les données, la structure HTML et le code qui réalise leur transformation.
+Les données de départ
+Nous disposons d'un tableau contenant cinq étudiants. Chaque étudiant est représenté par un objet JavaScript qui possède deux propriétés : name et group.
+Fichier   students.mjs :
+   1. export const students = [
+   2.   { name: "Momo", group: "A" },
+   3.   { name: "Bob", group: "B" },
+   4.   { name: "Yen", group: "A" },
+   5.   { name: "David", group: "C" },
+   6.   { name: "Eve", group: "B" }
+   7. ];
+Le tableau students contient les données à afficher. Nous ne modifierons pas ces données pour réaliser les différentes méthodes.
+
+
+Fichier   index.html :
+   1. <!DOCTYPE html>
+   2. <html lang="fr">
+   3. <head>
+   4.   <meta charset="UTF-8">
+   5.   <title>Les étudiants</title>
+   6. </head>
+   7. <body>
+   8.   <div id="app"></div>
+   9.   <script type="module" src="app.mjs"></script>
+   10. </body>
+   11. </html>
+
+
+Le <div id="app"></div> est le conteneur dans lequel JavaScript affichera le résultat.
+L'attribut type="module" permet notamment d'importer les données depuis le fichier students.mjs.
+Le résultat attendu
+Pour chaque étudiant, nous voulons obtenir une carte    de cette forme :
+   1. <div class="card">
+   2.   <div class="card-body">
+   3.     <h2>Momo</h2>
+   4.   </div>
+   5. </div>
+Le nom Momo est un exemple. Il sera remplacé par le nom de chaque étudiant.
+
+
+Nous allons produire le même résultat avec trois méthodes différentes.
+Méthode 1 — Construire le HTML avec le DOM
+Le principe
+Le navigateur représente les éléments HTML de la page sous la forme d'un arbre d'objets : le DOM (Document Object Model).
+JavaScript peut manipuler cet arbre en créant des éléments, en définissant leur contenu et en les insérant dans la page.
+Dans cette première méthode, nous ne fabriquons pas une chaîne contenant du HTML. Nous créons directement les éléments avec les méthodes du DOM.
+Le code
+Fichier   app.mjs :
+   1. import { students } from "./students.mjs";
+   2.    3. const app = document.querySelector("#app");
+   4.    5. students.forEach(student => {
+   6.   // Créer la carte
+   7.   const card = document.createElement("div");
+   8.   card.className = "card";
+   9.    10.   // Créer le corps de la carte
+   11.   const body = document.createElement("div");
+   12.   body.className = "card-body";
+   13.    14.   // Créer le titre
+   15.   const title = document.createElement("h2");
+   16.   title.textContent = student.name;
+   17.    18.   // Assembler les éléments
+   19.   body.appendChild(title);
+   20.   card.appendChild(body);
+   21.    22.   // Insérer la carte dans la page
+   23.   app.appendChild(card);
+   24. });
+🛟Comprendre les instructions
+document.querySelector("#app") sélectionne le conteneur de la page dans lequel nous voulons afficher les cartes.
+document.createElement("div") crée un nouvel élément HTML de type div. Il n'est pas encore inséré dans la page.
+card.className = "card" définit la classe CSS de l'élément.
+document.createElement("h2") crée un titre. Puis title.textContent = student.name définit son contenu textuel.
+Enfin, appendChild() assemble les éléments et les insère dans le DOM.
+
+
+Pourquoi utiliser forEach() ?
+   1. students.forEach(student => {
+   2.   // Construire une carte
+   3. });
+forEach() exécute une fonction pour chaque étudiant. Ici, la fonction crée une carte et l'ajoute au conteneur.
+Il n'est pas nécessaire de produire un tableau de résultats : nous effectuons directement des opérations sur le DOM.
+À retenir : 
+Cette méthode construit les éléments HTML un par un, puis les assemble. Elle permet notamment d'insérer les données textuelles avec textContent, sans interpréter leur contenu comme du HTML.
+
+
+Méthode 2 — Définir un modèle HTML et utiliser replace()
+Le principe
+
+
+Au lieu de construire chaque élément avec les méthodes du DOM, nous pouvons écrire la structure HTML directement dans une chaîne de caractères.
+💥Nous définissons un modèle, également appelé template, qui décrit la structure d'une carte.
+À l'intérieur de ce modèle, nous plaçons un marqueur {{name}}. JavaScript remplacera ce marqueur par le nom de l'étudiant.
+Attention : 
+{{name}} n'est pas une syntaxe spéciale de JavaScript. C'est simplement du texte que nous avons choisi comme marqueur.
+
+
+Le code
+Fichier   app.mjs :
+   1. import { students } from "./students.mjs";
+   2.    3. const app = document.querySelector("#app");
+   4.    5. // Définir le modèle d'une carte
+   6. const template = `
+   7.   <div class="card">
+   8.     <div class="card-body">
+   9.       <h2>{{name}}</h2>
+   10.     </div>
+   11.   </div>
+   12. `;
+   13.    14. // Générer une carte pour chaque étudiant
+   15. const html = students.map(student => {
+   16.   return template.replace("{{name}}", student.name);
+   17. }).join("");
+   18.    19. // Injecter le HTML
+   20. app.innerHTML = html;
+Comprendre les étapes
+Étape 1 — Définir le modèle
+   6. const template = `
+   7.   <div class="card">
+   8.     <div class="card-body">
+   9.       <h2>{{name}}</h2>
+   10.     </div>
+   11.   </div>
+   12. `;
+Les backticks permettent de définir une chaîne de caractères sur plusieurs lignes.
+Le modèle contient la structure de la carte, mais le marqueur {{name}} n'a pas encore été remplacé.
+
+
+Étape 2 — Remplacer le marqueur
+16. template.replace("{{name}}", student.name)
+🪛Pour Momo, le résultat contient :
+<h2>Momo</h2>
+La méthode replace() renvoie une nouvelle chaîne dans laquelle le premier marqueur correspondant est remplacé par la valeur fournie.
+Pour l'étudiant Momo, le résultat contient :
+<h2>Momo</h2>
+La chaîne d'origine template n'est pas modifiée.
+
+
+Étape 3 — Générer toutes les cartes
+   15. students.map(student => {
+   16.   return template.replace("{{name}}", student.name);
+   17. }).join("");
+
+
+Deux opérations sont utilisées.
+map() applique une transformation à chaque étudiant et produit un nouveau tableau. Ici, chaque élément du résultat est une chaîne HTML correspondant à une carte.
+join("") rassemble toutes les chaînes en une seule, sans ajouter de séparateur.
+Le résultat est une chaîne contenant les cinq cartes à la suite.
+Étape 4 — Injecter le résultat
+   20. app.innerHTML = html;
+La propriété innerHTML permet au navigateur d'interpréter la chaîne comme du HTML et de créer les éléments correspondants dans le DOM.
+À retenir : cette méthode sépare la structure HTML, les marqueurs et les données. Elle est simple à comprendre, mais chaque nouvelle valeur à afficher nécessite un remplacement supplémentaire.
+
+
+Méthode 3 — Template littéral et fonction de génération
+🥷🏼Le principe
+JavaScript propose une syntaxe plus directe pour insérer des expressions dans une chaîne : les template literals, délimités par des backticks.
+La notation ${...} permet d'évaluer une expression JavaScript et d'insérer son résultat dans la chaîne.
+Nous allons utiliser une fonction generateCard(student) qui reçoit un étudiant et renvoie le HTML de sa carte.
+Le code
+Fichier   app.mjs :
+   1. import { students } from "./students.mjs";
+   2.    3. const app = document.querySelector("#app");
+   4.    5. // Générer le HTML d'une carte
+   6. function generateCard(student) {
+   7.   return `
+   8.     <div class="card">
+   9.       <div class="card-body">
+   10.         <h2>${student.name}</h2>
+   11.       </div>
+   12.     </div>
+   13.   `;
+   14. }
+   15.    16. // Générer toutes les cartes
+   17. const html = students.map(generateCard).join("");
+   18.    19. // Injecter le HTML
+   20. app.innerHTML = html;
+Comprendre les nouveautés
+1. Insérer une expression JavaScript
+   10. <h2>${student.name}</h2>
+Dans un template literal, ${student.name} est une expression JavaScript évaluée au moment de la construction de la chaîne.
+Si student.name vaut "Momo", le résultat contient :
+<h2>Momo</h2>
+Contrairement à {{name}}, ${student.name} est une véritable syntaxe d'interpolation JavaScript.
+
+
+2. Créer une fonction réutilisable
+   6. function generateCard(student) {
+   7.   return `...`;
+   8. }
+La fonction reçoit un objet étudiant et renvoie la chaîne HTML correspondant à sa carte.
+Elle permet d'isoler la transformation d'un étudiant en HTML. Si nous voulons modifier la structure d'une carte, nous n'avons qu'un seul modèle à modifier.
+3. Passer la fonction à map()
+   17. students.map(generateCard)
+map() appelle generateCard() pour chaque étudiant et récupère les chaînes retournées.
+🪛Il n'est pas nécessaire d'écrire explicitement :
+    17. students.map(student => generateCard(student))
+Ces deux écritures sont équivalentes dans cet exemple : la première passe directement la fonction, tandis que la seconde crée une fonction fléchée qui l'appelle.
+Étape 4 — Injecter le HTML
+20. app.innerHTML = html;
+Comme dans la méthode précédente, le navigateur interprète la chaîne HTML et construit les éléments correspondants.
+
+
+À retenir :
+La fonction transforme une donnée en HTML. map() applique cette transformation à toutes les données, puis join("") rassemble les résultats.
+
+
+Comparaison des trois méthodes
+
+
+	Méthode 1 : DOM
+	Méthode 2 : replace()
+	Méthode 3 : template literal
+	Structure HTML
+	Construite avec createElement()
+	Écrite dans une chaîne
+	Écrite dans une chaîne
+	Insertion des données
+	textContent
+	replace()
+	${...}
+	Génération des cartes
+	forEach()
+	map()
+	map()
+	Injection finale
+	appendChild()
+	innerHTML
+	innerHTML
+	Idée principale
+	Construire des objets DOM
+	Remplacer des marqueurs
+	Interpoler des expressions
+	Les trois méthodes peuvent produire le même résultat visuel, mais leur fonctionnement est différent.
+   * La méthode 1 construit directement les éléments du DOM.
+   * La méthode 2 remplace des marqueurs dans un modèle textuel.
+   * La méthode 3 insère directement des expressions JavaScript dans un modèle HTML.
+🚀La troisième méthode est souvent plus lisible lorsque plusieurs valeurs doivent être insérées dans une même structure.
+Point de vigilance : innerHTML interprète les chaînes insérées comme du HTML. Pour des données provenant d'une source non fiable, une interpolation directe peut introduire une faille XSS. Dans ce cas, privilégiez la création d'éléments DOM et textContent, ou une solution de rendu qui échappe correctement les valeurs.
+
+
+________________
+👩🏼‍🎓Préparation du TD — Ajouter le groupe
+Nous voulons maintenant faire évoluer les cartes afin d'afficher le groupe de chaque étudiant.
+🪛Travail demandé
+Adapter chacune des trois méthodes pour afficher le nom et le groupe.
+Le résultat attendu pour Momo est :  
+Le HTML   
+   1. <div class="card">
+   2.   <div class="card-body">
+   3.     <h2>Momo</h2>
+   4.     <p>Groupe : A</p>
+   5.   </div>
+   6. </div>
+
+
+🛠️Méthode 1 — Avec le DOM
+Créer un élément p, lui affecter le texte Groupe : A avec textContent, puis l'ajouter au corps de la carte.
+
+
+🛠️Méthode 2 — Avec replace()
+Ajouter un marqueur {{group}} dans le modèle HTML, puis remplacer ce marqueur par la valeur student.group.
+Attention : il faut remplacer les deux marqueurs, {{name}} et {{group}}, dans la chaîne utilisée pour chaque étudiant.
+
+
+🛠️Méthode 3 — Avec un template literal
+Ajouter la ligne suivante dans le modèle de generateCard(student) :
+<p>Groupe : ${student.group}</p>
+La fonction doit désormais afficher les deux propriétés de l'étudiant.
+Questions de synthèse
+Pourquoi la troisième méthode est-elle particulièrement pratique lorsque le HTML contient de nombreuses valeurs issues des données ?
+
+
+🛟Éléments de réponse attendus : Les expressions ${...} permettent d'insérer directement les valeurs JavaScript dans le modèle. Il n'est pas nécessaire de multiplier les appels à replace(). La fonction de génération permet également de séparer la structure HTML de l'algorithme qui parcourt les données.
+
+
+👩🏼‍🎓Exercice — Passer des cartes à un tableau HTML
+🪛Nous voulons maintenant afficher les étudiants dans un tableau plutôt que sous forme de cartes.
+Les données de students.mjs restent inchangées. Seule la structure HTML générée doit évoluer.
+🛟Résultat attendu
+Le tableau doit comporter deux colonnes : Nom et Groupe.
+Nom
+	Groupe
+	Momo
+	A
+	Bob
+	B
+	Yen
+	A
+	David
+	C
+	Eve
+	B
+	Le tableau HTML doit comporter :
+   * un élément <table> pour le tableau complet ;
+   * un élément <thead> pour l'en-tête ;
+   * un élément <tbody> pour les lignes des étudiants ;
+   * un élément <tr> pour chaque ligne ;
+   * des éléments <th> pour les cellules d'en-tête et <td> pour les cellules de données.
+💥Consignes
+Réaliser le même tableau avec les deux trois dernières méthodes étudiées.
+Facultatif : Méthode 1 — Construire le tableau avec le DOM
+Créer les éléments table, thead, tbody, tr, th et td avec les méthodes du DOM. Utiliser textContent pour insérer les valeurs des étudiants.
+Méthode 2 — Utiliser un modèle et replace()
+🛟Définir un modèle HTML de ligne contenant les marqueurs {{name}} et {{group}}. Remplacer ces marqueurs pour chaque étudiant, puis assembler les lignes dans le corps du tableau.
+Méthode 3 — Utiliser un template literal
+🛟Créer une fonction generateRow(student) qui renvoie le HTML d'une ligne :
+   1. function generateRow(student) {
+   2.   return `
+   3.     <tr>
+   4.          <tr>
+   5.       <td>${student.name}</td>
+   6.       <td>${student.group}</td>
+   7.     </tr>
+   8.     </tr>
+   9.   `;
+   10. }
+Utiliser ensuite map(generateRow).join("") pour générer toutes les lignes, puis les insérer dans un tableau comportant un en-tête et un corps.
+Questions de réflexion
+Qu'est-ce qui change dans le code lorsque l'on passe d'une carte à une ligne de tableau ? Quelles parties du programme restent identiques ?
+Éléments de réponse attendus :
+La structure HTML change : au lieu de générer une carte avec div et h2, nous générons une ligne tr contenant des cellules td.
+En revanche, plusieurs éléments restent identiques :
+   * les données de départ ;
+   * l'importation de students ;
+   * le parcours du tableau ;
+   * le principe de transformation d'un étudiant en HTML ;
+   * l'assemblage des résultats et leur insertion dans la page, pour les méthodes qui utilisent des chaînes HTML.
+La structure change, mais le principe de génération reste le même.
+👩🏼‍🎓Bilan du cours
+À partir d'un tableau de données JavaScript, nous avons étudié trois façons de produire du HTML.
+   1. Le DOM : créer et assembler directement les éléments.
+   2. replace() : écrire un modèle HTML et remplacer des marqueurs.
+   3. Les template literals : insérer directement des expressions JavaScript dans une chaîne HTML.
+
+
+👑La troisième méthode introduit une organisation particulièrement utile : une fonction de génération reçoit une donnée et renvoie la chaîne HTML correspondante. La fonction peut ensuite être appliquée à tous les éléments d'un tableau avec map().
+🥷🏼Le passage des cartes au tableau permet de vérifier que cette logique ne dépend pas d'une structure HTML particulière.
+
+
+Idée essentielle :
+Les données restent les mêmes ; c'est la fonction de transformation qui détermine la structure HTML produite.

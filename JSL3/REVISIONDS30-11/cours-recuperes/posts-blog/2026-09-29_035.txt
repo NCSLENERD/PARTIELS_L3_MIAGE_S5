@@ -1,0 +1,15 @@
+# Anim the dom
+2026-09-29 ['https://dupontl3.blogspot.com/2026/09/anim-dom.html']
+
+
+ Code pour comprendre le recursif dans le parcours du DOM
+
+En action  → https://dupontdenis.github.io/AnimDOM/
+
+Code → https://github.com/dupontdenis/AnimDOM.git
+
+LINKS:
+https://dupontdenis.github.io/AnimDOM/
+https://blogger.googleusercontent.com/img/a/AVvXsEjnknqOql_SMFw2G9XFxDkjrOAh-m0tyao-5ZYoAGhYxnD6GAao5MUKW_k0WbSoa-AInKKuCmaFu7SoHZGHp_8jgjxMperqQ2r7Mws9k2658xLfVJ-Z3L0QuebnBf_E68PAKRugnxEuGCG-9q0bzFCU4w8qxyYaRyxdoNqHfLp506yVnu6G5a88jYx_GyHj
+https://dupontdenis.github.io/AnimDOM/
+https://github.com/dupontdenis/AnimDOM.git

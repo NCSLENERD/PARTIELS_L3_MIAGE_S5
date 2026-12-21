@@ -1,0 +1,617 @@
+﻿simple to-do  p.
+Liste des tâches
+Objectifs
+Nous allons réaliser une application permettant de gérer une liste de tâches (TODO list).
+🚀 Liste de projets autour de "TO-DO" : https://dupontdenis.github.io/newTODO/
+
+
+  
+
+👩🏼‍🎓Vous devrez savoir :
+* créer et afficher des éléments HTML avec JavaScript ;
+* réagir aux événements déclenchés par l'utilisateur ;
+* utiliser addEventListener() et preventDefault() ;
+* construire une structure HTML à partir d'un modèle ;
+* supprimer une tâche ;
+* préparer la modification d'une tâche ;
+* conserver les tâches dans le localStorage du navigateur.
+* Nous utiliserons JavaScript sans bibliothèque spécialisée : on parle de Vanilla JavaScript. Bootstrap sera uniquement utilisé pour la présentation.
+
+
+Prérequis
+👨‍🎓Le dom : https://dupontdom.blogspot.com/2023/10/dom.html
+👩🏽‍🎓La propagation d'événement : https://duponttd.blogspot.com/2015/10/evenements-la-propagation.html
+Les différents type d'un input
+https://duponttd.blogspot.com/2014/10/decouvrez-les-nouveaux-types-dinput.html
+
+
+1. Créer le projet
+Créez un dossier de projet contenant les fichiers suivants :
+
+
+  
+index.html : l'interface de l'application ;
+  
+todo.mjs : le code JavaScript.
+🚀Nous allons d'abord construire une version minimale, puis l'enrichir progressivement.
+1.1. Créer l'interface HTML
+Commençons par l'interface HTML de base. Dans le fichier   index.html ajoutez :
+  
+index.html
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <meta name="viewport" content="width=device-width, initial-scale=1">
+6.     <title>Ma liste de tâches</title>
+7. </head>
+8. <body>
+9.     <h1>Tasks</h1>
+10. 11.     <form>
+12.         <div>
+13.             <label for="task">Nouvelle tâche</label>
+14.             <input
+15.                 id="task"
+16.                 type="text"
+17.                 autocomplete="off"
+18.                 autofocus
+19.                 placeholder="Ajouter une tâche"
+20.             >
+21.         </div>
+22. 23.         <button type="submit">Ajouter</button>
+24.     </form>
+25. 26.     <ol id="tasks"></ol>
+27. 28.     <script type="module" src="./todo.mjs"></script>
+29. </body>
+30. </html>
+
+
+Le formulaire permet de saisir une tâche. La liste ordonnée, identifiée par tasks, accueillera les tâches ajoutées.
+
+
+🛟La balise script charge le module JavaScript. L'attribut type="module" permet d'utiliser la syntaxe des modules JavaScript.
+1.2. Ajouter Bootstrap
+Bootstrap fournit des classes   CSS qui facilitent la mise en forme des éléments    HTML.
+Ajoutez cette ligne dans la balise head :
+<link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+>
+
+
+🪛Bootstrap fonctionne sur l'ajout de classes CSS sur les éléments.
+Par exemple : 
+1. <h1 class="mt-5">Tasks</h1>
+
+
+La classe class="mt-5" sera un raccourci pour définir la marge en haut de taille 3 rem (48px). Voici les équivalences :
+* m désigne la marge (margin) ;
+* p désigne le remplissage intérieur (padding) ;
+* t désigne le haut (top) ;
+* 5 désigne une taille d'espacement définie par Bootstrap.
+
+
+Ainsi le code:
+HTML
+	résultat
+	  <h1 class="mt-5">Tasks</h1> 
+	Tasks
+	
+
+🪛Modifiez maintenant les éléments de la page :
+
+
+  
+index.html
+1. <h1 class="mt-5 mb-4">Tasks</h1>
+2. 3. <form class="mb-3">
+4.     <div class="input-group mb-3">
+5.         <label class="input-group-text" for="task">
+6.             Nouvelle tâche
+7.         </label>
+8. 9.         <input
+10.             id="task"
+11.             class="form-control"
+12.             type="text"
+13.             autocomplete="off"
+14.             autofocus
+15.             placeholder="Ajouter une tâche"
+16.         >
+17.     </div>
+18. 19.     <button type="submit" class="btn btn-primary">
+20.         Ajouter
+21.     </button>
+22. </form>
+23. 24. <ol id="tasks" class="list-group"></ol>
+
+
+Les classes input-group, form-control, btn et list-group améliorent la présentation des éléments.
+2. Ajouter une première tâche
+Créons maintenant le fichier todo.mjs.
+
+
+2.1. Créer un élément HTML
+
+
+🪛Nous voulons récupérer la valeur saisie, créer un élément li, puis l'ajouter à la liste.
+Dans le fichier   todo.mjs ajouter le code
+1. document.querySelector("form").onsubmit = () => {
+2.     const li = document.createElement("li");
+3. 4.     li.textContent = document.querySelector("#task").value;
+5. 6.     document.querySelector("#tasks").append(li);
+7. };
+
+
+🛟Quelques explications :
+* document.querySelector("form") sélectionne le formulaire ;
+* document.createElement("li") crée un nouvel élément HTML ;
+* document.querySelector("#task").value récupère la valeur saisie ;
+* li.textContent définit le texte de l'élément ;
+* append(li) ajoute l'élément à la liste.
+
+
+👩🏼‍🎓Attention : créer un élément avec createElement() ne l'insère pas automatiquement dans la page. Il faut ensuite l'ajouter à un élément déjà présent dans le document.
+2.2. Tester le programme
+Ouvrez la page et saisissez une tâche, par exemple "réviser Python".
+Vous pouvez constater que la tâche semble apparaître, puis disparaît immédiatement.
+🥷🏼Pourquoi ?
+
+
+2.3. Comprendre le comportement du formulaire
+Par défaut, la soumission d'un formulaire déclenche son comportement normal. Le navigateur peut envoyer les données et recharger la page.
+Le code JavaScript ajoute donc la tâche, mais le rechargement efface le contenu ajouté uniquement en mémoire dans le DOM.
+Pour empêcher ce comportement, nous devons appeler preventDefault() sur l'événement de soumission. 🪛Modifiez le code du  fichier   todo.mjs ajouter le code
+
+
+
+
+  
+todo.mjs 
+1. document.querySelector("form").onsubmit = (event) => {
+2.     event.preventDefault();
+3. 4.     const li = document.createElement("li");
+5. 6.     li.textContent = document.querySelector("#task").value;
+7. 8.     document.querySelector("#tasks").append(li);
+9. };
+
+
+Le paramètre event représente l'événement déclenché lors de la soumission.
+🛟La méthode event.preventDefault() empêche le comportement par défaut associé à cet événement.
+À retenir : preventDefault() n'empêche pas l'exécution de notre code JavaScript. Elle empêche ici le rechargement provoqué par la soumission normale du formulaire. Et qui dit rechargement dit "reset des variables…"
+
+
+2.4. Vider le champ de saisie
+Après l'ajout d'une tâche, le champ doit être vidé pour faciliter la saisie suivante.
+Ajoutez cette instruction après l'ajout de l'élément :
+document.querySelector("#task").value = "";
+Le code récupère la valeur du champ pour construire la tâche, puis remplace cette valeur par une chaîne vide.
+  
+todo.mjs 
+1. document.querySelector("form").onsubmit = (event) => {
+2.     event.preventDefault();
+3. 4.     const li = document.createElement("li");
+5. 6.     li.textContent = document.querySelector("#task").value;
+7. 8.     document.querySelector("#tasks").append(li);
+9.     document.querySelector("#task").value = "";
+10. };
+
+
+🪛Testez le code https://codepen.io/SuperDupont/pen/NPKqMzB
+
+
+3. Utiliser addEventListener()
+La propriété onsubmit permet d'associer une fonction à la soumission du formulaire. Nous allons maintenant utiliser la méthode addEventListener(), qui permet d'enregistrer un gestionnaire d'événement.
+
+
+🪛Réécrivez le fichier   todo.mjs 
+
+
+1. const form = document.querySelector("form");
+2. const taskInput = document.querySelector("#task");
+3. const taskList = document.querySelector("#tasks");
+4. 5. form.addEventListener("submit", (event) => {
+6.     event.preventDefault();
+7. 8.     const li = document.createElement("li");
+9.     li.textContent = taskInput.value;
+10. 11.     taskList.append(li);
+12. 13.     taskInput.value = "";
+14. });
+Voici une illustration des actions sur le DOM
+  
+
+Nous avons nommé les trois éléments HTML utilisés plusieurs fois. Cela évite de répéter les mêmes appels à querySelector().
+La fonction passée à addEventListener() sera exécutée chaque fois que l'événement submit se produira.
+Le paramètre event est fourni par le navigateur. Il ne s'agit pas d'une valeur que nous devons créer nous-mêmes.
+
+
+👩🏼‍🎓À retenir
+* addEventListener("submit", ...) écoute la soumission du formulaire.
+* event.preventDefault() empêche le comportement normal du formulaire.
+* taskInput.value donne accès au contenu du champ.
+* taskList.append(li) ajoute la tâche au DOM.
+4. Construire un modèle HTML
+Jusqu'à présent, nous avons créé les éléments HTML avec createElement(). Une autre possibilité consiste à préparer une chaîne de caractères représentant une structure HTML.
+💥Cette technique est utile pour comprendre la génération dynamique de HTML. Nous utiliserons une chaîne modèle (template string au sens large), distincte de l'élément HTML spécialisé <template>.
+Nous allons modifier le code de   todo.mjs.
+4.1. Définir un modèle
+Dans    todo.mjs, nous pourrions ajouter :
+1. const template = `
+2.     <li class="list-group-item">
+3.         {{data}}
+4.     </li>
+5. `;
+
+
+🚀Le texte {{data}} est un emplacement réservé. Il ne possède aucune signification particulière pour JavaScript : c'est une convention que nous avons choisie.
+Lorsqu'une tâche est ajoutée, nous pouvons remplacer cet emplacement par le texte à afficher.
+
+
+const taskValue = "Réviser JS";
+const liHTML = template.replace("{{data}}", taskValue);
+
+
+La méthode replace() renvoie une nouvelle chaîne dans laquelle la première occurrence de {{data}} a été remplacée.
+Elle ne modifie pas la chaîne template d'origine.
+
+
+  
+todo.mjs 
+1. const template = `
+2.     <li class="list-group-item">
+3.         {{data}}
+4.     </li>
+5. `;
+6. const form = document.querySelector("form");
+7. const taskInput = document.querySelector("#task");
+8. const taskList = document.querySelector("#tasks");
+9. 10. form.addEventListener("submit", (event) => {
+11.     event.preventDefault();
+12. 13.      const taskValue = taskInput.value;
+14. 15.      const liHTML = template.replace("{{data}}", taskValue);
+16. 17.      taskList.insertAdjacentHTML("beforeend", liHTML);
+18. 19. });
+4.2. Pourquoi faut-il être prudent ?
+Il serait possible d'insérer cette chaîne dans la page avec :
+taskList.insertAdjacentHTML("beforeend", liHTML);
+
+
+💥Mais cette technique présente un problème si taskValue provient directement de la saisie utilisateur.
+Par exemple, si l'utilisateur saisit :
+<strong>Bonjour</strong>
+Le navigateur peut interpréter cette saisie comme du HTML plutôt que comme du texte. Une saisie malveillante pourrait également introduire des éléments dangereux.
+👑Il ne faut donc pas insérer directement une saisie utilisateur dans une chaîne HTML.
+Pour notre application, nous allons conserver l'idée du modèle, mais construire les éléments du DOM avec JavaScript. Cela permet de garder une structure réutilisable sans interpréter la saisie comme du HTML.
+4.3. Construire la tâche avec le DOM
+
+
+Remplacez le contenu de   todo.mjs par le code suivant :
+  
+todo.mjs 
+
+
+1. const form = document.querySelector("form");
+2. const taskInput = document.querySelector("#task");
+3. const taskList = document.querySelector("#tasks");
+4. 5. form.addEventListener("submit", (event) => {
+6.     event.preventDefault();
+7. 8.     const taskValue = taskInput.value.trim();
+9. 10.     if (taskValue === "") {
+11.         return;
+12.     }
+13. 14.     const li = document.createElement("li");
+15.     li.className = "list-group-item";
+16.     li.textContent = taskValue;
+17. 18.     taskList.append(li);
+19. 20.     taskInput.value = "";
+21. });
+
+
+Nous utilisons trim() pour supprimer les espaces placés au début et à la fin de la chaîne. Si la chaîne est vide après cette opération, nous n'ajoutons aucune tâche.
+La méthode textContent insère la valeur comme du texte. Elle ne l'interprète pas comme du HTML.
+
+
+5. Améliorer le bouton d'ajout
+Le bouton ne devrait pas permettre d'ajouter une tâche vide.
+Nous allons le désactiver tant que le champ ne contient aucun texte utile.
+  
+
+5.1. Sélectionner les éléments
+Ajoutez les déclarations suivantes en haut de   todo.mjs 
+  
+todo.mjs 
+1. const form = document.querySelector("form");
+2. const taskInput = document.querySelector("#task");
+3. const taskList = document.querySelector("#tasks");
+4. const submitButton = form.querySelector("button[type='submit']");
+L'attribut disabled permet de désactiver un bouton. Un bouton désactivé ne peut pas être activé normalement par l'utilisateur.
+5.2. Désactiver le bouton au départ
+Ajoutez :
+submitButton.disabled = true;
+Le bouton est maintenant désactivé lorsque la page est chargée.
+5.3. Réagir à la saisie
+Ajoutez un gestionnaire d'événement sur le champ :
+1. taskInput.addEventListener("input", () => {
+2.     const isInputEmpty = taskInput.value.trim() === "";
+3. 4.     submitButton.disabled = isInputEmpty;
+5. 6.     submitButton.classList.toggle(
+7.         "btn-secondary",
+8.         isInputEmpty
+9.     );
+10. 11.     submitButton.classList.toggle(
+12.         "btn-primary",
+13.         !isInputEmpty
+14.     );
+15. });
+L'événement input est déclenché lorsque le contenu du champ change.
+La propriété disabled est mise à jour en fonction de la saisie.
+La méthode classList.toggle() permet d'ajouter ou de retirer une classe CSS :
+* si le deuxième argument vaut true, la classe est présente ;
+* s'il vaut false, la classe est retirée.
+
+
+🪛Nous utilisons ici btn-secondary lorsque le bouton est désactivé et btn-primary lorsqu'il est activé.
+5.4. Réinitialiser le bouton après l'ajout
+À la fin du gestionnaire submit, après avoir vidé le champ, ajoutez :
+1. submitButton.disabled = true;
+2. submitButton.classList.remove("btn-primary");
+3. submitButton.classList.add("btn-secondary");
+Après l'ajout, le champ est vide et le bouton est de nouveau désactivé.
+
+
+Réécrivons le fichier   todo.mjs 
+  
+todo.mjs 
+1. const form = document.querySelector("form");
+2. const taskInput = document.querySelector("#task");
+3. const taskList = document.querySelector("#tasks");
+4. const submitButton = form.querySelector("button[type='submit']");
+5. 6. submitButton.disabled = true;
+7. taskInput.addEventListener("input", () => {
+8.     const isInputEmpty = taskInput.value.trim() === "";
+9. 10.     submitButton.disabled = isInputEmpty;
+11. 12.     submitButton.classList.toggle(
+13.         "btn-secondary",
+14.         isInputEmpty
+15.     );
+16. 17.     submitButton.classList.toggle(
+18.         "btn-primary",
+19.         !isInputEmpty
+20.     );
+21. });
+22. form.addEventListener("submit", (event) => {
+23.     event.preventDefault();
+24. 25.     const taskValue = taskInput.value.trim();
+26. 27.     if (taskValue === "") {
+28.         return;
+29.     }
+30. 31.     const li = document.createElement("li");
+32.     li.className = "list-group-item";
+33.     li.textContent = taskValue;
+34. 35.     taskList.append(li);
+36. 37.     taskInput.value = "";
+38.     submitButton.disabled = true;
+39.     submitButton.classList.remove("btn-primary");
+40.     submitButton.classList.add("btn-secondary");
+41. 42. });
+
+
+👩🏼‍🎓Ajout de fonctionnalités ! 
+Nous allons ajouter des fonctionnalités de base. Commençons par supprimer une tâche.
+6. Supprimer une tâche
+Nous souhaitons maintenant associer un bouton de suppression à chaque tâche.
+
+
+Nous voulons obtenir l'interface suivante :
+   
+🪛Ajoutez des gestions de suppression sur chaque tâche 
+
+
+6.1. Modifier la création d'une tâche
+🪛Dans le gestionnaire submit, remplacez la création de l'élément li par :
+1. const li = document.createElement("li");
+2. li.className = "list-group-item d-flex justify-content-between align-items-center";
+3. 4. const span = document.createElement("span");
+5. span.textContent = taskValue;
+6. 7. const removeButton = document.createElement("button");
+8. removeButton.className = "btn btn-danger btn-sm remove-btn";
+9. removeButton.textContent = "Supprimer";
+10. 11. li.append(span, removeButton);
+12. taskList.append(li);
+
+
+Chaque tâche contient maintenant :
+* un élément span qui affiche son texte ;
+* un élément bouton de suppression.
+
+
+🛟Les classes Bootstrap d-flex, justify-content-between et align-items-center organisent ces deux éléments sur une même ligne.
+La classe remove-btn nous permettra d'identifier les boutons de suppression.
+6.2. Gérer les clics sur les boutons
+
+
+👩🏼‍🎓Pré-requis : Voici de quoi se rafraîchir les idées ! 
+1. classList.contains
+2. event.target
+3. node.parent
+4. node.remove
+
+
+Ajoutez le code du gestionnaire en dehors du gestionnaire submit :
+1. taskList.addEventListener("click", (event) => {
+2.     if (event.target.classList.contains("remove-btn")) {
+3.         event.target.parentElement.remove();
+4.     }
+5. });
+
+
+🛟Explications :
+* event.target désigne l'élément sur lequel le clic a eu lieu ;
+* classList.contains("remove-btn") vérifie si cet élément possède la classe remove-btn ;
+* parentElement désigne son élément parent, ici le li ;
+* remove() retire cet élément du DOM.
+Illustrations
+⛔cas où : event.target.classList.contains("remove-btn") est faux ! 
+Nous n'avons pas cliqué sur le bouton ! 
+  
+
+✅cas où : event.target.classList.contains("remove-btn") est vrai 
+  
+
+✅On a bien cliqué sur un bouton, on remonte au parent pour le supprimer ! 
+  
+
+6.3. Pourquoi écouter les clics sur la liste ?
+🥷🏼Nous n'avons pas ajouté un gestionnaire à chaque bouton. Nous avons enregistré un seul gestionnaire sur taskList.
+Lorsqu'un clic se produit sur un bouton contenu dans la liste, l'événement remonte dans la hiérarchie du DOM : c'est la propagation de l'événement.
+Cette technique permet de gérer également les boutons ajoutés après le chargement initial de la page.
+👑 On parle de délégation d'événements.
+Voici le fichier   todo.mjs avec la délégation d'événements
+  
+todo.mjs 
+const form = document.querySelector("form");
+const taskInput = document.querySelector("#task");
+const taskList = document.querySelector("#tasks");
+const submitButton = form.querySelector("button[type='submit']");
+
+
+
+
+submitButton.disabled = true;
+taskInput.addEventListener("input", () => {
+    const isInputEmpty = taskInput.value.trim() === "";
+
+
+
+
+    submitButton.disabled = isInputEmpty;
+
+
+
+
+    submitButton.classList.toggle(
+        "btn-secondary",
+        isInputEmpty
+    );
+
+
+
+
+    submitButton.classList.toggle(
+        "btn-primary",
+        !isInputEmpty
+    );
+});
+form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+
+
+
+    const taskValue = taskInput.value.trim();
+
+
+
+
+    if (taskValue === "") {
+        return;
+    }
+
+
+
+
+   const li = document.createElement("li");
+li.className = "list-group-item d-flex justify-content-between align-items-center";
+
+
+
+
+const span = document.createElement("span");
+span.textContent = taskValue;
+
+
+
+
+const removeButton = document.createElement("button");
+removeButton.className = "btn btn-danger btn-sm remove-btn";
+removeButton.textContent = "Supprimer";
+
+
+
+
+li.append(span, removeButton);
+taskList.append(li);
+});
+
+
+
+
+taskList.addEventListener("click", (event) => {
+    if (event.target.classList.contains("remove-btn")) {
+        event.target.parentElement.remove();
+    }
+});
+
+
+
+7. Travail personnel : modifier une tâche
+Nous avons maintenant une application qui permet d'ajouter et de supprimer des tâches.
+🪛Il reste à permettre leur modification.
+Objectif
+Ajoutez un bouton " Modifier " à chaque tâche.
+🛟Lorsqu'un utilisateur clique sur ce bouton, un champ de saisie doit apparaître avec le texte actuel de la tâche.
+L'utilisateur pourra modifier ce texte puis valider sa modification.
+  
+
+Contraintes
+* Le texte de la tâche ne doit pas être perdu avant la validation.
+* Une modification contenant uniquement des espaces doit être refusée.
+* Le bouton « Supprimer » doit continuer à fonctionner.
+* Les nouvelles tâches doivent toujours pouvoir être ajoutées.
+Vous pouvez utiliser event.target, parentElement, textContent et addEventListener() pour réaliser cette fonctionnalité.
+🛟Nous donnerons dans un TD la solution à ce challenge !
+
+
+8. Conserver les tâches dans le navigateur
+Jusqu'à présent, les tâches sont uniquement présentes dans le DOM. Lorsque la page est rechargée, elles disparaissent.
+🛟Pour les conserver, nous allons utiliser le localStorage.
+Le localStorage est un espace de stockage du navigateur. Les données qu'il contient peuvent rester disponibles après la fermeture de la page et du navigateur.
+8.1. Comprendre le fonctionnement
+Le stockage s'utilise notamment avec deux méthodes :
+localStorage.setItem("tasks", "Acheter du pain");
+
+
+Cette instruction enregistre une chaîne sous la clé tasks.
+Pour récupérer cette valeur :
+const value = localStorage.getItem("tasks");
+Si la clé n'existe pas, getItem() renvoie null.
+
+
+🚀Attention : le localStorage stocke des chaînes de caractères. Pour conserver une liste de tâches, il faut convertir cette liste en JSON avant de l'enregistrer et la reconvertir à la lecture.
+8.2. Travail personnel : sauvegarder une liste
+Faites évoluer votre application pour que les tâches soient enregistrées dans le localStorage.
+Votre solution doit :
+1. récupérer les tâches enregistrées au chargement de la page ;
+2. afficher ces tâches dans la liste ;
+3. enregistrer la liste après chaque ajout ;
+4. enregistrer la liste après chaque suppression ;
+5. enregistrer la liste après chaque modification.
+Vous pourrez utiliser JSON.stringify() pour transformer les données en chaîne JSON et JSON.parse() pour retrouver les données JavaScript.
+Veillez à traiter le cas où aucune liste n'a encore été enregistrée.
+________________
+Annexe
+L'élément <input>
+https://dupontdom.blogspot.com/2017/03/evenements-sur-input-text.html
+
+
+En action
+https://dupontdom.blogspot.com/2023/10/test-input.html
+
+
+
+
+
+
+Suite 
+tache 1 : transformer
+________________
+EOF

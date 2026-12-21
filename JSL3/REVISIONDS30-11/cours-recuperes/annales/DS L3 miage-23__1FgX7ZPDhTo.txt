@@ -1,0 +1,39 @@
+﻿DS L3 miage
+Cours JS
+On a une BD avec des objets villes. Pour chaque ville, on dispose des propriétés name et population (le nb d'habitants).
+db = new BD([{ name: "Vincennes", population: 45000 },
+{ name: "Paris", population: 3000000 }, { name: "roubais", population: 45000 }]);
+🥇Trouvez toutes les villes avec 45000 habitants pour mettre 50000.
+👹Trouvez la ville de Paris pour ajouter la propriétée capitale.
+
+
+Cours Mongoose
+Voici un objet.
+1. {
+2.     "tags": [
+3.       "express",
+4.       "backend"
+5.     ],
+6.     "date": "2023-11-24T21:42:27.388Z",
+7.     "name": "Express.js Course",
+8.     "author": "SuperDupont",
+9.     "isFinished": true,
+10.     "level": 1,
+11.     "__v": 0},
+🪛Affichez l'auteur et le nom des cours publiés portant sur le backend. L'affichage est par ordre alphabétique du cours.
+🪛Affichez l'auteur, le niveau et le nom des cours publiés portant sur le backend ou sur le frontend. L'affichage est par ordre décroissant de niveau.
+
+
+Cours JS
+const usersDB = {
+  users: require("../model/users.json"),
+  setUsers: function (data) {
+    this.users = data;
+  },
+};
+// dans body vous disposez de id, Donnez le code pour mettre à jour un User.
+const updateUser = async (body) => {
+};
+
+
+🥷Donnez le code pour créer un blog.

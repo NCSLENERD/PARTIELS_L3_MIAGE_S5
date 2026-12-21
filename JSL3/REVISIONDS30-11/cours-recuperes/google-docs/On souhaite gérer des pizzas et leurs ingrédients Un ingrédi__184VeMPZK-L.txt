@@ -1,0 +1,147 @@
+﻿On souhaite gérer des pizzas et leurs ingrédients. Un ingrédient peut être utilisé dans plusieurs pizzas.
+Question 1 — Définir le modèle Ingredient (1 point)
+class Ingredient(models.--❓--):
+    name = models.--❓--(max_length=100)
+    price = models.--❓--(
+        max_digits=6,
+        decimal_places=2
+    )
+
+
+    def __str__(self):
+        return self.--❓--
+	Model
+	CharField
+	DecimalField
+	name
+	Question 2 — Définir la relation ManyToMany (1 point)
+Compléter le modèle Pizza pour associer plusieurs ingrédients à une pizza et permettre d'accéder aux pizzas depuis un ingrédient avec ingredient.pizzas.all().
+class Pizza(models.Model):
+    name = models.CharField(max_length=100)
+    ingredients = models.--❓--(
+        --❓--,
+        related_name="--❓--"
+    )
+    def __str__(self):
+        return self.name
+	ManyToManyField
+	Ingredient
+	pizzas
+	Question 3 — Créer les objets et établir la relation (1 point)
+Compléter le code pour créer une pizza « Margherita » et lui associer la tomate et la mozzarella, déjà présentes dans la base.
+tomate = Ingredient.objects.get(name=--❓--)
+mozzarella = Ingredient.objects.get(name="Mozzarella")
+
+
+pizza = Pizza.objects.--❓--(name="Margherita")
+pizza.--❓--.add(tomate, mozzarella)
+	"Tomate"
+	create
+	ingredients
+	Partie 2 — Requêtes Django ORM (7 points)
+On suppose que les modèles sont définis et que les données existent dans la base.
+Question 4 — Obtenir tous les ingrédients d'une pizza (1 point)
+pizza = Pizza.objects.get(name="Reine")
+ingredients = pizza.--❓--.--❓--()
+	ingredients
+	all
+	Question 5 — Utiliser la relation inverse (1 point)
+Obtenir toutes les pizzas qui utilisent la tomate.
+ingredient = Ingredient.objects.get(name="Tomate")
+pizzas = ingredient.--❓--.--❓--()
+	pizzas
+	all
+	Question 6 — Filtrer sur le prix (1 point)
+Obtenir les ingrédients dont le prix est strictement supérieur à 2 €.
+ingredients = Ingredient.objects.--❓--(
+    price--❓--2
+)
+	filter
+	__gt=
+	Question 7 — Filtrer à travers une relation (1 point)
+Obtenir les pizzas contenant de la tomate.
+pizzas = Pizza.objects.filter(
+    ingredients--❓--="Tomate"
+)
+	__name
+	Question 8 — Éviter les doublons (1 point)
+Obtenir les pizzas ayant au moins un ingrédient coûtant plus de 2 €, sans doublons.
+pizzas = Pizza.objects.filter(
+    ingredients__price__gt=2).--❓--()
+	distinct
+
+
+	Question 9 — Combiner deux conditions avec ET (1 point)
+Obtenir les pizzas contenant à la fois de la tomate et du jambon.
+pizzas = Pizza.objects.filter(
+    ingredients__name="Tomate"
+).--❓--(
+    ingredients__name="Jambon"
+)
+	filter
+	Question 10 — Combiner plusieurs possibilités avec OU (1 point)
+Obtenir les pizzas contenant de la tomate ou du jambon.
+pizzas = Pizza.objects.filter(
+    ingredients__name--❓--=["Tomate", "Jambon"]
+).distinct()
+	__in
+	________________
+
+
+
+
+________________
+Partie 1 — Modèles
+Question 1
+class Ingredient(models.Model):
+    name = models.CharField(max_length=100)
+    price = models.DecimalField(
+        max_digits=6,
+        decimal_places=2
+    )
+
+
+    def __str__(self):
+        return self.name
+Question 2
+class Pizza(models.Model):
+    name = models.CharField(max_length=100)
+    ingredients = models.ManyToManyField(
+        Ingredient,
+        related_name="pizzas"
+    )
+
+
+    def __str__(self):
+        return self.name
+Question 3
+tomate = Ingredient.objects.get(name="Tomate")
+mozzarella = Ingredient.objects.get(name="Mozzarella")
+
+
+pizza = Pizza.objects.create(name="Margherita")
+pizza.ingredients.add(tomate, mozzarella)
+Partie 2 — Requêtes
+Question 4
+ingredients = pizza.ingredients.all()
+Question 5
+pizzas = ingredient.pizzas.all()
+Question 6
+ingredients = Ingredient.objects.filter(price__gt=2)
+Question 7
+pizzas = Pizza.objects.filter(ingredients__name="Tomate")
+Question 8
+pizzas = Pizza.objects.filter(
+    ingredients__price__gt=2
+).distinct()
+Question 9
+pizzas = Pizza.objects.filter(
+    ingredients__name="Tomate"
+).filter(
+    ingredients__name="Jambon"
+)
+Question 10
+pizzas = Pizza.objects.filter(
+    ingredients__name__in=["Tomate", "Jambon"]
+).distinct()
+

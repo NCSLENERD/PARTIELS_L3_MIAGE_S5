@@ -1,0 +1,58 @@
+﻿DS JS de base
+const students = [{ nom: "name", promo: "info|bio|droit", notes: [0-20]*3, img: "alice.jpg" },...];
+Question 1 — Extraire les noms des étudiants
+const nomsEtudiants = etudiants.map((etudiant) => etudiant.nom);
+Question 2 — Calculer la moyenne d’un étudiant
+function calculerMoyenne(etudiant) {
+  const somme = etudiant.notes.reduce((acc, note) => acc + note, 0);
+  return Math.trunc((somme / etudiant.notes.length) * 100) / 100;
+}
+Question 3 — Filtrer les étudiants admis moyenne > 10 
+const etudiantsAdmis = etudiants.filter(
+  (etudiant) => calculerMoyenne(etudiant) > 10,
+);
+Question 4 — Ajouter la moyenne aux étudiants à  un nouveau tableau
+const etudiantsAvecResultat = etudiants.map((etudiant) => ({
+  ...etudiant,
+  moyenne: calculerMoyenne(etudiant),
+}));
+Question 5 — Regrouper les étudiants par promo
+const etudiantsParL2 = Object.groupBy(etudiantsAvecResultat, (etudiant) =>
+  etudiant.L2.toLowerCase(),
+);
+Question 6 — Générer <li class="XXX" data-nom="Nom">Nom</li> XXX = danger si ajourné sinon primary
+function renderStudent(etudiant) {
+  const resultat =
+    etudiant.moyenne < 10
+      ? "list-group-item-danger"
+      : "list-group-item-primary";
+  return `<li class="list-group-item ${resultat}" data-nom="${etudiant.nom}">${etudiant.nom}</li>`;
+}
+Question 7 — Générer une liste HTML d’un groupe avec renderGroupResult(group) 
+function renderGroupResult(group) {
+  const studentsHTML = group.map(renderStudent).join("");
+  return `<ul class="list-group">${studentsHTML}</ul>`;
+}
+Question 8 — Afficher tous les groupes avec  renderAllGroups(groups) 
+function renderAllGroups(groups) {
+  return Object.entries(groups)
+    .map(([resultat, group]) => {
+      return `<div class="group"><h2>${resultat}</h2>${renderGroupResult(group)}</div>`;
+    })
+    .join("");
+}
+Question 9 — Insérer le résultat dans la page HTML <div id="app">
+document.getElementById("app").innerHTML = renderAllGroups(etudiantsParL2);
+Question 10 — Ajouter un clique sur un étudiant qui affiche dans id=detail son nom et notes
+document.getElementById("app").addEventListener("click", (event) => {
+  const li = event.target.closest("li.list-group-item");
+  if (li) {
+    const nomEtudiant = li.dataset.nom;
+    const etudiant = etudiantsAvecResultat.find(
+      (etudiant) => etudiant.nom === nomEtudiant,
+    );
+    console.log("Étudiant sélectionné :", etudiant);
+    document.getElementById("detail").innerHTML =
+      `<p><strong>${nomEtudiant}</strong> - notes: ${etudiant.notes.join(", ")}</p>`;
+  }
+});

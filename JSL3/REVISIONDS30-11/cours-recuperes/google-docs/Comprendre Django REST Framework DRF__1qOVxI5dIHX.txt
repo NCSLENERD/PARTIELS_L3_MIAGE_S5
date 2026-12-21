@@ -1,0 +1,238 @@
+﻿Comprendre Django REST Framework (DRF)
+Simple modèle
+Introduction aux API web avec Django REST Framework : de APIView aux vues génériques 
+
+
+Nous allons comprendre progressivement ce que le framework de développement d’API Web construit au-dessus de Django automatise. 
+Nous garderons un modèle simple de🍕Pizza.
+
+
+1. Le modèle🍕
+  
+models.py
+1. from django.db import models
+2. 3. class Pizza(models.Model):
+4.     name = models.CharField(max_length=100)
+5.     price = models.DecimalField(
+6.         max_digits=6,
+7.         decimal_places=2
+8.     )
+9. 10.     def __str__(self):
+11.         return self.name
+Le modèle possède deux champs métier[1] :
+name : le nom de la pizza ;
+price : son prix, enregistré directement en base.
+🥷🏼Django ajoute automatiquement le champ id, qui sert de clé primaire (pk).
+Une vue Django classique
+👩🏽‍🎓Avant l'utilisation de Django REST Framework (DRF), nous montrons comment 
+* 1️⃣rechercher une pizza
+* 2️⃣préparer et 
+* 3️⃣renvoyer ses informations en JSON du serveur vers le client[2].
+
+
+Une vue est une fonction qui reçoit par défaut une requête. 
+Pour gérer une 🍕pizza en particulier, nous ajoutons son identifiant en paramétre qui est sa 🛅clé primaire (pk).
+
+
+  La vue
+  
+views.py
+1. from django.shortcuts import get_object_or_404
+2. from django.http import JsonResponse
+3. from .models import Pizza
+4. 5. # 🔑Vue Django qui reçoit une requête HTTP et l'identifiant pk de la pizza
+6. def pizza_detail(request, pk):
+7. 8.     # 1️⃣Recherche la pizza dont la clé primaire correspond à pk
+9.     # Si elle n'existe pas, Django renvoie une erreur 404
+10.     pizza = get_object_or_404(Pizza, pk=pk)
+11. 12.     # 2️⃣ Prépare un dictionnaire contenant les données à transmettre au client
+13.     data = {
+14.         "id": pizza.id,              # Identifiant de la pizza
+15.         "name": pizza.name,          # Nom de la pizza
+16.         "price": str(pizza.price)    # Prix converti en chaîne de caractères
+17.     }
+18. 19.     # 3️⃣Renvoie le dictionnaire au format JSON dans une réponse HTTP
+20.     return JsonResponse(data)
+
+
+  La route
+La route associe une URL à une vue : lorsqu'une requête correspond à cette URL, Django appelle la vue correspondante.
+
+
+Voici la route qui appelle la vue pizza_detail : 
+  
+urls.py 
+1. path("pizzas/<int:pk>/", pizza_detail)
+
+
+🛟Exemple : pour /api/pizzas/1/, Django transmet 🔑pk=1 à la fonction. Celle-ci recherche la pizza, construit un dictionnaire et le renvoie en JSON. Si elle n'existe pas, la réponse est une erreur 404.
+
+
+🚀pourquoi faut-il construire le dictionnaire à la main ? C'est ce qui justifie l'introduction du sérialiseur que DRF utilise.
+
+
+3. Le sérialiseur 
+🥷🏼L'idée est de  ne plus construire le JSON à la main
+  
+serializers.py
+1. from rest_framework import serializers
+2. from .models import Pizza
+3. 4. # Définit un sérialiseur pour convertir les objets Pizza en données JSON
+5. class PizzaSerializer(serializers.ModelSerializer):
+6. 7.     # Définit la configuration du sérialiseur
+8.     class Meta:
+9.         model = Pizza  # Modèle Django utilisé
+10.         fields = ["id", "name", "price"]  # Champs à inclure dans les données JSON
+
+
+🚀Le sérialiseur décrit les champs que l'API doit renvoyer. Il évite de reconstruire manuellement le dictionnaire pour chaque pizza.
+
+
+4.  Première vue DRF : APIView
+Notre objectif est toujours de retrouver une pizza par sa🔑 clé primaire et renvoyer ses données. 
+La préparation des données est prise en charge par le sérialisateur !
+👨‍🎓Avec APIView, on utilise encore explicitement 
+la 1️⃣recherche de la pizza,
+la 2️⃣sérialisation des données et 
+le 3️⃣renvoi de la réponse HTTP.
+  
+views.py
+1. from rest_framework.views import APIView
+2. from rest_framework.response import Response
+3. from django.shortcuts import get_object_or_404
+4. from .models import Pizza
+5. from .serializers import PizzaSerializer
+6. 7. class PizzaDetailApi(APIView):
+8.     def get(self, request, pk):
+9.         pizza = get_object_or_404(Pizza, pk=pk)
+10.         serializer = PizzaSerializer(pizza)
+11.         return Response(serializer.data)
+  
+La route reste : path("pizzas/<int:pk>/", PizzaDetailApi.as_view())
+Cette fois, le traitement est réalisé avec DRF.
+* get() définit le traitement d'une requête HTTP GET.
+* get_object_or_404() 1️⃣recherche la pizza.
+* PizzaSerializer(pizza) 2️⃣prépare ses données.
+* Response(serializer.data)3️⃣ renvoie la réponse.
+🚀Le point essentiel : APIView ne recherche pas la pizza automatiquement. C'est le code de la méthode get() qui effectue la recherche et la sérialisation.
+
+
+Les vues génériques vont automatiser ces opérations. 
+
+
+5.   Première vue générique : RetrieveAPIView
+🥷🏼On constate que le code précédent répète des opérations classiques. 
+DRF sait déjà rechercher un objet à partir de son pk, gérer le cas où il n'existe pas et le sérialiser.
+On peut donc remplacer la vue précédente par :
+  
+views.py
+1. from rest_framework.generics import RetrieveAPIView
+2. from .models import Pizza
+3. 4. class PizzaDetailApi(RetrieveAPIView):
+5.     queryset = Pizza.objects.all()
+6.     serializer_class = PizzaSerializer
+
+
+👨‍🎓queryset définit les objets sur lesquels la vue peut travailler : ici des 🍕.
+C'est RetrieveAPIView qui sélectionne la 🍕 correspondante au pk de l'URL.  La vue n'a plus besoin de méthode get() : RetrieveAPIView fournit déjà ce comportement.
+  
+La route reste identique : path("pizzas/<int:pk>/", PizzaDetailApi.as_view()[3])
+🛟Exemple : pour /api/pizzas/1/, DRF retrouve automatiquement la pizza dont la clé primaire vaut 1.
+
+
+Avec RetrieveAPIView, DRF fait presque tout le travail : il ne reste qu’à lui indiquer le modèle 🍕Pizza et le sérialiseur à utiliser. 
+
+
+💥C’est le minimum syndical : DRF sait retrouver une pizza et la transformer en JSON, mais il ne peut pas deviner que vous travaillez sur des pizzas !
+
+
+6. Rechercher une pizza par son nom
+Rechercher une pizza par son 👑nom, est une bonne occasion de comprendre comment personnaliser une vue générique ! 
+🛟Par défaut, DRF recherche une pizza à partir de sa clé primaire (pk), mais on peut lui demander de la retrouver selon d’autres critères. Encore faut-il les lui indiquer[4].
+  
+views.py
+1. class PizzaByNameApi(RetrieveAPIView)[5]:
+2.     queryset = Pizza.objects.all()
+3.     serializer_class = PizzaSerializer
+4.     lookup_field = "name"
+  
+La route correspondante est : 
+path("pizzas/name/<str:name>/", PizzaByNameApi.as_view())
+🛟Exemple : /api/pizzas/name/Reine/
+Deux éléments sont à retenir :
+* lookup_field = "name" indique à DRF quel champ utiliser pour rechercher l'objet.
+* <str:name> fournit le paramètre name dans l'URL.
+
+
+Par défaut, RetrieveAPIView utilise pk. Ici, nous lui demandons d'utiliser name à la place.
+Le champ name n'est pas unique dans le modèle proposé. Pour garantir qu'une recherche par nom désigne une seule pizza, on peut ajouter unique=True au champ name.
+7. Lister les pizzas avec ListAPIView
+Pour renvoyer toutes les pizzas, on utilise une autre vue générique :
+  
+views.py
+1. from rest_framework.generics import ListAPIView
+2. 3. class PizzaListApi(ListAPIView)[6]:
+4.     queryset = Pizza.objects.all()
+5.     serializer_class = PizzaSerializer
+  
+Route : path("pizzas/", PizzaListApi.as_view())
+L'URL /api/pizzas/ renvoie toutes les pizzas sous forme de liste JSON.
+
+
+🥷🏼Contrairement à RetrieveAPIView, la vue traite une collection. DRF applique le sérialiseur à tous les objets, sans qu'on ait besoin d'écrire une boucle ou de préciser many=True.
+
+
+8.🚀 En prolongement : filtrer les pizzas par prix
+
+
+  
+
+On peut personnaliser get_queryset() pour ne renvoyer que les pizzas dont le prix est inférieur à un montant donné.
+🪛Par exemple, /api/pizzas/?price_max=12 doit renvoyer les pizzas à moins de 12 €.
+
+
+  
+views.py
+1. class PizzaListApi(ListAPIView):
+2.     serializer_class = PizzaSerializer
+3. 4.     def get_queryset(self):
+5.         pizzas = Pizza.objects.all()
+6.         price_max = self.request.query_params.get("price_max")
+7. 8.         if price_max:
+9.             pizzas = pizzas.filter(price__lt=price_max)
+10.         return pizzas
+
+
+Ici, request.query_params.get("price_max") récupère le paramètre placé après le ? dans l'URL.
+Le filtre price__lt signifie "prix strictement inférieur à". lt = less that
+Il faut noter que cette version suppose que price_max contient un nombre valide.
+________________
+[1] Ce modèle n'a pas d'ingredients ! 
+[2] Et oui, Django permet déjà de créer des API sans DRF, grâce notamment à JsonResponse : DRF est un framework complémentaire qui simplifie et automatise leur développement.
+[3] Notez : as_view() pour avoir une fonction et pas une classe ! 
+[4] DRF est puissant, mais il ne peut pas tout deviner !
+[5] sans DRF, le code recherche, prépare, envoie du JSON ! 
+1. from django.shortcuts import get_object_or_404
+2. from django.http import JsonResponse
+3. from .models import Pizza
+4. 5. def pizza_by_name(request, name):
+6.     pizza = get_object_or_404(Pizza, name=name)
+7. 8.     return JsonResponse({
+9.         "id": pizza.id,
+10.         "name": pizza.name,
+11.         "ingredients": pizza.ingredients
+12.     })
+[6] sans DRF 
+1. from django.http import JsonResponse
+2. from .models import Pizza
+3. def pizza_list(request):
+4.     pizzas = Pizza.objects.all()
+5.     data = [
+6.         {
+7.             "id": pizza.id,
+8.             "name": pizza.name,
+9.             "ingredients": pizza.ingredients
+10.         }
+11.         for pizza in pizzas # boucle sur toutes les pizzas ! 
+12.     ]
+13. 14.     return JsonResponse(data, safe=False)

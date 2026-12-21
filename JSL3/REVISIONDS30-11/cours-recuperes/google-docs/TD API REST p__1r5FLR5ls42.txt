@@ -1,0 +1,83 @@
+﻿TD API REST p.
+TD — Développer une API avec Django REST Framework
+Django REST Framework
+
+
+Objectif
+À partir du projet simplePizzaAPIDRF, compléter le code permettant d'exposer les données d'une pizzeria sous la forme d'une API REST.
+Le travail porte exclusivement sur la partie serveur Django. La réalisation du client JavaScript fera l'objet d'un autre TD.
+Exercice 1 — Comprendre les routes
+On souhaite proposer les accès suivants :
+* /api/pizzas/ : obtenir la liste des pizzas ;
+* /api/pizzas/3/ : obtenir la pizza dont l'identifiant est 3 ;
+* /api/pizzas/?ingredients=tomate : rechercher des pizzas contenant un ingrédient donné.
+Questions
+1. Expliquer la différence entre un paramètre de chemin et un paramètre de requête.
+2. Indiquer le rôle du fichier urls.py.
+3. Expliquer pourquoi /api/pizzas/3/ et /api/pizzas/?id=3 ne désignent pas la même route.
+Exercice 2 — Compléter une vue API
+On souhaite créer une vue qui renvoie la liste des pizzas au format JSON.
+Compléter les parties manquantes :
+from rest_framework.views import APIView
+from rest_framework.response import Response
+
+
+from .models import Pizza
+from .serializers import PizzaSerializer
+
+
+
+
+class PizzaListApi(APIView):
+
+
+    def get(self, request):
+        pizzas = --?--
+        serializer = PizzaSerializer(
+            pizzas,
+            many=--?--
+        )
+        return Response(--?--)
+Questions
+1. Quel est le rôle de APIView ?
+2. Pourquoi utilise-t-on many=True ?
+3. Quel est le rôle de Response ?
+Exercice 3 — Filtrer les pizzas
+On souhaite filtrer les pizzas à partir du paramètre ingredients.
+Compléter le code permettant de récupérer ce paramètre :
+def get(self, request):
+    ingredients = request.query_params.get(--?--)
+
+
+    # Compléter le traitement du filtre
+Travail demandé
+1. Récupérer la valeur du paramètre de requête.
+2. Expliquer ce que renvoie get() lorsque le paramètre est absent.
+3. Compléter le filtrage en respectant les règles de recherche définies dans le projet.
+4. Tester la vue avec et sans paramètre.
+Exercice 4 — Récupérer une pizza par son identifiant
+On souhaite renvoyer une seule pizza à partir de son pk.
+Compléter la vue :
+class PizzaDetailApi(APIView):
+
+
+    def get(self, request, pk):
+        pizza = --?--
+        serializer = PizzaSerializer(pizza)
+        return Response(--?--)
+Questions
+1. D'où vient la valeur de pk ?
+2. Quel est le rôle du sérialiseur ?
+3. Que faut-il prévoir si la pizza demandée n'existe pas ?
+Exercice 5 — Utiliser une vue générique
+On souhaite comparer cette dernière solution avec RetrieveAPIView.
+from rest_framework.generics import RetrieveAPIView
+
+
+class PizzaDetailApi(RetrieveAPIView):
+    queryset = --?--
+    serializer_class = --?--
+Questions
+1. Quelles lignes de code ne sont plus nécessaires ?
+2. Comment DRF retrouve-t-il la pizza à afficher ?
+3. Dans quels cas une vue fondée sur APIView reste-t-elle préférable ?

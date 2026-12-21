@@ -1,0 +1,9 @@
+# Les methodes sur Object
+2026-10-01 ['https://dupontl3.blogspot.com/2026/10/map-mieux-que-object.html']
+
+
+Découvrez groupBy ! 
+→ en Action
+
+LINKS:
+https://docs.google.com/document/d/1yZ3SrqSbcCwErYmLZ9W6WceJBqYRj0mhx8CZYfjH9MQ/edit?usp=sharing

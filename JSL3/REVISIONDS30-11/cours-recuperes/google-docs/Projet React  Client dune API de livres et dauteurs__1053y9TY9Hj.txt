@@ -1,0 +1,61 @@
+﻿Projet React — Client d'une API de livres et d'auteurs
+code pour s'inpirer : https://github.com/dupontdenis/ProjetDevReact-book.git
+Objectif
+Le projet fourni comporte une API REST permettant de gérer des auteurs et des livres, ainsi qu'un client React minimal.
+Le travail demandé consiste à développer le client React afin de proposer une interface permettant d'exploiter les fonctionnalités de l'API.
+Le backend existant doit être conservé : il n'est pas demandé de le réécrire.
+1. Prise en main du projet
+1. Installer les dépendances du backend et démarrer le serveur.
+2. Installer les dépendances du client React et démarrer l'application.
+3. Vérifier que le client communique correctement avec l'API.
+4. Étudier les fichiers du client, notamment App.jsx, Authors.jsx, Books.jsx et api.js.
+Le fichier README.md fournit les indications nécessaires au lancement du projet.
+2. Afficher les auteurs
+Améliorer le composant Authors.jsx afin de :
+* afficher la liste des auteurs récupérés depuis l'API ;
+* présenter clairement les informations de chaque auteur ;
+* conserver un formulaire permettant de créer un auteur ;
+* mettre à jour la liste après la création d'un auteur ;
+* afficher un message lorsque la liste est vide ;
+* gérer les erreurs de communication avec l'API.
+3. Afficher les livres
+Améliorer le composant Books.jsx afin de :
+* afficher la liste des livres ;
+* afficher le titre de chaque livre et les noms de ses auteurs ;
+* gérer les livres qui n'ont aucun auteur associé ;
+* conserver un formulaire permettant de créer un livre ;
+* actualiser la liste après la création d'un livre ;
+* gérer les erreurs de communication avec l'API.
+4. Améliorer la création d'un livre
+Dans la version initiale, les auteurs sont indiqués en saisissant leurs identifiants dans un champ texte.
+Modifier le formulaire afin que l'utilisateur puisse sélectionner les auteurs à associer au livre à partir de la liste des auteurs disponibles.
+Un livre peut être associé à plusieurs auteurs.
+Après la création, le livre doit apparaître dans la liste avec les auteurs sélectionnés.
+5. Filtrer les livres par auteur
+Ajouter une fonctionnalité permettant d'afficher uniquement les livres associés à un auteur sélectionné.
+L'utilisateur doit pouvoir sélectionner un auteur et consulter les livres correspondants.
+Prévoir également la possibilité de revenir à l'affichage de tous les livres.
+Le filtrage devra utiliser la fonctionnalité correspondante de l'API, et non être réalisé uniquement à partir d'une liste déjà chargée dans le navigateur.
+6. Qualité de l'interface
+Améliorer la présentation générale de l'application :
+* organiser clairement les parties consacrées aux auteurs et aux livres ;
+* rendre les formulaires et les listes lisibles ;
+* indiquer lorsqu'une requête est en cours ;
+* afficher des messages compréhensibles en cas d'erreur ;
+* éviter les rechargements inutiles de la page.
+La présentation peut être réalisée avec du CSS.
+7. Contraintes techniques
+* Utiliser React et les composants existants comme point de départ.
+* Utiliser fetch() pour communiquer avec l'API.
+* Utiliser les états React pour gérer les données affichées et les formulaires.
+* Utiliser useEffect pour charger les données lorsque cela est nécessaire.
+* Conserver le backend fourni et respecter les routes de l'API.
+* Ne pas saisir manuellement les identifiants des auteurs dans le formulaire de création d'un livre.
+8. Livrables (github)
+Il faudra rendre :
+* le code source du client React ;
+* un fichier README.md expliquant comment installer les dépendances et lancer le client ;
+* une courte présentation des fonctionnalités réalisées.
+Le projet doit pouvoir être exécuté avec le backend fourni.
+Fonctionnement attendu
+L'utilisateur doit pouvoir consulter les auteurs et les livres, créer un auteur, créer un livre en sélectionnant un ou plusieurs auteurs, puis filtrer les livres par auteur depuis une interface React claire et fonctionnelle.

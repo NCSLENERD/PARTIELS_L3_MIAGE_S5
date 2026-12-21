@@ -1,0 +1,351 @@
+﻿API Django                                                                           P-8 p.
+Corrigé — Introduction aux API avec Django REST Framework
+1. Comprendre les API
+Question 1 — Qu’est-ce qu’une API ?
+Une API (Application Programming Interface) permet à deux programmes de communiquer. Dans notre projet, JavaScript envoie une requête HTTP à Django, qui renvoie des données au format JSON.
+Question 2 — À quoi servent les méthodes HTTP ?
+* GET : lire des données.
+* POST : créer une ressource.
+* PUT : remplacer une ressource.
+* PATCH : modifier partiellement une ressource.
+* DELETE : supprimer une ressource.
+Notre API en lecture seule utilise principalement GET.
+Question 3 — Qu’est-ce que JSON ?
+JSON est un format d’échange de données.
+1. [
+2.   {
+3.     "id": 1,
+4.     "name": "queen",
+5.     "ingredients": ["🍅", "🧀", "🍄"]
+6.   }
+7. ]
+Question 4 — Que fait fetch() ?
+fetch() permet à JavaScript d’envoyer une requête HTTP et de récupérer la réponse.
+fetch("http://localhost:8000/api/pizzas/")
+  .then(response => response.json())
+  .then(data => console.log(data))
+  .catch(error => console.error(error));
+* fetch() envoie la requête.
+* response.json() convertit le JSON reçu en données JavaScript.
+* data contient les données récupérées.
+________________
+2. Préparer le projet Django
+Question 5 — À quoi sert pwd ?
+pwd affiche le répertoire courant du terminal. Le chemin exact dépend de l’ordinateur.
+Question 6 — À quoi sert l’environnement virtuel ?
+Il permet d’isoler les dépendances Python du projet.
+Sous PowerShell :
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install django djangorestframework
+python -m pip list
+pip list affiche les paquets installés dans l’environnement actif.
+Question 7 — Quelle est la structure du projet ?
+Après la création du projet et de l’application, on retrouve notamment :
+pizzaproject/
+├── manage.py
+├── db.sqlite3
+├── pizzaproject/
+│   ├── settings.py
+│   └── urls.py
+└── pizzas/
+    ├── models.py
+    ├── views.py
+    ├── apps.py
+    └── ...
+db.sqlite3 apparaît après la création effective de la base de données.
+Question 8 — Pourquoi déclarer les applications dans INSTALLED_APPS ?
+Django doit connaître les applications utilisées par le projet.
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "rest_framework",
+    "pizzas",
+]
+________________
+3. Créer le modèle Pizza
+Question 9 — À quoi sert le modèle ?
+Le modèle définit la structure des données stockées dans la base.
+Dans pizzas/models.py :
+1. from django.db import models
+2. 3. 4. class Pizza(models.Model):
+5.     name = models.CharField(max_length=50, unique=True)
+6.     ingredients = models.JSONField()
+7. 8.     def __str__(self):
+9.         return self.name
+* name stocke le nom de la pizza.
+* unique=True interdit les doublons de nom.
+* ingredients stocke les ingrédients sous forme de données compatibles avec JSON.
+* __str__() renvoie le nom de la pizza sous forme de texte.
+Question 10 — Comment créer une pizza ?
+1. Pizza.objects.create(
+2.     name="queen",
+3.     ingredients=["🍅", "🧀", "🐷", "🍄"]
+4. )
+5. Pour retrouver ses ingrédients :
+6. pizza = Pizza.objects.get(name="queen")
+7. print(pizza.ingredients)
+Résultat attendu :
+['🍅', '🧀', '🐷', '🍄']
+Question 11 — À quoi servent les migrations ?
+Elles permettent de créer ou de modifier la structure de la base à partir des modèles Django.
+python manage.py makemigrations
+python manage.py migrate
+makemigrations prépare les modifications ; migrate les applique.
+________________
+4. Créer les pizzas de départ
+Question 12 — Pourquoi utiliser get_or_create() ?
+Cette méthode recherche une pizza selon les critères fournis. Si elle existe, Django la récupère ; sinon, il la crée.
+1. Pizza.objects.get_or_create(
+2.     name="queen",
+3.     defaults={
+4.         "ingredients": ["🍅", "🧀", "🐷", "🍄"]
+5.     }
+6. )
+name sert à rechercher la pizza et fournit également sa valeur lors de la création. defaults fournit les autres valeurs nécessaires à la création.
+Si la pizza existe déjà, ses ingrédients ne sont pas mis à jour.
+Question 13 — Comment lancer la commande de création des pizzas ?
+python manage.py seed_pizzas
+Le fichier seed_pizzas.py doit se trouver dans pizzas/management/commands/. Les dossiers management et commands doivent également contenir leur fichier __init__.py.
+Le message attendu est :
+Pizzas ajoutées !
+5. Créer le serializer
+Question 14 — À quoi sert le serializer ?
+Il transforme les objets Django en données adaptées à l’échange, ici au format JSON.
+Dans pizzas/serializers.py :
+1. from rest_framework import serializers
+2. from .models import Pizza
+3. 4. 5. class PizzaSerializer(serializers.ModelSerializer):
+6.     class Meta:
+7.         model = Pizza
+8.         fields = ["id", "name", "ingredients"]
+model indique le modèle associé et fields précise les champs exposés dans la réponse.
+6. Créer les vues
+Question 15 — Comment récupérer toutes les pizzas ?
+Dans pizzas/views.py :
+1. from rest_framework.views import APIView
+2. from rest_framework.response import Response
+3. 4. from .models import Pizza
+5. from .serializers import PizzaSerializer
+6. 7. 8. class PizzaListApi(APIView):
+9.     def get(self, request):
+10.         pizzas = Pizza.objects.all()
+11.         serializer = PizzaSerializer(pizzas, many=True)
+12.         return Response(serializer.data)
+* Pizza.objects.all() récupère toutes les pizzas.
+* many=True indique que le serializer reçoit plusieurs objets.
+* Response(serializer.data) renvoie les données sérialisées.
+Question 16 — Comment récupérer une pizza par son nom ?
+1. class PizzaDetailByNameApi(APIView):
+2.     def get(self, request, name):
+3.         try:
+4.             pizza = Pizza.objects.get(name=name)
+5.         except Pizza.DoesNotExist:
+6.             return Response(
+7.                 {"error": "Pizza not found"},
+8.                 status=404
+9.             )
+10. 11.         serializer = PizzaSerializer(pizza)
+12.         return Response(serializer.data)
+Si la pizza existe, ses données sont renvoyées. Sinon, l’API renvoie une erreur HTTP 404.
+Question 17 — Pourquoi utiliser APIView ?
+APIView permet d’écrire explicitement le traitement d’une requête : récupération des objets, sérialisation et réponse.
+ModelViewSet automatise davantage les opérations courantes d’une API CRUD. Les deux approches sont complémentaires.
+7. Déclarer les routes
+Question 18 — Comment associer les URL aux vues ?
+Dans pizzas/urls.py :
+1. from django.urls import path
+2. from .views import PizzaListApi, PizzaDetailByNameApi
+3. 4. urlpatterns = [
+5.     path("pizzas/", PizzaListApi.as_view()),
+6.     path(
+7.         "pizzas/<str:name>/",
+8.         PizzaDetailByNameApi.as_view()
+9.     ),
+10. ]
+Dans pizzaproject/urls.py :
+1. from django.contrib import admin
+2. from django.urls import path, include
+3. 4. urlpatterns = [
+5.     path("admin/", admin.site.urls),
+6.     path("api/", include("pizzas.urls")),
+7. ]
+as_view() transforme la classe de vue en fonction utilisable par le système de routage Django.
+8. Tester l’API
+Démarrer le serveur :
+python manage.py runserver
+URL
+	Résultat attendu
+	/api/pizzas/
+	Liste des pizzas
+	/api/pizzas/queen/
+	Détails de la pizza queen
+	/api/pizzas/cheese/
+	Détails de la pizza cheese
+	/api/pizzas/inconnue/
+	Erreur 404
+	Question 19 — Pourquoi la racine / renvoie-t-elle une erreur 404 ?
+Aucune route n’a été définie pour /. Les routes de notre API commencent par /api/. L’erreur 404 à la racine est donc normale.
+________________
+9. Consommer l’API avec JavaScript
+Question 20 — Comment afficher la liste des pizzas ?
+Le fichier HTML contient :
+<ul id="pizza-list"></ul>
+Dans app.mjs :
+1. async function loadPizzas() {
+2.     const response = await fetch(
+3.         "http://localhost:8000/api/pizzas/"
+4.     );
+5. 6.     if (!response.ok) {
+7.         throw new Error(`Erreur HTTP : ${response.status}`);
+8.     }
+9. 10.     const pizzas = await response.json();
+11.     const list = document.getElementById("pizza-list");
+12. 13.     list.replaceChildren();
+14. 15.     pizzas.forEach(pizza => {
+16.         const li = document.createElement("li");
+17. 18.         li.textContent =
+19.             `${pizza.name} : ${pizza.ingredients.join(", ")}`;
+20. 21.         list.append(li);
+22.     });
+23. }
+24. 25. loadPizzas().catch(error => console.error(error));
+Cette version utilise createElement() et textContent pour construire la liste sans interpréter les données reçues comme du HTML.
+Question 21 — Pourquoi préférer textContent à innerHTML ?
+textContent affiche le contenu comme du texte. innerHTML interprète la chaîne fournie comme du HTML et peut introduire une faille XSS si des données non fiables sont insérées sans assainissement.
+On réserve donc innerHTML aux situations où l’insertion de HTML est réellement nécessaire et où le contenu dynamique est correctement traité.
+Question 22 — Pourquoi la page peut-elle ne rien afficher avec Live Server ?
+Il faut consulter la console du navigateur.
+Si la page est servie sur localhost:5500 et l’API sur localhost:8000, les deux origines sont différentes. Le navigateur applique alors les règles CORS à la requête.
+________________
+10. Configurer CORS
+Question 23 — À quoi sert CORS ?
+CORS permet au serveur d’indiquer quelles origines peuvent lire les réponses à des requêtes effectuées par le navigateur.
+Installation :
+python -m pip install django-cors-headers
+Ajouter "corsheaders" dans INSTALLED_APPS et placer son middleware avant django.middleware.common.CommonMiddleware :
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    # Autres middlewares...
+]
+Pour la démonstration locale :
+CORS_ALLOW_ALL_ORIGINS = True
+En production, il faut restreindre les origines autorisées. CORS ne remplace ni l’authentification ni les autorisations de l’API.
+________________
+11. Afficher les détails d’une pizza
+Question 24 — Comment charger les détails au clic sur une pizza ?
+Créer un lien avec JavaScript :
+1. const a = document.createElement("a");
+2. 3. a.href = "#";
+4. a.textContent = pizza.name;
+5. 6. a.addEventListener("click", event => {
+7.     event.preventDefault();
+8.     loadPizzaDetails(pizza.name);
+9. });
+Puis récupérer et afficher les détails :
+1. async function loadPizzaDetails(name) {
+2.     const response = await fetch(
+3.         `http://localhost:8000/api/pizzas/${encodeURIComponent(name)}/`
+4.     );
+5. 6.     if (!response.ok) {
+7.         throw new Error(`Erreur HTTP : ${response.status}`);
+8.     }
+9. 10.     const pizza = await response.json();
+11.     const details = document.getElementById("pizza-details");
+12. 13.     details.replaceChildren();
+14. 15.     const title = document.createElement("h3");
+16.     title.textContent = pizza.name;
+17. 18.     const ingredients = document.createElement("p");
+19.     ingredients.textContent =
+20.         `Ingrédients : ${pizza.ingredients.join(", ")}`;
+21. 22.     details.append(title, ingredients);
+23. }
+12. Filtrer les pizzas par ingrédient
+Question 25 — Comment récupérer un ingrédient transmis dans l’URL ?
+Exemple :
+/api/pizzas/ingredient/🍅/
+Correction de la vue :
+1. class PizzaByIngredientApi(APIView):
+2.     def get(self, request, ingredient):
+3.         pizzas = Pizza.objects.all()
+4. 5.         pizzas = [
+6.             pizza for pizza in pizzas
+7.             if ingredient in pizza.ingredients
+8.         ]
+9. 10.         serializer = PizzaSerializer(pizzas, many=True)
+11.         return Response(serializer.data)
+Cette solution est compatible avec SQLite, mais elle récupère toutes les pizzas avant de filtrer en Python. Elle convient à notre petite démonstration.
+Dans pizzas/urls.py, ajouter l’import de PizzaByIngredientApi puis la route :
+1. path(
+2.     "pizzas/ingredient/<str:ingredient>/",
+3.     PizzaByIngredientApi.as_view()
+4. ),
+Question 26 — Comment transmettre plusieurs ingrédients ?
+Exemple :
+/api/pizzas/filter/?ingredients=🍅,🧀
+Dans la vue :
+1. raw = request.GET.get[1]("ingredients")
+2. 3. if raw:
+4.     ingredients = raw.split(",")
+La chaîne transmise dans l’URL devient une liste Python.
+13. Exercice — Filtrer avec AND ou OR
+Énoncé
+Modifier PizzaByIngredientsApi pour tenir compte du paramètre mode :
+* and : la pizza doit contenir tous les ingrédients demandés.
+* or : la pizza doit contenir au moins un des ingrédients demandés.
+* En l’absence du paramètre, utiliser and.
+Correction
+1. class PizzaByIngredientsApi(APIView):
+2.     def get(self, request):
+3.         raw = request.GET.get("ingredients")
+4.         mode = request.GET.get("mode", "and")
+5. 6.         pizzas = Pizza.objects.all()
+7. 8.         if raw:
+9.             ingredients = raw.split(",")
+10. 11.             if mode == "or":
+12.                 pizzas = [
+13.                     pizza for pizza in pizzas
+14.                     if any(
+15.                         ingredient in pizza.ingredients
+16.                         for ingredient in ingredients
+17.                     )
+18.                 ]
+19.             else:
+20.                 pizzas = [
+21.                     pizza for pizza in pizzas
+22.                     if all(
+23.                         ingredient in pizza.ingredients
+24.                         for ingredient in ingredients
+25.                     )
+26.                 ]
+27. 28.         serializer = PizzaSerializer(pizzas, many=True)
+29.         return Response(serializer.data)
+all() renvoie True si toutes les conditions sont vraies. any() renvoie True si au moins une condition est vraie.
+Exemples :
+/api/pizzas/filter/?ingredients=🍅,🧀&mode=and
+/api/pizzas/filter/?ingredients=🍅,🧀&mode=or
+La route pizzas/filter/ doit être déclarée avant pizzas/<str:name>/.
+________________
+14. Pour aller plus loin — Modéliser les ingrédients
+Question 27 — Pourquoi créer un modèle Ingredient ?
+Le champ JSONField stocke les ingrédients dans une liste. Si chaque ingrédient doit posséder ses propres informations — prix, calories, allergènes ou catégorie — un modèle Ingredient devient pertinent.
+On peut alors relier les pizzas aux ingrédients avec un ManyToManyField.
+Cette évolution n’est pas nécessaire au fonctionnement de notre API actuelle.
+15. Vérification finale
+À la fin du cours, vous devez pouvoir expliquer que :
+1. Le modèle définit les données stockées dans la base.
+2. Le serializer transforme les objets Django en données adaptées à l’échange.
+3. La vue traite la requête HTTP et prépare la réponse.
+4. La route associe une URL à la vue.
+5. fetch() permet au client JavaScript d’appeler l’API.
+6. CORS intervient lorsque le navigateur effectue une requête vers une autre origine.
+7. textContent affiche du texte sans l’interpréter comme du HTML.
+8. all() et any() permettent respectivement de réaliser un filtrage de type AND et OR.
+________________
+[1] GET et get() sont deux choses différentes : GET est un attribut de request, tandis que get() est une méthode. Ainsi avec POST, raw = request.POST.get("ingredients", "")

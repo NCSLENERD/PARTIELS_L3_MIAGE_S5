@@ -1,0 +1,262 @@
+﻿Form P2 p.
+  
+
+https://github.com/dupontdenis/Django-etape-form.git
+👑 Objectifs
+Nous allons utiliser un formulaire Django indépendant du modèle Person.
+  
+
+💥 Nous ne créons plus les champs HTML à la main : nous les déclarons en Python et Django génère les éléments HTML correspondants. Il vérifie également les données reçues grâce aux règles de validation du formulaire.
+Création du projet et de l'application. 
+création virtuel
+python -m venv .venv 
+commandes
+	powershell
+	activation
+	.venv\Scripts\Activate.ps1
+	charger django
+py -m pip install Django
+Création projet
+django-admin startproject form . (attention au point)
+Serveur
+py manage.py runserver
+Création d'une application
+py manage.py startapp myapp
+
+
+🪛Nous déclarons l’application myapp
+Déclaration de myapp dans INSTALLED_APPS. 
+Dans un projet Django, on déclare les applications dans INSTALLED_APPS.
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+       # Déclaration correcte de l'application
+    'myapp.apps.MyappConfig',
+
+
+]
+Nous incluons les routes du projet
+urls.py du PROJET
+Le fichier urls.py du projet (form/urls.py) doit rediriger vers les routes de l’application.
+Toutes les URL de l’application myapp commencent à la racine du site.
+  
+form/urls.py
+1. from django.contrib import admin
+2. from django.urls import path, include
+3. 4. urlpatterns = [
+5.     path('admin/', admin.site.urls),
+6. 7.     # Inclusion des URLs de l'application
+8.     path('', include('myapp.urls')),
+9. ]
+Modèle Person.
+  
+myapp\models.py
+1. from django.db import models
+2. 3. class Person(models.Model):
+4.     first_name = models.CharField(max_length=100)
+5.     last_name = models.CharField(max_length=100)
+6. 7.     def __str__(self):
+8.         return f"{self.first_name} {self.last_name}"
+Configuration des URL. 
+Créer le fichier    \form\myapp\urls.py
+
+
+  
+urls.py
+1. from django.urls import path
+2. from . import views
+3. 4. urlpatterns = [
+5.     path('', views.person_list, name='person_list'),
+6.     path('create/', views.person_create, name='person_create'),
+7. ]
+Création de la table dans la base de données
+Django utilise le modèle Person pour déterminer la structure de la table qui stockera les personnes.
+Dans un terminal, exécutez les commandes suivantes :
+py manage.py makemigrations myapp
+py manage.py migrate
+La première commande crée le fichier de migration qui décrit les modifications nécessaires.
+La seconde applique les migrations et crée notamment la table correspondant au modèle Person.
+Cette étape est nécessaire avant de tester l'enregistrement des personnes.
+
+
+Création du formulaire PersonForm.
+👑Objectifs
+Nous allons améliorer notre application Django en utilisant un formulaire Django indépendant du modèle Person.
+Jusqu'à présent, nous récupérions les données envoyées par le navigateur et nous devions vérifier nous-mêmes que les champs n'étaient pas vides.
+Django propose une autre solution : nous déclarons les champs dans une classe Python, et Django se charge de générer les éléments HTML correspondants et de valider les données reçues.
+Nous découvrirons notamment :
+* forms.Form pour déclarer un formulaire ;
+* form.is_valid() pour vérifier les données ;
+* form.cleaned_data pour récupérer les données validées ;
+* form.as_p pour afficher automatiquement les champs dans le template.
+Attention : le formulaire valide les données, mais c'est toujours  vue qui enregistre la personne dans la base de données.
+👑Django permet de simplifier ce travail. Créez un fichier   \form\myapp\forms.py dans l'application myapp.
+1. from django import forms
+2. 3. class PersonForm(forms.Form):
+4.     first_name = forms.CharField(max_length=100, label="Prénom")
+5.     last_name = forms.CharField(max_length=100, label="Nom")
+
+
+Chaque champ est déclaré dans la classe PersonForm.
+* forms.CharField déclare un champ destiné à recevoir du texte.
+* max_length=100 limite la longueur à 100 caractères.
+* label définit le texte affiché devant le champ.
+* Les champs sont obligatoires par défaut (required=True).
+Django pourra générer les éléments HTML correspondants et vérifier les données reçues.
+Pourquoi forms.Form et non forms.ModelForm ?
+Nous utilisons volontairement forms.Form : ce formulaire est indépendant du modèle Person. Nous devons donc encore créer nous-mêmes l'objet à enregistrer dans la base de données.
+Nous découvrirons plus tard ModelForm, qui permet de relier directement un formulaire à un modèle.
+
+
+Modification de la vue person_create.
+  
+myapp\views.py
+1. from django.shortcuts import render, redirect
+2. from .models import Person
+3. from .forms import PersonForm
+4. 5. def person_list(request):
+6.     persons = Person.objects.all()
+7.     return render(request, "myapp/person_list.html", {"persons": persons})
+8. 9. def person_create(request):
+10.     if request.method == "POST":
+11.         form = PersonForm(request.POST)
+12.         if form.is_valid():
+13.             Person.objects.create(**form.cleaned_data)
+14.             return redirect("person_list")
+15.     else:
+16.         form = PersonForm()
+17. 18.     return render(request, "myapp/person_create.html", {"form": form})
+Nous allons comprendre le fonctionnement de person_create.
+
+
+1. Lorsque l'utilisateur ouvre la page
+La requête est de type GET. Nous créons un formulaire vide[1] :
+form = PersonForm()
+2. Lorsque l'utilisateur envoie le formulaire
+La requête est de type POST. Nous transmettons à Django les données reçues :
+form = PersonForm(request.POST)
+Le formulaire contient alors les données envoyées par le navigateur. On dit qu'il est lié à ces données.
+3. Django vérifie les données
+if form.is_valid():
+Django vérifie notamment que les champs obligatoires sont renseignés et que les valeurs respectent les contraintes déclarées.
+Si le formulaire est invalide, les erreurs sont conservées dans l'objet form. La vue réaffiche ce formulaire avec ses erreurs.
+4. Nous enregistrons la personne
+Person.objects.create(**form.cleaned_data)
+cleaned_data est un dictionnaire qui contient les données validées. Par exemple :
+{
+    "first_name": "Denis",
+    "last_name": "Dupont"
+}
+L'opérateur ** décompacte ce dictionnaire en arguments nommés. Django crée un nouvel objet Person et l'enregistre dans la base de données.
+5. Nous redirigeons vers la liste
+return redirect("person_list")
+Après l'enregistrement, l'utilisateur est redirigé vers la liste des personnes.
+Cela fonctionne ici parce que les clés du dictionnaire (first_name et last_name) correspondent aux noms des champs du modèle Person.
+Intérêts du formulaire Django
+* Les champs HTML sont générés automatiquement à partir de la classe PersonForm.
+* Les champs sont obligatoires par défaut : Django signale les champs laissés vides.
+* form.is_valid() déclenche la validation des données.
+* form.cleaned_data contient les données validées.
+* Les erreurs de validation sont conservées dans le formulaire et peuvent être affichées dans le template.
+
+
+
+
+Adaptation du template avec {{ form.as_p }}. 
+Créez l'arborescence myapp\templates\myapp\ et les deux fichiers   
+  
+myapp\templates\myapp\person_list.html
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <title>Liste des personnes</title>
+6. </head>
+7. <body>
+8. 9.     <h1>Liste des personnes</h1>
+10. 11.     {% if persons %}
+12.         <ul>
+13.             {% for p in persons %}
+14.                 <li>{{ p.first_name }} {{ p.last_name }}</li>
+15.             {% endfor %}
+16.         </ul>
+17.     {% else %}
+18.         <p>Aucune personne enregistrée.</p>
+19.     {% endif %}
+20. 21.     <p>
+22.         <a href="{% url 'person_create' %}">Créer une nouvelle personne &raquo;</a>
+23.     </p>
+24. 25. </body>
+26. </html>
+
+
+
+
+  
+myapp\templates\myapp\person_create.html
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <title>Créez une personne</title>
+6. </head>
+7. <body>
+8. 9.     <h1>Créer une personne</h1>
+10. 11.     <form method="post">
+12.         {% csrf_token %}
+13.         {{ form.as_p }}
+14.         <button type="submit">Créer</button>
+15.     </form>
+16. 17.     <p>
+18.         <a href="{% url 'person_list' %}">&laquo; Retour à la liste</a>
+19.     </p>
+20. 21. </body>
+22. </html>
+
+
+Il faut noter que
+* {{ form.as_p }} affiche les champs du formulaire Django dans des paragraphes HTML. Les champs ne sont donc plus écrits manuellement.
+* {% csrf_token %} ajoute le jeton de protection contre certaines attaques CSRF. Il faut le conserver pour un formulaire envoyé en POST.
+Point essentiel 
+Lorsque le formulaire est invalide, form.as_p affiche également les erreurs associées aux champs. La vue n'a donc plus besoin de construire elle-même un message d'erreur pour chaque champ.
+
+
+Ajouter une comparaison avec le cours précédent
+C'est probablement l'ajout le plus utile pour faire comprendre l'intérêt de cette nouvelle étape.
+Dans le cours précédent
+	Avec forms.Form
+	Champs HTML écrits à la main
+	Champs déclarés dans forms.py
+	Valeurs récupérées manuellement 
+	Données transmises à PersonForm
+	Vérification manuelle des champs vides
+	Validation avec form.is_valid()
+	Erreurs gérées manuellement 
+	Erreurs conservées dans le formulaire
+	Enregistrement dans la base
+	Toujours effectué par la vue
+	
+
+À retenir :
+ forms.Form simplifie la création et la validation du formulaire, mais ne crée pas automatiquement l'objet en base de données. C'est toujours la vue qui effectue l'enregistrement. Dans le prochain cours, nous verrons comment ModelForm permet de rapprocher le formulaire du modèle.
+
+
+Lancement du serveur et tests.
+Lancez le serveur de l'application : 
+> py manage.py runserver     
+
+
+  
+
+
+
+  
+
+
+
+________________
+[1] vide = pas d'argument ( )

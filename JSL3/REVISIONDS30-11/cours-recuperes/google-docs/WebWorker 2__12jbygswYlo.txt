@@ -1,0 +1,483 @@
+﻿P2 WebWorker p. 
+🔨Faire travailler l’IA en arrière-plan dans le navigateur 
+
+
+Mise en place de l'application
+WebWorker
+
+
+Pré-requis
+Class JS (webworker)
+
+
+Exemple simple de 🔨webworker
+Étudier un projet JavaScript utilisant un Web Worker pour effectuer un calcul en arrière-plan sans bloquer l'interface de la page.
+ 🌐  https://github.com/dupontdenis/webworker.git
+Comprendre 🔨webworker dans le code IA
+Revenons au code https://github.com/huggingface/transformers.js-examples/tree/main/qwen3-webgpu
+Dans le code, on voit un fichier qwen3-webgpu/src/worker.js. c'est un fichier webWorker.
+  
+
+
+
+Pourquoi utiliser un Web Worker ?
+1. Un exemple simple
+Imaginons une page HTML avec un bouton :
+<button id="bouton">Cliquer ici</button>
+<p id="message">En attente...</p>
+
+
+<script>
+  document.querySelector("#bouton").addEventListener("click", function () {
+    document.querySelector("#message").textContent = "Miam 🍕";
+  });
+</script>
+Lorsque l'utilisateur clique sur le bouton, JavaScript modifie le texte de la page.
+Le navigateur doit notamment exécuter le code JavaScript, répondre aux événements et mettre à jour l'affichage.
+Dans cet exemple, les opérations sont rapides. L'utilisateur ne remarque aucun ralentissement.
+2. Que se passe-t-il avec un modèle d'IA ?
+Dans le projet étudié, nous utilisons Transformers.js pour charger et exécuter le modèle de génération de texte   .
+Ces opérations peuvent nécessiter :
+* le téléchargement de fichiers volumineux ;
+* la préparation du modèle ;
+* de nombreux calculs ;
+* la génération progressive d'une réponse.
+Supposons que nous lancions directement tous les calculs dans le JavaScript principal de la page.
+Si une opération effectue de longs calculs synchrones, le navigateur ne peut plus traiter normalement les autres tâches sur ce même thread. Les clics et les mises à jour de l'affichage peuvent alors sembler bloqués.
+Attention : await ne bloque pas systématiquement l'interface. Il permet de suspendre l'exécution d'une fonction asynchrone en attendant une opération. En revanche, il ne transforme pas automatiquement un calcul synchrone intensif en calcul exécuté en arrière-plan.
+3. La solution : le Web Worker
+Un Web Worker permet d'exécuter du JavaScript dans un contexte distinct de celui du JavaScript principal de la page.
+Nous séparons donc les responsabilités :
+* Le JavaScript principal gère les champs de saisie, les boutons et l'affichage.
+* Le Worker prend en charge le traitement demandé au modèle d'IA et transmet les résultats.
+Le Worker ne manipule pas directement les éléments HTML de la page. Pour communiquer avec elle, il utilise un système de messages.
+4. Les trois technologies à distinguer
+Web Worker : permet de déporter le traitement dans un contexte JavaScript distinct.
+Transformers.js : fournit les outils permettant de charger et d'exécuter le modèle d'IA.
+WebGPU : permet, lorsque le matériel et le navigateur le prennent en charge, d'utiliser le processeur graphique pour certains calculs.
+Ces trois éléments ont des rôles différents. Le Worker ne rend pas à lui seul le modèle plus rapide ; il contribue à préserver la réactivité de l'interface.
+Communiquer avec le Worker
+1. Créer le Worker
+Dans un projet Vite, on peut rencontrer une instruction de ce type :
+const worker = new Worker(
+  new URL("./worker.js", import.meta.url),
+  { type: "module" }
+);
+new URL("./worker.js", import.meta.url) indique où se trouve son fichier. 
+import.meta.url représente l'URL du module JavaScript actuel. Cette écriture permet notamment à Vite de résoudre correctement le chemin du Worker lors de la construction du projet.
+
+
+2. Envoyer un message au Worker
+Le JavaScript principal peut envoyer une commande :
+worker.postMessage({
+  type: "generate",
+  data: {
+    messages: [
+      {
+        role: "user",
+        content: "Expliquez ce qu'est une API."
+      }
+    ],
+    reasonEnabled: false
+  }
+});
+postMessage()[1] transmet des données au Worker.
+L'objet contient ici deux propriétés principales :
+* type indique l'opération demandée ;
+* data contient les paramètres nécessaires.
+Il ne s'agit pas d'un appel direct à une fonction du fichier worker.js. C'est un message transmis entre deux contextes JavaScript.
+3. Recevoir un message dans le Worker
+Le fichier worker.js écoute les messages entrants :
+self.addEventListener("message", async (e) => {
+  const { type, data } = e.data;
+
+
+  switch (type) {
+    case "generate":
+      // Lancer la génération
+      break;
+  }
+});
+self désigne le contexte global du Worker.
+addEventListener("message", ...) demande au Worker d'écouter les messages reçus.
+e.data contient les données envoyées par la page.
+L'instruction :
+const { type, data } = e.data;
+extrait les propriétés type et data de l'objet reçu. C'est une déstructuration JavaScript.
+🥷🏾Le switch permet ensuite de choisir le traitement en fonction de la commande reçue.
+4. Renvoyer un message à la page
+Dans le Worker, on utilise :
+self.postMessage({
+  status: "loading",
+  data: "Loading model..."
+});
+self.postMessage() transmet un objet au JavaScript principal.
+La page peut recevoir cet objet avec son propre écouteur :
+worker.addEventListener("message", (e) => {
+  console.log(e.data);
+});
+👨🏻‍🎓Les deux programmes communiquent donc dans les deux sens :
+* la page utilise worker.postMessage(...) ;
+* le Worker utilise self.postMessage(...).
+Les variables ordinaires des deux contextes ne sont pas directement partagées.
+Charger le modèle   
+Nous étudions maintenant le fichier worker.js du projet Qwen3-WebGPU.
+ Le déroulement général
+1. La page crée le Worker.
+2. La page lui envoie la commande "load".
+3. Le Worker charge le tokenizer et le modèle, puis prépare l'exécution.
+4. La page envoie une commande "generate" avec les messages à traiter.
+5. Le Worker prépare les entrées du modèle.
+6.    génère des tokens et TextStreamer transmet progressivement le texte.
+7. Le Worker envoie des mises à jour à la page.
+8. Le Worker transmet "complete" lorsque la génération est terminée.
+9. Si nécessaire, la page peut envoyer "interrupt" ou "reset".
+1. Importer les outils de Transformers.js
+Le fichier commence par des importations d'outils.
+import {
+  AutoTokenizer,
+  AutoModelForCausalLM,
+  TextStreamer,
+  InterruptableStoppingCriteria,
+} from "@huggingface/transformers";
+Ces quatre outils ont des rôles différents.
+AutoTokenizer prépare les textes pour le modèle et permet de décoder les tokens en texte.
+AutoModelForCausalLM permet de charger un modèle de génération de texte, qui prédit les tokens suivants à partir du contexte.
+TextStreamer récupère progressivement le texte généré.
+InterruptableStoppingCriteria permet de demander l'interruption d'une génération.
+Le modèle    est distinct de la bibliothèque Transformers.js : Qwen est le modèle utilisé, tandis que Transformers.js fournit les outils pour le charger et l'exécuter.
+2. Vérifier la disponibilité de WebGPU
+Le code définit une fonction check() :
+async function check() {
+  try {
+    const adapter = await navigator.gpu.requestAdapter();
+
+
+    if (!adapter) {
+      throw new Error("WebGPU is not supported (no adapter found)");
+    }
+  } catch (e) {
+    self.postMessage({
+      status: "error",
+      data: e.toString(),
+    });
+  }
+}
+navigator.gpu.requestAdapter() demande au navigateur un adaptateur WebGPU.
+Un adaptateur représente l'accès à une possibilité de calcul graphique fournie par le navigateur et le système.
+Si aucun adaptateur n'est disponible, le code déclenche une erreur. Le bloc catch la récupère et transmet un message d'erreur à la page.
+Cette vérification est distincte du chargement du modèle : elle vérifie la disponibilité de WebGPU[2], mais ne garantit pas que toutes les opérations du modèle réussiront.
+3. Charger le modèle une seule fois
+Le code définit une classe :
+class TextGenerationPipeline {
+  static model_id = "onnx-community/Qwen3-0.6B-ONNX";
+
+
+  static async getInstance(progress_callback = null) {
+    this.tokenizer ??= AutoTokenizer.from_pretrained(
+      this.model_id,
+      { progress_callback }
+    );
+
+
+    this.model ??= AutoModelForCausalLM.from_pretrained(
+      this.model_id,
+      {
+        dtype: "q4f16",
+        device: "webgpu",
+        progress_callback,
+      }
+    );
+
+
+    return Promise.all([this.tokenizer, this.model]);
+  }
+}
+Le nom TextGenerationPipeline est choisi par les auteurs du programme. Ici, il s'agit d'une classe qui centralise le chargement du tokenizer et du modèle.
+static signifie que les propriétés et la méthode concernées appartiennent à la classe elle-même[3].
+model_id contient l'identifiant du modèle à charger.
+4. Comprendre l'opérateur ??=
+Pour mémoriser le chargement et pour le réutiliser. On écrit l'instruction : 
+this.tokenizer ??= AutoTokenizer.from_pretrained(...);
+
+
+Elle signifie : si this.tokenizer vaut null ou undefined, affecter le résultat de l'expression à cette propriété. Sinon, conserver sa valeur.
+
+
+Le même mécanisme est utilisé pour le modèle :
+this.model ??= AutoModelForCausalLM.from_pretrained(...);
+
+
+🪛Les résultats de ces appels sont des promesses. Elles sont conservées : les appels suivants à getInstance() peuvent donc réutiliser les chargements déjà lancés, sans recommencer systématiquement le téléchargement et l'initialisation.
+5. Les paramètres du modèle
+
+
+    this.model ??= AutoModelForCausalLM.from_pretrained(
+
+
+L'appel à from_pretrained() utilise notamment :
+device: "webgpu" demande l'utilisation de WebGPU pour exécuter le modèle.
+dtype: "q4f16" choisit une représentation quantifiée adaptée à la configuration prise en charge par Transformers.js. Il ne s'agit pas d'une instruction qui sélectionne directement la carte graphique.
+progress_callback permet de recevoir des informations sur la progression du chargement.
+
+
+Enfin : return Promise.all([this.tokenizer, this.model]);
+Promise.all() attend que les deux promesses soient résolues et renvoie un tableau contenant leurs résultats, dans le même ordre : le tokenizer puis le modèle.
+👨🏻‍🎓Cette classe applique ainsi un principe de chargement unique, souvent appelé Singleton dans ce type d'exemple.
+Générer une réponse progressivement
+1. Préparer l'interruption
+Le code crée un objet :
+const stopping_criteria = new InterruptableStoppingCriteria();
+
+
+let past_key_values_cache = null;
+stopping_criteria sert à contrôler l'arrêt de la génération.
+past_key_values_cache mémorise un cache associé aux calculs du modèle. Il peut être réutilisé lors d'une génération ultérieure compatible. Il ne s'agit pas du texte de la réponse, mais de données intermédiaires utiles au modèle.
+2. La fonction generate()
+La génération commence avec
+async function generate({ messages, reasonEnabled }) {
+  const [tokenizer, model] =
+    await TextGenerationPipeline.getInstance();
+La fonction reçoit un objet contenant deux propriétés :
+   * messages représente la conversation transmise au modèle ;
+   * reasonEnabled indique si le mode de raisonnement doit être activé.
+La déstructuration permet d'extraire directement ces deux propriétés.
+L'appel à getInstance() fournit le tokenizer et le modèle. Le await attend leur disponibilité avant de poursuivre.
+3. Transformer les messages
+Le code prépare ensuite les entrées :
+const inputs = tokenizer.apply_chat_template(messages, {
+  add_generation_prompt: true,
+  return_dict: true,
+  enable_thinking: reasonEnabled,
+});
+apply_chat_template() transforme les messages de la conversation en entrées adaptées au format attendu par le modèle.
+add_generation_prompt: true ajoute les éléments nécessaires pour indiquer au modèle qu'il doit commencer sa réponse.
+return_dict: true demande un objet contenant les entrées préparées.
+enable_thinking: reasonEnabled transmet le choix d'activer ou non le mode de raisonnement prévu par ce modèle et son tokenizer.
+Le contenu de messages n'est donc pas directement envoyé tel quel au modèle : il est d'abord préparé par le tokenizer.
+4. Distinguer raisonnement et réponse
+Le programme récupère les identifiants de deux tokens particuliers :
+const [START_THINKING_TOKEN_ID, END_THINKING_TOKEN_ID] =
+  tokenizer.encode("<think></think>", {
+    add_special_tokens: false,
+  });
+Dans cette configuration, ces identifiants servent à reconnaître le début et la fin de la zone de raisonnement.
+Le code initialise ensuite : let state = "answering";
+Cette variable indique l'état que le programme associe aux tokens générés : thinking ou answering.
+Une fonction de rappel examine chaque token :
+const token_callback_function = (tokens) => {
+  startTime ??= performance.now();
+
+
+  if (numTokens++ > 0) {
+    tps = (numTokens / (performance.now() - startTime)) * 1000;
+  }
+
+
+  switch (Number(tokens[0])) {
+    case START_THINKING_TOKEN_ID:
+      state = "thinking";
+      break;
+
+
+    case END_THINKING_TOKEN_ID:
+      state = "answering";
+      break;
+  }
+
+
+  console.log(state, tokens, tokenizer.decode(tokens));
+};
+performance.now() fournit une mesure du temps écoulé, utile ici pour calculer un débit approximatif en tokens par seconde.
+numTokens compte les tokens traités par cette fonction.
+tps représente le débit calculé.
+Le switch met à jour l'état lorsque le token de début ou de fin du raisonnement est rencontré.
+Enfin, tokenizer.decode(tokens) convertit les identifiants de tokens en texte pour l'affichage dans la console.
+5. Transmettre les mises à jour
+Une deuxième fonction de rappel transmet les informations à la page :
+const callback_function = (output) => {
+  self.postMessage({
+    status: "update",
+    output,
+    tps,
+    numTokens,
+    state,
+  });
+};
+Le Worker envoie un objet contenant :
+   * status, qui vaut ici "update" ;
+   * output, le fragment de texte fourni par le streamer ;
+   * tps, le débit estimé ;
+   * numTokens, le nombre de tokens traités ;
+   * state, l'état courant.
+Ces propriétés permettent à la page d'afficher le texte et, si elle le souhaite, des informations sur la progression de la génération.
+6. Configurer TextStreamer
+Le code crée ensuite le streamer :
+const streamer = new TextStreamer(tokenizer, {
+  skip_prompt: true,
+  skip_special_tokens: true,
+  callback_function,
+  token_callback_function,
+});
+skip_prompt: true évite de restituer le prompt initial dans le flux affiché.
+skip_special_tokens: true évite d'afficher les tokens spéciaux dans le texte courant.
+callback_function est appelée lorsque le streamer dispose d'un morceau de texte à transmettre.
+token_callback_function permet d'observer les tokens au fur et à mesure de leur traitement.
+Le streamer relie donc les tokens générés par le modèle au texte progressivement transmis à la page.
+7. Lancer la génération
+Avant de commencer, le Worker prévient la page : self.postMessage({ status: "start" });
+Puis il demande au modèle de générer la réponse :
+const { past_key_values, sequences } = await model.generate({
+  ...inputs,
+  past_key_values: past_key_values_cache,
+
+
+  do_sample: true,
+  top_k: 20,
+  temperature: reasonEnabled ? 0.6 : 0.7,
+
+
+  max_new_tokens: 16384,
+  streamer,
+  stopping_criteria,
+  return_dict_in_generate: true,
+});
+...inputs ajoute à l'objet les propriétés contenues dans inputs. Il s'agit de la syntaxe de décomposition (spread).
+past_key_values fournit le cache précédent lorsqu'il est disponible.
+do_sample: true active l'échantillonnage : le choix du token suivant n'est pas nécessairement déterministe.
+top_k: 20 limite les candidats considérés pour l'échantillonnage aux 20 tokens les plus probables, selon le fonctionnement du moteur.
+temperature modifie la distribution des probabilités utilisée pour sélectionner les tokens. Le programme choisit 0.6 lorsque le mode de raisonnement est activé, et 0.7 sinon.
+max_new_tokens: 16384 définit une limite maximale de nouveaux tokens. Ce n'est pas une garantie que la réponse atteindra cette longueur.
+streamer permet la transmission progressive du texte.
+stopping_criteria permet de contrôler l'arrêt.
+return_dict_in_generate: true demande un objet contenant notamment les séquences générées et le cache.
+Une fois la génération terminée, le programme conserve le nouveau cache :
+past_key_values_cache = past_key_values;
+Il décode également les séquences :
+const decoded = tokenizer.batch_decode(sequences, {
+  skip_special_tokens: true,
+});
+Puis il transmet le résultat final :
+self.postMessage({
+  status: "complete",
+  output: decoded,
+});
+Il faut distinguer les messages "update", envoyés progressivement, du message "complete", qui signale la fin de cette génération.
+Chargement, interruptions et commandes
+1. La fonction load()
+Le programme prévoit une fonction dédiée au chargement du modèle :
+async function load() {
+  self.postMessage({
+    status: "loading",
+    data: "Loading model...",
+  });
+
+
+  const [tokenizer, model] =
+    await TextGenerationPipeline.getInstance((x) => {
+      self.postMessage(x);
+    });
+
+
+  self.postMessage({
+    status: "loading",
+    data: "Compiling shaders and warming up model...",
+  });
+
+
+  const inputs = tokenizer("a");
+  await model.generate({ ...inputs, max_new_tokens: 1 });
+
+
+  self.postMessage({ status: "ready" });
+}
+Le Worker transmet d'abord un message indiquant que le chargement commence.
+Il appelle ensuite getInstance() avec une fonction de rappel pour relayer les informations de progression.
+Après le chargement, il annonce une étape de préparation : compilation des shaders et échauffement du modèle.
+Pour cela, il exécute une génération minimale à partir du texte "a" :
+const inputs = tokenizer("a");
+await model.generate({ ...inputs, max_new_tokens: 1 });
+Cette génération de préparation permet notamment de déclencher la compilation de shaders nécessaires à l'exécution WebGPU.
+Enfin, le Worker transmet "ready" pour signaler que cette phase de préparation est terminée.
+Il ne faut pas confondre "ready", qui signifie que la préparation est achevée, et "complete", qui signale la fin d'une génération demandée par l'utilisateur.
+2. Écouter les commandes
+La dernière partie du fichier constitue le point d'entrée pour les messages reçus :
+self.addEventListener("message", async (e) => {
+  const { type, data } = e.data;
+
+
+  switch (type) {
+    case "check":
+      check();
+      break;
+
+
+    case "load":
+      load();
+      break;
+
+
+    case "generate":
+      stopping_criteria.reset();
+      generate(data);
+      break;
+
+
+    case "interrupt":
+      stopping_criteria.interrupt();
+      break;
+
+
+    case "reset":
+      past_key_values_cache = null;
+      stopping_criteria.reset();
+      break;
+  }
+});
+Ce switch distingue cinq commandes.
+"check" appelle la fonction de vérification de WebGPU.
+"load" déclenche le chargement et la préparation du modèle.
+"generate" réinitialise les critères d'interruption puis lance une génération à partir des données reçues.
+"interrupt" demande l'interruption de la génération en cours.
+"reset" efface le cache de génération et réinitialise les critères d'interruption.
+Remarquez que generate(data) et load() sont appelées sans await dans ce gestionnaire. Les fonctions asynchrones commencent leur exécution, mais le gestionnaire n'attend pas leur résultat avant de terminer ce passage dans le switch. Leurs propres opérations await continuent ensuite de manière asynchrone.
+3. Les commandes et les statuts ne sont pas la même chose
+Il faut distinguer le message reçu par le Worker de celui qu'il renvoie.
+Commande reçue
+	Fonctionnement
+	type: "check"
+	Vérifier WebGPU
+	type: "load"
+	Charger et préparer le modèle
+	type: "generate"
+	Générer du texte
+	type: "interrupt"
+	Demander l'interruption
+	type: "reset"
+	Effacer le cache et réinitialiser l'interruption
+	Le Worker transmet pour sa part différents statuts : "loading", "ready", "start", "update", "complete" ou "error".
+Le statut "error" n'est toutefois envoyé explicitement dans le code présenté que par la fonction check(). Le fichier ne contient pas de gestion globale des exceptions autour de load() et generate(). Il ne faut donc pas supposer que toutes les erreurs seront automatiquement converties en messages "error".
+
+
+4. Les quatre idées à retenir
+1. Le Worker sépare les contextes d'exécution. Il permet de déporter le traitement sans donner au Worker un accès direct aux éléments HTML.
+2. Transformers.js fournit les outils du modèle. Le tokenizer prépare les entrées et le modèle génère les tokens.
+3. postMessage() assure la communication. La page envoie des commandes ; le Worker renvoie des statuts, du texte et des résultats.
+4. WebGPU et le Worker ont des rôles différents. Le Worker contribue à la réactivité de l'interface ; WebGPU permet l'exécution de certains calculs sur le processeur graphique.
+Le point essentiel est que worker.js ne contient pas toute l'application. Il constitue la partie chargée du modèle et du traitement en arrière-plan. Le JavaScript principal reste responsable de l'interface et de l'affichage des résultats.
+Deux points à vérifier dans l'application complète :
+   * Le JavaScript principal doit envoyer les commandes et interpréter les statuts réellement utilisés par le Worker (status, et non les exemples antérieurs en type).
+   * La génération utilise max_new_tokens: 16384, une limite très élevée qui peut entraîner des temps de calcul et une consommation mémoire importants. Pour un exercice pédagogique, une limite plus faible serait généralement plus adaptée.
+
+
+
+
+
+
+
+
+________________
+[1] On appelle postMessage() sur l'objet worker : on envoie donc un message au worker.
+[2] Est-ce que cela choisit la carte graphique NVIDIA ?
+Pas nécessairement. Le navigateur choisit un adaptateur approprié selon les ressources disponibles, ses règles et ses préférences. Mon ordinateur possède par exemple une NVIDIA RTX 500 et un GPU Intel, mais cet appel ne garantit pas à lui seul lequel sera utilisé.
+[3] Il n'est pas nécessaire de créer un objet avec new TextGenerationPipeline().

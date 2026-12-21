@@ -1,0 +1,14 @@
+# Webworker
+2026-12-07 (maj 2026-12-08) https://dupontl3.blogspot.com/2026/12/webworker.html
+
+Mise en place de l'application
+
+WebWorker
+
+Comprendre les workers !
+
+WebWorker 2
+
+LINKS:
+https://docs.google.com/document/d/1GtKsqyU5wHzsoiWktxoDgjGsjxNngzS1UBZUI7pALhQ/edit?usp=sharing
+https://docs.google.com/document/d/12jbygswYloJ_erOPVx79komhJHjoaDa3wER8cDCeW9I/edit?usp=sharing

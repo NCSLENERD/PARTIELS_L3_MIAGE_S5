@@ -1,0 +1,53 @@
+# Django projet
+2026-09-05 ['https://dupontl3.blogspot.com/2026/09/cest-partie.html']
+
+
+
+Rappels : 
+SQLite3
+    Let's start ! 
+Python : Learn by yourself
+    Let's start !
+
+Django : lien
+
+Django model/ shell
+Let's start !
+
+Projet Airport : lien
+
+Projets : Django
+
+0° Blog
+
+1°🛩️Airport
+
+Objectif : intégrations des passagers aux vols.
+
+------------------- no time left ! 
+
+II partie
+
+3° SPA
+
+
+
+LINKS:
+https://docs.google.com/document/d/1MXC7bDsxGFdxAWbndksb9RsAQbbbLX9Cd6TD5v7e2Ss/edit?usp=sharing
+https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/resources/lecture-8-object-oriented-programming/
+https://docs.google.com/document/d/1jcBXmyosDARzlpyF70K_LPhDxKz5CmKl6aMSjNE5IZc/edit?usp=sharing
+https://docs.google.com/document/d/1Ep1eOhzgF-Bc3pRwcemHLyDdeAjcMhzwbK-sNJJa1OU/edit?usp=sharing
+https://docs.google.com/document/d/1WlWpuQtcHpVhuEWwUfILoBV_1AkIhHi431glPlld3H4/edit?usp=sharing
+https://docs.google.com/document/d/1MjkmuPFv3WLPS7hAGAGl04s_u46u2Jh4nFffUpypqDM/edit?usp=sharing
+https://dupontl3alt.blogspot.com/2025/01/projet-django.html
+https://docs.google.com/document/d/19hC8CQKDuu8mSDKk8ORvZMrhQZ1Fw0-sqPrf1XgJFcc/edit?usp=sharing
+https://blogger.googleusercontent.com/img/a/AVvXsEiEDqxrm3JHzAE4hLzGbf3VHjjwTAcJXtLBzGdlO0KLzhdfbFOtStCA6AczCvSKCgZVF04Po6pKRyIBXntutJDK_S5M7HAKampufl8qw8kjHUQvXr6XQGXGsyd43iGM33f-5hdYkotF6PFSnk8PnPl20KS81jkAi1lfshDMTZIlbaEjtcBkz_r_DBpy_caO
+https://blogger.googleusercontent.com/img/a/AVvXsEiEDqxrm3JHzAE4hLzGbf3VHjjwTAcJXtLBzGdlO0KLzhdfbFOtStCA6AczCvSKCgZVF04Po6pKRyIBXntutJDK_S5M7HAKampufl8qw8kjHUQvXr6XQGXGsyd43iGM33f-5hdYkotF6PFSnk8PnPl20KS81jkAi1lfshDMTZIlbaEjtcBkz_r_DBpy_caO=w200-h109
+https://lh7-rt.googleusercontent.com/docsz/AD_4nXcBEBDJd08-h8bEgdywwsUsDQMNHprLG6_o_4BypaUrWmW8QzjTzVwMdo687xFyMmLQYHKLME_tiVuUzUXF0dUqsUHos8bs9PD1lySi1eCIOM-zuZcvRithzGTnxYpvgL6XspCV?key=b0UxPCymJI6ivODQn0cqfVQV
+https://docs.google.com/document/d/1j2p0_wsxMMrRM_8Fno7zmDyr7FBCzLttLVlFWxEsphY/edit?usp=sharing
+https://docs.google.com/document/d/1RUmRkKz8mANE4BbhpJF7PxQyfptyKsYBG_x0EZpHgGE/edit?usp=sharing
+https://docs.google.com/document/d/1RUmRkKz8mANE4BbhpJF7PxQyfptyKsYBG_x0EZpHgGE/edit?usp=sharing
+https://blogger.googleusercontent.com/img/a/AVvXsEik7Xsky2BGax7YQocFKiMt1dFZ_Cn_Bg0ZN3fO4vTFcSOwNwkiwBlCI127eKS_g5UUjTZjK9cSCqgJWW0AdlzymVbATmeUAHBEK7mjujLIH6XhN5m3NdasoY3dgESFHQkIWKH2M_n604gOzoep-cKUbd_5smVgmBUXXn4RVFIYhLxl-G_XIQJghPVh0s_H
+https://blogger.googleusercontent.com/img/a/AVvXsEik7Xsky2BGax7YQocFKiMt1dFZ_Cn_Bg0ZN3fO4vTFcSOwNwkiwBlCI127eKS_g5UUjTZjK9cSCqgJWW0AdlzymVbATmeUAHBEK7mjujLIH6XhN5m3NdasoY3dgESFHQkIWKH2M_n604gOzoep-cKUbd_5smVgmBUXXn4RVFIYhLxl-G_XIQJghPVh0s_H
+https://docs.google.com/document/d/1jN57Mtt3cLaTl2dKwvcc6HrC5X9RziSAQ5J8vS61SBY/edit?usp=sharing
+https://lh7-rt.googleusercontent.com/docsz/AD_4nXdQz4O0Zd9oCc02NkaBDMCQCxVTQqGrh6iGFSEuRxIyGj1FzPcAjQ2FSGvtGA37rcbNHm66ibbxhWZyqY6Tx7AGxu8BW8GM0nKMz9LYGs-2FLKTJQljM9ZcMvaXiUcXQZdCDvP5?key=dpNZ77h2WmQ8g4JpdE67dHbw

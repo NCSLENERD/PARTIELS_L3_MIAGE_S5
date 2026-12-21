@@ -1,0 +1,116 @@
+﻿API Django                                                                                                     P-7 p.
+1. Pour aller plus loin : mieux modéliser les ingrédients
+Notre modèle actuel stocke les ingrédients dans une liste JSON :
+1. class Pizza(models.Model):
+2.     name = models.CharField(max_length=50, unique=True)
+3.     ingredients = models.JSONField()
+Cette solution est pratique pour une démonstration. Elle devient toutefois limitée lorsque les ingrédients doivent être gérés comme des données à part entière.
+Nous pourrions vouloir conserver, pour chaque ingrédient :
+* son prix ;
+* ses calories ;
+* ses allergènes ;
+* sa catégorie ;
+* les pizzas dans lesquelles il est utilisé.
+Nous pourrions alors créer un modèle Ingredient et relier les pizzas aux ingrédients avec une relation ManyToManyField.
+Cette modélisation permettrait d'utiliser plus efficacement l'ORM Django, les relations de la base de données, l'interface d'administration et les serializers.
+Il s'agit d'une évolution du modèle de données, et non d'une obligation pour construire notre première API.
+________________
+
+
+2. Comparer APIView et ModelViewSet
+Django REST Framework propose plusieurs manières de construire une API.
+Dans ce cours, nous avons utilisé APIView. Cette approche permet de voir explicitement les étapes principales :
+1. recevoir une requête ;
+2. récupérer les données ;
+3. les sérialiser ;
+4. renvoyer une réponse.
+Par exemple :
+1. class PizzaListApi(APIView):
+2.     def get(self, request):
+3.         pizzas = Pizza.objects.all()
+4.         serializer = PizzaSerializer(pizzas, many=True)
+5.         return Response(serializer.data)
+Une autre possibilité est ModelViewSet. Cette classe regroupe des comportements courants pour consulter, créer, modifier et supprimer des ressources. Elle est souvent associée à un routeur DRF qui génère les routes.
+ModelViewSet permet donc de réduire la quantité de code nécessaire pour une API CRUD, mais masque une partie des étapes que nous avons écrites explicitement.
+Pour un premier cours, nous privilégions APIView afin de comprendre le traitement d'une requête. Les viewsets pourront être abordés lorsque ces mécanismes seront acquis.
+________________
+
+
+3. Exercice de synthèse
+Vous disposez maintenant d'une API Django en lecture seule et d'un client JavaScript.
+Partie A — Comprendre l'API
+1. Quel est le rôle du modèle Pizza ?
+2. Pourquoi avons-nous créé PizzaSerializer ?
+3. Quel est le rôle de PizzaListApi ?
+4. À quoi sert PizzaListApi.as_view() ?
+5. Quelle différence existe-t-il entre /api/pizzas/ et /api/pizzas/queen/ ?
+6. Pourquoi l'API renvoie-t-elle du JSON ?
+Partie B — Modifier le client
+1. Ajoutez un paragraphe qui indique le nombre total de pizzas.
+2. Affichez le nom et le nombre d'ingrédients de chaque pizza.
+3. Ajoutez un bouton permettant de consulter les détails d'une pizza.
+4. Affichez un message si la requête échoue.
+5. Utilisez textContent et createElement() pour construire les éléments HTML.
+Partie C — Étendre l'API
+1. Créez un endpoint permettant de filtrer les pizzas par ingrédient.
+2. Ajoutez un paramètre de requête permettant de choisir entre and et or.
+3. Testez vos endpoints directement dans le navigateur.
+4. Testez ensuite les mêmes endpoints depuis JavaScript.
+Partie D — Réflexion
+Expliquez pourquoi le navigateur ne doit pas accéder directement à la base de données.
+Expliquez également la différence entre une erreur HTTP 404 et un problème CORS.
+________________
+
+
+4. Récapitulatif
+Une API web permet à un client de communiquer avec un serveur au moyen de requêtes HTTP.
+Dans notre application :
+* Django stocke et récupère les pizzas ;
+* le modèle définit la structure des données ;
+* le serializer prépare leur représentation ;
+* la vue traite les requêtes ;
+* les URL permettent d'accéder aux endpoints ;
+* JSON représente les données échangées ;
+* fetch() permet à JavaScript d'interroger l'API ;
+* response.json() transforme le JSON reçu en données JavaScript ;
+* createElement() et textContent permettent de construire un affichage HTML ;
+* CORS intervient lorsque le navigateur doit contrôler l'accès d'un script à une réponse provenant d'une autre origine.
+Nous avons construit une API en lecture seule. Une étape suivante consistera à ajouter les opérations de création, de modification et de suppression.
+________________
+
+
+5. Glossaire
+API — Application Programming Interface
+Interface qui permet à un programme d'utiliser les données ou les fonctionnalités d'un autre programme.
+Client
+Programme qui envoie une requête à un serveur : navigateur, application mobile ou script JavaScript.
+Serveur
+Programme qui reçoit des requêtes, exécute un traitement et renvoie des réponses.
+HTTP — HyperText Transfer Protocol
+Protocole utilisé pour les échanges entre les clients et les serveurs web.
+URL — Uniform Resource Locator
+Adresse qui permet d'identifier une ressource ou un point d'accès.
+Endpoint
+Point d'accès précis d'une API, associé à une URL et à un comportement.
+REST
+Style d'architecture pour organiser des API web autour de ressources et de méthodes HTTP.
+JSON — JavaScript Object Notation
+Format d'échange de données utilisé par de nombreuses API.
+Serializer
+Composant de Django REST Framework qui convertit des objets et des données en représentations adaptées à l'API et qui peut aussi participer à la validation des données reçues.
+fetch()
+Fonction JavaScript qui permet d'effectuer une requête réseau, notamment vers une API.
+CORS — Cross-Origin Resource Sharing
+Mécanisme qui permet au serveur d'indiquer quelles origines sont autorisées à accéder aux réponses depuis un navigateur.
+CRUD — Create, Read, Update, Delete
+Les quatre opérations fondamentales de gestion d'une ressource :
+* Create : créer, généralement avec POST ;
+* Read : lire, généralement avec GET ;
+* Update : modifier, généralement avec PUT ou PATCH ;
+* Delete : supprimer, généralement avec DELETE.
+XSS — Cross-Site Scripting
+Famille de vulnérabilités dans lesquelles du contenu contrôlé par un utilisateur ou une source non fiable peut être interprété comme du code actif dans une page web.
+Pour limiter ce risque lors de l'affichage de texte, textContent est généralement préférable à innerHTML.
+
+
+Suite → API Django : multi modèle

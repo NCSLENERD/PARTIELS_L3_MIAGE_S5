@@ -1,0 +1,150 @@
+﻿fiche mémo : many-to-many p.
+cours : Django : exemple Modèle
+
+
+Django ORM — Relation many-to-many
+ORM en action : foreignkey 
+  
+
+1. Modèles
+Une 🍕pizza possède plusieurs ingrédients, et un même 🍅ingrédient peut être utilisé dans plusieurs pizzas ▻ c’est une relation plusieurs-à-plusieurs.
+
+
+1. class Ingredient(models.Model):
+2.     name = models.CharField(max_length=100)
+3.     price = models.DecimalField(
+4.         max_digits=6,
+5.         decimal_places=2
+6.     )
+7. 8.     def __str__(self):
+9.         return self.name
+10. 11. 12. class Pizza(models.Model):
+13.     name = models.CharField(max_length=100)
+14.     ingredients = models.ManyToManyField(
+15.         Ingredient,
+16.         related_name="pizzas",
+17.         related_query_name="pizza"
+18.     )
+19. 20.     def __str__(self):
+21.         return self.name
+
+
+Création des 🍅,🧀 et des 🍕
+Dans le shell[1], nous devons créer en priorité les ingrédients (tomate, fromage, jambon) puis les pizzas
+from myapp.models import Ingredient, Pizza
+
+
+tomate = Ingredient.objects.create(name="Tomate", price=1.50)
+mozzarella = Ingredient.objects.create(name="Mozzarella", price=2.00)
+jambon = Ingredient.objects.create(name="Jambon", price=2.50)
+
+
+pizza = Pizza.objects.create(name="Margherita")
+pizza.ingredients.add(tomate, mozzarella)
+1.1 Le problème ?
+Dans le modèle Pizza, nous avons déclaré la relation : 
+ingredients = models.ManyToManyField(Ingredient)
+Nous pouvons donc facilement obtenir les ingrédients 🍅,🧀, d'une 🍕pizza :
+1. pizza = Pizza.objects.get(name="Margherita")
+2. pizza.ingredients.all()
+  
+
+Mais comment obtenir les pizzas qui utilisent un ingrédient donné ?
+Par exemple : 
+comment retrouver toutes les 🍕pizzas contenant de la🍅tomate ?
+
+
+🚀Nous n'avons déclaré aucun attribut pizzas dans le modèle Ingredient !
+1.2. La solution proposée par Django
+
+
+🛟Django crée automatiquement une relation inverse. 
+
+
+Avec related_name="pizzas", nous pouvons écrire :
+1. ingredient = Ingredient.objects.get(name="Tomate")
+2. ingredient.pizzas.all()
+Django retrouve ainsi toutes les pizzas associées à cet ingrédient.
+  
+
+1.3. Pourquoi est-ce utile ?
+Sans cette relation inverse, nous pourrions toujours rechercher les pizzas avec un filtre sur Pizza, mais nous ne pourrions pas utiliser directement ingredient.pizzas.all().
+
+
+* pizza.ingredients.all() : obtenir les ingrédients d'une pizza. 
+* ingredient.pizzas.all() : obtenir les pizzas utilisant un ingrédient. 🥇
+related_name="pizzas" : donne un nom à l'accès inverse depuis Ingredient.
+
+
+🥷🏼Django connaît la relation dans les deux sens, même si nous ne l'avons déclarée qu'une seule fois dans le modèle Pizza.Bilan
+  
+
+
+
+Code
+On suppose que les modèles sont définis ainsi :
+class Ingredient(models.Model):
+    name = models.CharField(max_length=100)
+    price = models.DecimalField(
+        max_digits=6,
+        decimal_places=2
+    )
+    def __str__(self):
+        return self.name
+class Pizza(models.Model):
+    name = models.CharField(max_length=100)
+    ingredients = models.ManyToManyField(
+        Ingredient,
+        related_name="pizzas"
+    )    
+def __str__(self):
+    return self.name
+1. Requêtes simples
+1.1. Obtenir toutes les pizzas
+🚀Pizza.objects.all()
+1.2. Rechercher une pizza par son nom
+🚀Pizza.objects.get(name="Reine")
+1.3. Rechercher les ingrédients le prix dépasse 2€
+🚀Ingredient.objects.filter(price__gt=2)
+1.4. Rechercher les ingrédients dont le nom commence par « Tom »
+🚀Ingredient.objects.filter(name__startswith="Tom")
+2. Parcourir la relation ManyToMany
+2.1. Obtenir tous les ingrédients d'une pizza
+🚀
+1. pizza = Pizza.objects.get(name="Reine")
+2. pizza.ingredients.all()
+2.2. Obtenir toutes les pizzas qui utilisent la tomate
+🚀
+1. ingredient = Ingredient.objects.get(name="Tomate")
+2. ingredient.pizzas.all()
+
+
+C'est la relation inverse rendue accessible par related_name="pizzas".
+3. Filtrer à travers la relation
+3.1. Trouver les pizzas contenant de la tomate
+🚀Pizza.objects.filter(    ingredients__name="Tomate")
+3.2. Trouver les pizzas contenant un ingrédient coûtant plus de 2 €
+🚀Pizza.objects.filter(ingredients__price__gt=2)
+3.3. Trouver les ingrédients utilisés dans une pizza appelée « Reine »
+🚀Ingredient.objects.filter(    pizzas__name="Reine")
+
+
+Remarquez que pizzas correspond ici au related_name.
+3.4. Trouver les pizzas contenant au moins un ingrédient dont le prix dépasse 2 €
+🚀Pizza.objects.filter(ingredients__price__gt=2).distinct()
+distinct() évite les doublons éventuels si plusieurs ingrédients d'une même pizza satisfont le critère.
+4. Combiner plusieurs conditions
+4.1. Trouver les pizzas contenant de la tomate et du jambon
+🚀Pizza.objects.filter( ingredients__name="Tomate").filter(    ingredients__name="Jambon")
+
+
+Les deux filtres successifs imposent que la pizza contienne les deux ingrédients, même si Django effectue les jointures nécessaires pour chaque condition.
+4.2. Trouver les pizzas contenant de la tomate ou du jambon
+🚀Pizza.objects.filter(ingredients__name__in=["Tomate", "Jambon"]).distinct()
+
+
+Ici, une pizza est retenue si elle contient au moins l'un des deux ingrédients.
+
+
+________________
+[1] Dans le shell Django (py manage.py shell)

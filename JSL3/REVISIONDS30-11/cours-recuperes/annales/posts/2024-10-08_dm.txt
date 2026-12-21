@@ -1,0 +1,16 @@
+# DS
+2024-10-08 (maj 2024-10-15) https://dupontl3.blogspot.com/2024/10/dm.html
+
+Projets
+Ecrire un simulateur de calcul des taux ! 
+
+Ecrire un simulateur pour afficher les échéances
+
+Code en action
+https://docs.google.com/document/d/10CCXtmtOswCXgzqEgb7Kzp2PSd8loyhh-HbEWhaUFYY/edit?usp=sharing
+
+🪛Proposez des améliorations ! (pas de graphisme et MVC).
+
+LINKS:
+https://lh7-rt.googleusercontent.com/docsz/AD_4nXfhnATB6UKvC3FA9q6AfGbMS6drcSKrT6-K70UiLNvuqOYGbTPHWq8eSY9PKwWmxZ3XaZLps9k0ILfeB9ru00y1e_bNR_2X0ve8FIow2VQTpuv9FrYaEwWW7ApCWRiB7cG0BPvmXlAi2GSKhOe0HVd6ubjN?key=xKYHGqiMIejqw7TAZ4nLFQ
+https://docs.google.com/document/d/10CCXtmtOswCXgzqEgb7Kzp2PSd8loyhh-HbEWhaUFYY/edit?usp=sharing

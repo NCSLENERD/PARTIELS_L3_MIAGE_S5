@@ -1,0 +1,15 @@
+# IA Claude  : HTML
+2026-11-27 ['https://dupontl3.blogspot.com/2026/11/ia-claude-html.html']
+
+
+https://thariqs.github.io/html-effectiveness/
+
+Thariq Shihipar, ingénieur chez Anthropic dans l’équipe Claude Code, expérimente le remplacement du Markdown par le HTML pour améliorer la planification et le développement. Il montre comment créer des plans interactifs, des interfaces temporaires et des systèmes de conception évolutifs.
+
+ 
+
+
+
+LINKS:
+https://thariqs.github.io/html-effectiveness/
+https://www.youtube.com/embed/Qrpm7E80wQ0?si=lWTNaWABuCoYxUO8

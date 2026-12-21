@@ -1,0 +1,36 @@
+# Formulaire → Form → ModelForm → Generic Views
+2026-10-03 ['https://dupontl3.blogspot.com/2026/10/formulaire-form-modelform-generic-views.html']
+
+
+ 
+
+Formulaire HTML manuel
+On construit un formulaire HTML à la main et on traite les données soi-même dans la vue.
+Django → vers generic : etape 1
+Travail :  CRUD
+
+Form (forms.Form)
+On remplace le formulaire HTML manuel par une classe Form qui gère la validation et la récupération des données.
+Django → vers generic : etape 2 (Form)
+
+ModelForm (forms.ModelForm)
+On utilise un ModelForm pour générer automatiquement le formulaire à partir du modèle et créer l’objet en base via form.save().
+Django → vers generic : etape 3 (ModelForm)
+Travail :  CRUD
+
+Generic Views (ListView / CreateView)
+On remplace les vues manuelles par des vues génériques qui automatisent entièrement le CRUD (liste, création, modification, suppression).
+Django → vers generic : etape 4 (generic View)
+
+https://github.com/dupontdenis/Generic-CRUD.git
+
+
+
+LINKS:
+https://docs.google.com/document/d/1auQPCrrJhtZl-z2xOmNAI0fgOpRLX7Qlg2hHYdvUM8Y/edit?usp=sharing
+https://docs.google.com/document/d/1g_OVfHS2sZqt0qQXIZ02696TyOdEDa1zvvH9A-W8_jg/edit?usp=sharing
+https://docs.google.com/document/d/1Yt2QcBJug4rG08rMBHBYbYXwIIq6e2e5RW3wa3EDvJg/edit?usp=sharing
+https://docs.google.com/document/d/1NrjO1VnmuGLdXwp3X-ybowUyEfLXQeN89DRC3lkNyF0/edit?usp=sharing
+https://docs.google.com/document/d/1kOr9Pfr5g-4j-BJXdtZr56-z9Frjzyc20yeJiD9DWbs/edit?usp=sharing
+https://docs.google.com/document/d/1r2ERLymuSyavoYXHQ-UoBxx-ZDe_pWXGMD1V03hc5d0/edit?usp=sharing
+https://github.com/dupontdenis/Generic-CRUD.git

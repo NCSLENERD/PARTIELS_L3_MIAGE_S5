@@ -1,0 +1,34 @@
+# IA : let's start
+2026-12-03 (maj 2026-12-03) https://dupontl3.blogspot.com/2026/12/ia-lest-start.html
+
+Lancez vous : Let's start IA
+https://github.com/dupontdenis/transformer.js.git
+
+Il faudra verifier les performance de NVIDIA de votre machine !
+Pour ouvrir le Gestionnaire des tâches sous Windows : appuyez sur Ctrl + Maj + Échap (Ctrl + Shift + Esc).
+
+Dans la bare de chrome : chrome://gpu/ ! 
+
+Ajoutez Chrome à GPU
+
+Appuyez sur les touches Windows + I pour ouvrir les Paramètres.
+
+Dans la zone de recherche en haut, tapez paramètres graphiques.
+
+Cliquez sur Paramètres graphiques ou Graphiques, si cette option apparaît.
+
+Ajoutez Chrome. Son exécutable se trouve généralement ici :
+
+C:\Program Files\Google\Chrome\Application\chrome.exe
+
+Une fois Chrome ajouté, cliquez sur Options.
+
+Sélectionnez Performances élevées (NVIDIA RTX 500), puis cliquez sur Enregistrer.
+
+Fermez complètement Chrome et relancez-le.
+
+Lancez un algo (complexe) ça fume !
+
+LINKS:
+https://docs.google.com/document/d/1KOf1m55zdRSHhVepBoqQwCC2CdvWpxXDJp3dc2kdeHs/edit?usp=sharing
+https://github.com/dupontdenis/transformer.js.git

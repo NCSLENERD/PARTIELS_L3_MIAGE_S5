@@ -1,0 +1,160 @@
+﻿const films = [
+  { titre: "Inception", genre: "SF", note: 9, annee: 2010 },
+  { titre: "Titanic", genre: "Romance", note: 8, annee: 1997 },
+  { titre: "The Godfather", genre: "Crime", note: 10, annee: 1972 },
+  { titre: "Pulp Fiction", genre: "Crime", note: 9, annee: 1994 },
+  { titre: "Goodfellas", genre: "Crime", note: 8, annee: 1990 },
+  { titre: "The Shawshank Redemption", genre: "Drame", note: 10, annee: 1994 },
+  { titre: "The Dark Knight", genre: "Action", note: 9, annee: 2008 },
+  { titre: "Interstellar", genre: "SF", note: 10, annee: 2014 },
+  { titre: "Amélie", genre: "Comédie", note: 7, annee: 2001 },
+  { titre: "Avatar", genre: "SF", note: 7, annee: 2009 },
+];
+
+
+10 pts : Trouvez la décennie la mieux notée ! 
+La décennie avec la note totale la plus élevée est 1990 avec un total de 35.
+
+
+🚀Github : https://github.com/dupontdenis/groupBy.git
+________________
+Réflexions
+Si j'arrive à trouver un tableau comme cela : c'est gagné (enfin presque)
+  
+________________
+
+👩🏼‍🎓Echauffements
+rappels
+1. const obj = { 1990: ["film1", "film2"], 2000: ["film3", "film4"] };
+2. 3. console.log(Object.entries(obj)); 
+Nous avons un tableau de tableaux ! 
+
+
+objet
+	Object.entries(object)
+	{ 
+1990: ["film1", "film2"], 
+2000: ["film3", "film4"]
+};
+	[
+ [ '1990', [ 'film1', 'film2' ] ],
+[ '2000', [ 'film3', 'film4' ] ]
+]
+	
+
+🪛 Affichez les décennies des films
+1. for (const film of films) {
+2.   console.log(`${film.annee / 10} , ${Math.floor(film.annee / 10)} , decade = ${Math.floor(film.annee / 10) * 10}`);
+3. }
+
+
+🪛 Groupez les films par décennie avec Object.groupBy ! 
+1. const filmsBydecade = Object.groupBy(
+2.   films,
+3.   (film) => Math.floor(film.annee / 10) * 10,
+4. );
+5. console.log(filmsBydecade);
+
+
+Solutions
+🫤reduce
+1. const decadeScores = films.reduce((result, film) => {
+2.     const decade = Math.floor(film.annee / 10) * 10;
+3. 4.     if (!result[decade]) {
+5.         result[decade] = 0;
+6.     }
+7. 8.     result[decade] += film.note;
+9. 10.     return result;
+11. }, {});
+12. 13. const sortedDecades = Object.entries(decadeScores)
+14.     .map(([decade, total]) => ({
+15.         decade: Number(decade),
+16.         total
+17.     }))
+18.     .sort((a, b) => b.total - a.total);
+19. 20. const [first, second] = sortedDecades;
+
+
+Object.GroupBy
+1. const filmsByDecade = Object.groupBy(
+2.   films,
+3.   (film) => Math.floor(film.annee / 10) * 10,
+4. );
+5. 6. const decadeScores = Object.entries(filmsByDecade)
+7.   .map(([decade, films]) => ({
+8.     decade: Number(decade),
+9.     total: films.reduce((sum, film) => sum + film.note, 0),
+10.   }))
+11.   .sort((a, b) => b.total - a.total);
+12. 13. const [first, second] = decadeScores;
+Map.groupBy
+1. const filmsByDecade = Map.groupBy(
+2.     films,
+3.     film => Math.floor(film.annee / 10) * 10
+4. );
+5. 6. const decadeScores = [...filmsByDecade.entries()]
+7.     .map(([decade, films]) => ({
+8.         decade,
+9.         total: films.reduce((sum, film) => sum + film.note, 0)
+10.     }))
+11.     .sort((a, b) => b.total - a.total);
+12. 13. const [first, second] = decadeScores;
+
+
+🛫On décolle ! Object.groupBy() → new Map()
+L'idée est d'obtenir 
+Map {
+    "1990" → { decade: "1990", totalNotes: 27 },
+    "2010" → { decade: "2010", totalNotes: 26 },
+    "1970" → { decade: "1970", totalNotes: 10 },
+    ...
+}
+et d'utiliser  [...Map.values()] 
+{ decade: "1990", totalNotes: 27 }
+{ decade: "2010", totalNotes: 26 }
+
+
+
+
+1. const filmsByDecade = Object.groupBy(
+2.     films,
+3.     film => Math.floor(film.annee / 10) * 10
+4. );
+5. 6. const decadeStatsMap = new Map(
+7.     Object.entries(filmsByDecade).map(([decade, films]) => {
+8.         const totalNotes = films.reduce(
+9.             (sum, film) => sum + film.note,
+10.             0
+11.         );
+12. 13.         return [decade, { decade, totalNotes }];
+14.     })
+15. );
+16. const [first, second] = [...decadeStatsMap.values()]
+17.     .sort((a, b) => b.totalNotes - a.totalNotes);
+18. 19. console.log(first);
+20. console.log(second);
+
+
+Lig.6 : Nous allons construire une Map (il nous faut des tableaux [clef, valeur])
+Lig. 7 : Nous transformons le tableau
+Lig. 8 : Nous calculons ici une valeur ou autre chose
+Lig.13 : Nous construisons une entrée de Map utilisée pour la construction de la Map lig.6. Nous retournons un tableau avec [clef, valeur] du type "1990" → { decade: "1990", totalNotes: 27 }
+Lig. 16 : Après avoir construit la Map, values() est particulièrement adapté, car les informations dont on a besoin (decade et totalNotes) sont déjà dans la valeur. C'est justement ce qui rend votre solution avec new Map(...) assez élégante.
+
+
+Bilan
+Solution
+	À garder ?
+	Intérêt
+	Object.groupBy()
+	✅
+	Solution de référence
+	Object.groupBy() → new Map()
+	⭐⭐⭐
+	Solution la plus riche
+	Map.groupBy()
+	✅
+	Comparaison Map/Object
+	reduce() seul
+	❌
+	bof

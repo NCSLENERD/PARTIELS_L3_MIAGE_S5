@@ -1,0 +1,302 @@
+﻿TD 1 : Flight Django p.
+Site de réservation de vols.
+✈️Document 1 — Mise en place et modèle simple
+
+
+✈️Document 1 — Mise en place et modèle simple
+Créer le projet airline, l'application flights, un modèle Flight avec trois champs, puis découvrir les migrations, le shell Django et les premières requêtes ORM.
+🚀Objectif : comprendre le lien entre modèle, table et objets.
+
+
+🛬Document 2 — Première relation avec ForeignKey
+Créer un nouveau projet, introduire Airport, relier Flight à deux aéroports et étudier les relations dans les deux sens, avec departures, arrivals et les filtres ORM.
+🚀Objectif : comprendre les clés étrangères et la navigation entre modèles.
+TD 2 : Flight Django  
+
+
+🧑🏼‍✈️Document 3 — Relations ManyToManyField
+Créer un nouveau projet pour introduire les passagers et les vols, puis représenter le fait qu'un passager peut prendre plusieurs vols et qu'un vol peut accueillir plusieurs passagers.
+🚀Objectif : comprendre les relations plusieurs-à-plusieurs et leurs requêtes ORM.
+ TD 3 : Django
+________________
+Django : créer une première application web
+Modèles simples, ORM, vues et templates
+
+
+Objectifs
+Nous allons créer une première application web avec Django : un site qui affiche une liste de vols.
+Nous allons découvrir :
+* la création d'un projet Django et d'une application ;
+* la définition d'un modèle et la création des tables ;
+* l'utilisation de Django Admin pour gérer les données ;
+* la récupération des données avec l'ORM ;
+* l'affichage des données dans une page HTML à l'aide d'une vue et d'un template.
+La page destinée aux visiteurs sera en lecture seule. Nous n'allons pas programmer de formulaires permettant de créer, modifier ou supprimer des vols : ces opérations seront effectuées dans Django Admin.
+
+
+1. Créer le projet Django
+Créez un nouveau dossier de travail et ouvrez-le dans Visual Studio Code. Ouvrez ensuite un terminal dans ce dossier.
+🪛Créez et activez un environnement virtuel :
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+  
+
+🪛Installez Django :
+py -m pip install Django
+  
+
+🪛Créez le projet :
+django-admin startproject airline_simple .
+💥Attention : le point final signifie que Django crée le projet dans le dossier courant.
+  
+
+🪛Créez ensuite l'application flights :
+py manage.py startapp flights
+  
+
+Nous allons utiliser cette application pour gérer les vols.
+2. Déclarer l'application
+Ouvrez le fichier   airline_simple/settings.py.
+🪛Ajoutez flights.apps.FlightsConfig à la liste INSTALLED_APPS :
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'flights.apps.FlightsConfig',
+]
+
+
+🚀Django connaît maintenant notre application.
+3. Définir le   modèle Flight
+Nous voulons enregistrer des vols. Pour chaque vol, nous conserverons trois informations :
+* la ville de départ ;
+* la ville d'arrivée ;
+* la durée du vol en minutes.
+Ouvrez   flights/models.py et écrivez :
+1. from django.db import models
+2. 3. class Flight(models.Model):
+4.     origin = models.CharField(max_length=64)
+5.     destination = models.CharField(max_length=64)
+6.     duration = models.IntegerField()
+7. 8.     def __str__(self):
+9.         return f"{self.origin} to {self.destination} ({self.duration} min)"
+
+
+🛟La classe Flight hérite de models.Model. Elle décrit les données que Django doit enregistrer dans la base.
+CharField permet de stocker une chaîne de caractères et IntegerField un nombre entier.
+Django ajoute automatiquement un champ id servant de clé primaire, puisque nous n'en avons pas déclaré nous-mêmes.
+La méthode __str__() fournit une représentation lisible d'un vol, notamment dans l'interface d'administration.
+4. Créer les tables de la base de données
+À partir du modèle, Django peut préparer les modifications nécessaires à la base de données.
+Exécutez :
+py manage.py makemigrations
+py manage.py migrate
+La première commande makemigrations génère un fichier de migration décrivant les modifications à effectuer.
+La seconde commande migrate applique les migrations et crée les tables correspondantes dans la base de données.
+🥷🏼Django utilise par défaut SQLite pour un nouveau projet.
+5. Gérer les vols avec Django Admin
+Nous allons utiliser l'interface d'administration pour créer et gérer les vols.
+Ouvrez   flights/admin.py et ajoutez :
+1. from django.contrib import admin
+2. from .models import Flight
+3. 4. admin.site.register(Flight)
+🚀Cette instruction rend le modèle Flight accessible dans Django Admin.
+
+
+🪛Créez un compte administrateur :
+py manage.py createsuperuser
+Répondez aux questions posées par Django.
+  
+
+🚀Lancez ensuite le serveur :
+py manage.py runserver
+Ouvrez l'adresse suivante dans votre navigateur :
+🌐http://127.0.0.1:8000/admin/
+Connectez-vous avec le compte que vous venez de créer.
+  
+
+🪛Vous pouvez maintenant ajouter plusieurs vols, par exemple :
+* New York – London, durée : 410 minutes ;
+* New York – Paris, durée : 440 minutes ;
+* Paris – Tokyo, durée : 720 minutes.
+✈️Les données sont enregistrées dans la base de données. Elles pourront être affichées par notre application.
+  
+
+6. Définir les   URL de l'application
+Nous souhaitons afficher la liste des vols à l'adresse :
+🌐http://127.0.0.1:8000/flights/
+Pour cela, nous allons définir les URL de l'application.
+Créez un fichier   flights/urls.py :
+1. from django.urls import path
+2. from . import views
+3. 4. app_name = "flights"
+5. 6. urlpatterns = [
+7.     path("", views.index, name="index"),
+8. ]
+  
+
+Cette configuration associe l'URL vide de l'application à la vue index. 
+🥷🏼Comme l'application sera incluse sous le préfixe flights/, cette vue sera accessible à l'adresse /flights/.
+
+
+Ouvrez ensuite   airline_simple/urls.py et complétez.
+  
+airline_simple/urls.py
+1. from django.contrib import admin
+2. from django.urls import include, path
+3. 4. urlpatterns = [
+5.     path("admin/", admin.site.urls),
+6.     path("flights/", include("flights.urls")),
+7. ]
+Nous avons défini deux ensembles d'URL :
+* /admin/ pour l'administration ;
+* /flights/ pour les pages de notre application.
+
+
+7. Créer la   vue qui récupère les vols
+Nous voulons récupérer tous les vols enregistrés et les transmettre à une page HTML. Ajoutez le code suivant au fichier de vues.
+  
+flights/views.py.
+1. from django.shortcuts import render
+2. from .models import Flight
+3. 4. 5. def index(request):
+6.     flights = Flight.objects.all().order_by("id")
+7. 8.     return render(request, "flights/index.html", {
+9.         "flights": flights
+10.     })
+🚀La vue réalise deux opérations.
+Flight.objects.all() récupère les vols enregistrés. order_by("id") demande à Django de les classer selon leur identifiant.
+La fonction render() utilise ensuite le template flights/index.html et lui transmet les données sous le nom flights.
+🥷🏼Nous utilisons ici l'ORM de Django : nous manipulons le modèle Flight et ses objets sans écrire directement de requête SQL.
+8. Créer les   templates HTML
+Dans l'application flights, créez les dossiers suivants :
+flights\📁templates\📁flights. C'est une convention à suivre que de créer cette hiérarchie de dossier.
+  
+
+🪛Nous allons créer un template général et un template spécifique à la liste des vols.
+🧑‍🎓La syntaxe des templates :
+* {% ... %} : une instruction à Django.
+* {{ ... }} : Django affiche une valeur.
+* {# ... #} : un commentaire qui ne sera pas affiché dans la page HTML.
+8.1. Le template général   layout.html
+Le template définit la structure générale de nos pages. Tout ce qui est commun à l'ensemble des pages du site est regroupé dans ce template. 
+ 
+Créez le fichier 
+  
+flights/templates/flights/layout.html :
+1. <!DOCTYPE html>
+2. <html lang="fr">
+3. <head>
+4.     <meta charset="UTF-8">
+5.     <meta name="viewport" content="width=device-width, initial-scale=1">
+6.     <title>{% block title %}Airline{% endblock %}</title>
+7. </head>
+8. <body>
+9.     <header>
+10.         <h1>Airline — réservation de vols</h1>
+11.         <nav>
+12.             <a href="{% url 'flights:index' %}">Liste des vols</a>
+13.         </nav>
+14.     </header>
+15. 16.     <main>
+17.         {% block body %}{% endblock %}
+18.     </main>
+19. </body>
+20. </html>
+
+
+Le bloc title permet de personnaliser le titre de la page, tandis que le bloc body accueillera son contenu.
+8.2. Le template  index.html
+Créez le fichier
+  
+flights/templates/flights/index.html :
+1. {% extends "flights/layout.html" %}
+2. 3. {% block title %}Liste des vols{% endblock %}
+4. 5. {% block body %}
+6. <h2>Liste des vols</h2>
+7. 8. <ul>
+9.     {% for flight in flights %}
+10.         <li>
+11.             {{ flight.origin }} → {{ flight.destination }}
+12.             ({{ flight.duration }} minutes)
+13.         </li>
+14.     {% empty %}
+15.         <li>Aucun vol disponible pour le moment.</li>
+16.     {% endfor %}
+17. </ul>
+18. {% endblock %}
+
+
+🛟Le template de django va utiliser les instructions :
+La balise {% extends %} indique que cette page reprend la structure de layout.html.
+La boucle {% for flight in flights %} parcourt les objets transmis par la vue. Django affiche les informations de chaque vol à l'aide des expressions {{ ... }}.
+Le bloc {% empty %} permet d'afficher un message si aucun vol n'est enregistré.
+
+
+9. Tester l'application
+Si le serveur[1] est toujours actif, ouvrez :
+✈️http://127.0.0.1:8000/flights/
+Les vols que vous avez créés dans Django Admin doivent apparaître sur la page.
+🪛Modifiez un vol dans l'administration, puis rechargez la page publique. Vous constaterez que les données affichées correspondent aux informations enregistrées dans la base.
+
+
+10. Résumé
+Nous avons construit une application web simple.
+*   models.py décrit les données.
+   * Les migrations permettent de créer les tables de la base.
+   * admin.py rend le modèle accessible dans Django Admin.
+   *   urls.py associe les URL aux vues.
+   *   views.py récupère les données et prépare le contexte.
+   *   Les templates définissent la présentation HTML.
+
+
+👑Nous avons séparé deux usages : Django Admin sert à gérer les données, tandis que les pages publiques servent à les consulter.
+
+
+Le git
+https://github.com/dupontdenis/airline-simple.git
+Suite
+TD 2 : Flight Django  
+Exercices supplémentaires
+      1. Ajoutez trois vols dans Django Admin et vérifiez leur affichage.
+      2. Modifiez la méthode __str__() pour obtenir une représentation différente d'un vol.
+      3. Modifiez index.html pour présenter les vols dans un tableau HTML plutôt que dans une liste.
+
+
+La partie 2  introduira Airport et les deux relations ForeignKey de Flight, en conservant cette approche : données gérées dans Django Admin et pages publiques en consultation uniquement.
+________________
+
+
+Solution code index.html
+      1. {% extends "flights/layout.html" %}
+      2.       3. {% block title %}Liste des vols{% endblock %}
+      4.       5. {% block content %}
+      6. <h1>Liste des vols</h1>
+      7.       8. <table class="table">
+      9.     <thead>
+      10.         <tr>
+      11.             <th>Départ</th>
+      12.             <th>Destination</th>
+      13.             <th>Durée (minutes)</th>
+      14.         </tr>
+      15.     </thead>
+      16.     <tbody>
+      17.         {% for flight in flights %}
+      18.         <tr>
+      19.             <td>{{ flight.origin }}</td>
+      20.             <td>{{ flight.destination }}</td>
+      21.             <td>{{ flight.duration }}</td>
+      22.         </tr>
+      23.         {% empty %}
+      24.         <tr>
+      25.             <td colspan="3">Aucun vol enregistré.</td>
+      26.         </tr>
+      27.         {% endfor %}
+      28.     </tbody>
+      29. </table>
+      30. {% endblock %}
+________________
+[1] py manage.py runserver

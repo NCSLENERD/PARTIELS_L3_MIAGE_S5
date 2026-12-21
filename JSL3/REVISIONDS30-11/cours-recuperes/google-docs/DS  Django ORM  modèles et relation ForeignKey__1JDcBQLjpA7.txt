@@ -1,0 +1,147 @@
+﻿DS — Django ORM : modèles et relation ForeignKey
+On souhaite gérer des auteurs et leurs livres. Chaque livre possède un seul auteur, mais un auteur peut écrire plusieurs livres.
+Question 1 — Définir le modèle Auteur (1 point)
+Compléter le code.
+class Auteur(models.--📚--):
+	Model
+	name = models.--📚--(max_length=100)
+	CharField
+	return self.--📚--
+	name
+	Question 2 — Définir la relation ForeignKey (1 point)
+Compléter le modèle Livre pour associer chaque livre à un auteur et permettre d'écrire auteur.livres.all().
+class Livre(models.Model):
+title = models.CharField(max_length=200)
+auteur = models.--📚--(
+--📚--,
+on_delete=models.--📚--,
+related_name="--📚--"
+)
+	ForeignKey
+	Auteur
+	CASCADE
+	livres
+	Question 3 — Créer un auteur et ses livres (1 point)
+Compléter le code pour créer l'auteur George Orwell et deux livres.
+auteur = Auteur.objects.--📚--(
+    name="George Orwell"
+)
+livre1 = Livre.objects.create(
+    title="1984",
+    auteur=--📚--
+)
+livre2 = Livre.objects.create(
+    title="La Ferme des animaux",
+    auteur=--📚--
+)
+	create
+	auteur
+	auteur
+	
+
+Partie 2 — Requêtes Django ORM (7 points)
+Question 4 — Obtenir tous les livres (1 point)
+livres = Livre.objects.--📚--()
+	all
+	
+
+Question 5 — Obtenir l'auteur d'un livre (1 point)
+livre = Livre.objects.get(title="1984")
+auteur = livre.--📚--
+	auteur
+	
+
+Question 6 — Utiliser la relation inverse (1 point)
+Obtenir tous les livres de George Orwell.
+
+
+auteur = Auteur.objects.get(name="George Orwell")
+
+
+livres = auteur.--📚--.--📚--()
+	livres
+	all
+	Réponses proposées : livres · all
+Question 7 — Filtrer à travers la relation (1 point)
+Obtenir tous les livres de George Orwell.
+
+
+livres = Livre.objects.filter(
+    auteur--📚--name="George Orwell"
+)
+	__
+	
+
+Question 8 — Filtrer par début de titre (1 point)
+Obtenir les livres dont le titre commence par "Harry "
+livres = Livre.objects.filter(
+    title--📚--="Harry"
+)
+	__startswith
+	
+
+Question 9 — Utiliser la relation inverse dans un filtre (1 point)
+Obtenir les auteurs qui ont écrit le livre "1984"
+auteurs = Auteur.objects.filter(
+    --📚--title="1984"
+)
+	livre__
+	
+
+Question 10 — Combiner plusieurs possibilités (1 point)
+Obtenir les livres écrits par George Orwell ou J. K. Rowling.
+livres = Livre.objects.filter(
+    auteur__name--📚--=[
+        "George Orwell",
+        "J. K. Rowling"
+    ]
+)
+	__in
+	________________
+________________
+
+
+
+
+Corrigé du DS
+Question 1
+class Auteur(models.Model):
+    name = models.CharField(max_length=100)
+
+
+    def __str__(self):
+        return self.name
+Question 2
+class Livre(models.Model):
+    title = models.CharField(max_length=200)
+    auteur = models.ForeignKey(
+        Auteur,
+        on_delete=models.CASCADE,
+        related_name="livres"
+    )
+Question 3
+auteur = Auteur.objects.create(name="George Orwell")
+
+
+livre1 = Livre.objects.create(title="1984", auteur=auteur)
+livre2 = Livre.objects.create(
+    title="La Ferme des animaux",
+    auteur=auteur
+)
+Question 4
+livres = Livre.objects.all()
+Question 5
+auteur = livre.auteur
+Question 6
+livres = auteur.livres.all()
+Question 7
+livres = Livre.objects.filter(auteur__name="George Orwell")
+Question 8
+livres = Livre.objects.filter(title__startswith="Harry")
+Question 9
+auteurs = Auteur.objects.filter(livre__title="1984")
+Question 10
+livres = Livre.objects.filter(
+    auteur__name__in=["George Orwell", "J. K. Rowling"]
+)
+

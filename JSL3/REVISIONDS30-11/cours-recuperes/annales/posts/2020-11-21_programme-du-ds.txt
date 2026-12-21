@@ -1,0 +1,24 @@
+# Programme du DS
+2020-11-21 (maj 2020-11-23) https://dupontl3.blogspot.com/2020/11/programme-du-ds.html
+
+this
+Qui est this ?
+
+Class
+Exemple
++ Dessin
+
+Map, .map, .reduce, .filter, some,evry
+Cours
+Exemple
+
+Grid
+Placement
+
+LINKS:
+https://dupontdistanciel.blogspot.com/2020/11/this.html
+https://dupontdistanciel.blogspot.com/2020/11/class-en-action.html
+https://youtu.be/X5FzH8tNF_A
+https://dupontdistanciel.blogspot.com/2020/11/array.html
+https://docs.google.com/document/d/160JiYbRIi51MqLKG_7jaeBU9dTXdvH6w8dZQAAQ43JY/edit?usp=sharing
+https://dupontdistanciel.blogspot.com/2020/11/images.html

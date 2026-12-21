@@ -1,0 +1,36 @@
+# DS
+2025-09-02 (maj 2025-09-02) https://dupontl3.blogspot.com/2025/09/ds.html
+
+// //dessinez le résultat en mémoire 
+const people = [
+  {
+    firstName: "John",
+    lastName: "Doe",
+    mark: 14,
+    address: {
+      street: "Champs Elysées",
+      city: "Paris",
+    },
+  },
+  {
+    firstName: "Alice",
+    lastName: "Martin",
+    mark: 18,
+    address: {
+      street: "Rue de Rivoli",
+      city: "Paris",
+    },
+  },
+];
+
+const updatedPeople = people.map(
+  (person) =>
+    person.firstName === "John"
+      ? { ...person, mark: 16 } 
+      : person 
+);
+
+console.log(updatedPeople);
+
+LINKS:
+

@@ -1,0 +1,44 @@
+# Transformer.js
+2026-12-07 (maj 2026-12-07) https://dupontl3.blogspot.com/2026/12/transformerjs.html
+
+https://github.com/huggingface/transformers.js/blob/main/README.md
+
+How-to
+https://github.com/huggingface/transformers.js-examples/
+
+Exemple : vanilla.js
+
+Dans le repertoire Vanila/ lancez live server sur index.html
+
+Pour les autres
+
+Dans VS Code, ouvrez le terminal 📁dans le répertoire de l'exemple.
+
+Par exemple, pour remove-background-webgpu :
+Dans votre terminal de visualCode : 
+1️⃣cd remove-background-webgpu
+2️⃣npm install
+
+On voit les dépendances installées (471 modules 🚀).
+🪛 Ne lancez pas : npm audit fix --force. Cette commande peut installer des versions 
+incompatibles et casser le projet. 
+
+3️⃣npm run dev
+
+Cette commande est valable si le package.json de ce répertoire prévoit bien un script dev.
+
+ Si le projet utilise un autre script, il faudra adapter la dernière commande.
+
+Test : Dupont in google map ! 
+(notez que Google m'a fait disparaitre, mais j'ai concervé cette copie d'écran)
+
+Bilan : 
+npm install installe les modules déclarés par le projet.
+
+npm run dev démarre le serveur de développement, souvent Vite.
+
+L'adresse locale affichée dans le terminal permet d'ouvrir l'application.
+
+LINKS:
+https://github.com/huggingface/transformers.js/blob/main/README.md
+https://github.com/huggingface/transformers.js-examples/

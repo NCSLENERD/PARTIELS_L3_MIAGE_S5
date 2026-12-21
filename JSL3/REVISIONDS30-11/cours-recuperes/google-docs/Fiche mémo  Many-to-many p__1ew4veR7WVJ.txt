@@ -1,0 +1,168 @@
+﻿Fiche mémo : Many-to-many p.
+cours : Django : exemple Modèle
+Django ORM — Relation ForeignKey
+ORM en action : many-to-many 
+
+
+  
+
+Un 👨🏻‍🦰 auteur peut écrire plusieurs 📚livres, mais chaque livre possède un seul auteur. C'est une relation un-à-plusieurs.
+1. Modèles
+from django.db import models
+
+
+class Auteur(models.Model):
+    name = models.CharField(max_length=100)
+
+
+    def __str__(self):
+        return self.name
+
+
+class Livre(models.Model):
+    title = models.CharField(max_length=200)
+    auteur = models.ForeignKey(
+        Auteur,
+        on_delete=models.CASCADE,
+        related_name="livres",
+        related_query_name="livre"
+    )
+
+
+    def __str__(self):
+        return self.title
+
+ForeignKey(Auteur, ...) : chaque livre est associé à un seul auteur.
+on_delete=models.CASCADE : si un auteur est supprimé, ses livres sont supprimés également.
+related_name="livres" : permet d'obtenir les livres depuis un auteur.
+related_query_name="livre" : définit le nom utilisé pour les filtres ORM à travers la relation inverse.
+2. Création des auteurs et des livres
+Dans le shell Django[1] :
+from myapp.models import Auteur, Livre
+
+
+orwell = Auteur.objects.create(name="George Orwell")
+rowling = Auteur.objects.create(name="J. K. Rowling")
+
+
+livre1 = Livre.objects.create(
+    title="1984",
+    auteur=orwell
+)
+
+
+livre2 = Livre.objects.create(
+    title="La Ferme des animaux",
+    auteur=orwell
+)
+
+
+livre3 = Livre.objects.create(
+    title="Harry Potter",
+    auteur=rowling
+)
+3. Le problème : comment retrouver les livres d'un auteur ?
+Dans le modèle 📙 Livre, nous avons déclaré la relation :
+1. auteur = models.ForeignKey(Auteur, ...)
+
+
+Nous pouvons donc obtenir 👨🏾‍🦱 l'auteur d'un 📘 livre :
+1. livre = Livre.objects.get(title="1984")
+2. livre.auteur
+  
+
+🚀Mais comment obtenir tous les livres de George Orwell ?
+Nous n'avons déclaré aucun attribut livres dans le modèle Auteur !
+4. La solution proposée par Django
+Django crée automatiquement une relation inverse.
+Avec related_name="livres", nous pouvons écrire :
+1. auteur = Auteur.objects.get(name="George Orwell")
+2. auteur.livres.all()
+Django retrouve ainsi tous les livres associés à cet auteur.
+  
+
+* livre.auteur : obtenir l'auteur d'un livre.
+* auteur.livres.all() : obtenir les livres d'un auteur.
+Django connaît la relation dans les deux sens, même si nous ne l'avons déclarée que dans le modèle Livre.
+Requêtes Django ORM
+On suppose que les modèles sont définis et que les données existent dans la base.
+1. Requêtes simples
+1.1. Obtenir tous les livres
+1. Livre.objects.all()
+1.2. Rechercher un livre par son titre
+1. Livre.objects.get(title="1984")
+1.3. Rechercher les auteurs dont le nom commence par " J "
+1. Auteur.objects.filter(name__startswith="J")
+2. Parcourir la relation ForeignKey
+2.1. Obtenir l'auteur d'un livre
+1. livre = Livre.objects.get(title="1984")
+2. livre.auteur
+2.2. Obtenir tous les livres d'un auteur
+1. auteur = Auteur.objects.get(name="George Orwell")
+2. auteur.livres.all()
+C'est la relation inverse rendue accessible par related_name="livres".
+3. Filtrer à travers la relation
+👨‍🎓Pour filtrer des objets en passant par une relation inverse, on utilise le nom défini par related_query_name.
+
+
+Dans notre modèle Livre, nous avons déclaré :
+1. auteur = models.ForeignKey(
+2.     Auteur,
+3.     on_delete=models.CASCADE,
+4.     related_name="livres",
+5.     related_query_name="livre"
+6. )
+Nous pouvons donc rechercher les auteurs qui ont écrit le livre « 1984 » :
+Auteur.objects.filter(livre__title="1984")
+Ici, livre correspond à related_query_name="livre".
+🚀Et si nous ne précisons pas related_query_name ?
+
+
+Django utilise par défaut la valeur de related_name si elle est définie. Sinon, il utilise le nom du modèle en minuscules.
+
+
+Ainsi, si nous supprimons related_query_name="livre" tout en conservant related_name="livres", la requête devient :
+1. Auteur.objects.filter(livres__title="1984")
+
+
+👨‍🎓A retenir : 
+* related_name définit le nom utilisé pour accéder aux objets liés : auteur.livres.all().
+* related_query_name définit le nom utilisé pour filtrer à travers la relation inverse : Auteur.objects.filter(livre__title="1984").
+* Sans related_query_name, Django réutilise related_name s'il existe ; sinon, il utilise le nom du modèle lié en minuscules (livre).
+3.1. Trouver les livres écrits par George Orwell
+Livre.objects.filter(auteur__name="George Orwell")
+
+
+3.2. Trouver les livres dont le titre commence par "Harry"
+Livre.objects.filter(title__startswith="Harry")
+
+
+3.3. Trouver les auteurs qui ont écrit un livre intitulé "1984"
+1. Auteur.objects.filter(livre__title="1984")
+
+
+Ici, livre correspond à related_query_name="livre".
+3.4. Trouver les auteurs ayant écrit au moins un livre dont le titre commence par "La »
+1. Auteur.objects.filter(
+2.     livre__title__startswith="La"
+3. ).distinct()
+
+
+distinct() évite les doublons si plusieurs livres d'un même auteur correspondent au critère.
+4. Combiner plusieurs conditions
+4.1. Trouver les livres de George Orwell dont le titre commence par « La »
+1. Livre.objects.filter(
+2.     auteur__name="George Orwell"
+3. ).filter(
+4.     title__startswith="La"
+5. )
+Les deux conditions doivent être satisfaites.
+4.2. Trouver les livres écrits par George Orwell ou J. K. Rowling
+Livre.objects.filter(
+    auteur__name__in=["George Orwell", "J. K. Rowling"]
+)
+Un livre est retenu si son auteur correspond à l'un des deux noms.
+
+
+________________
+[1]  Dans le shell Django (py manage.py shell)

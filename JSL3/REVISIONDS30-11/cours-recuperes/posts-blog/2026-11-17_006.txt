@@ -1,0 +1,68 @@
+# Projet à rendre
+2026-11-17 ['https://dupontl3.blogspot.com/2026/11/projet-rendre.html']
+
+
+
+Comparaison des deux projets et compétences acquises
+Projet 1 — Django : gestion des auteurs, des livres et des lecteurs
+Projet : Django
+Niveau : plus accessible — application web avec Django
+Développer une application web permettant de gérer des auteurs, des livres et des lecteurs. L'application repose sur Django, ses modèles, ses vues et ses templates HTML, avec une interface mise en forme à l'aide de Bootstrap.
+Vous apprennez à structurer une application web complète, à utiliser une base de données relationnelle et à gérer les associations entre les objets.
+Compétences acquises
+- 
+Développement web avec Django : modèles, vues, URLs et templates.
+- 
+Modélisation des données : relations ForeignKey et ManyToManyField.
+- 
+Gestion des formulaires : utilisation de ModelForm, validation, méthode POST et protection CSRF.
+- 
+Affichage dynamique : consultation des données et gestion des listes vides.
+- 
+Organisation du code : templates hérités, navigation commune et séparation des responsabilités.
+- 
+Gestion d'une base de données : migrations, SQLite et administration Django.
+- 
+Interface utilisateur : intégration de Bootstrap.
+👨‍🎓Intérêt pédagogique : ce projet est le plus facile des deux. Il permet de consolider les fondamentaux de Django dans un environnement où le framework prend directement en charge une grande partie du fonctionnement de l'application, notamment les formulaires et l'accès aux données.
+
+🥷🏻Projet 2 — React : client d'une API de livres et d'auteurs
+Projet React — Client d'une API de livres et d'auteurs
+Niveau : plus avancé — interface React connectée à une API REST
+Développer une interface web avec React pour exploiter une API REST existante de gestion des auteurs et des livres. Le travail porte exclusivement sur le client : le backend est fourni et doit être conservé.
+Vous affichez les données reçues de l'API, créez des auteurs et des livres.
+Compétences acquises
+- 
+Développement avec React : composants, organisation de l'interface et réutilisation du code.
+- 
+Gestion des états : utilisation de useState pour les données, les formulaires et les filtres.
+- 
+Cycle de vie des composants : utilisation de useEffect pour charger les données.
+- 
+Communication avec une API REST : requêtes HTTP avec fetch(), lecture des réponses JSON et gestion des erreurs.
+- 
+Interaction avec les formulaires : création d'objets et sélection dynamique de plusieurs auteurs.
+- 
+Synchronisation des données : actualisation de l'interface après une création.
+- 
+Filtrage côté serveur : utilisation des fonctionnalités de l'API pour rechercher les livres d'un auteur.
+- 
+Qualité de l'interface : indicateurs de chargement, messages explicatifs et absence de rechargements inutiles.
+👨‍🎓Intérêt pédagogique : ce projet est plus exigeant, car il nécessite de comprendre la séparation entre le backend et le frontend, la communication asynchrone avec une API et la synchronisation entre les données reçues et l'état de l'interface React.
+
+Quel projet choisir ?
+- 
+Le projet Django est adapté pour consolider les bases du développement web côté serveur, comprendre les relations entre les données et construire une application complète avec un framework.
+- 
+Le projet React permet d'aller plus loin en travaillant sur une architecture client-serveur séparée, la programmation asynchrone et la construction d'une interface réactive consommant une API.
+Les deux projets sont complémentaires : le premier apprend à construire une application web avec son backend, tandis que le second apprend à développer un client moderne qui exploite un backend indépendant. 
+
+deadline 20/12
+
+
+
+LINKS:
+https://docs.google.com/document/d/1_LBAnz2EqIjjnoKUPu6lXp2brXg56MDQAWZEDWHVP2Y/edit?usp=sharing
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjvha8oa4y2ZMO4ImE7bjKXvnepvvvY6-olSVuMjPY_RSKb98VSLbO7mwiSSxmCYDCgdnOXOetAdMSoQDcRgRnzhHc7RJ8AcY853X8uOqnQRp2gx3uUnQKxGJgxMyhrkBiF_YIX0w2uLsBlwrJ2orOr8W15Baq644ZFnsr3re_T9kkXTq0dPiPH4ev71_y3/s1600/image.png
+https://docs.google.com/document/d/1053y9TY9Hj9xNaojMHiVz_JxRjACRVpBHYbQEDWgGkI/edit?usp=sharing
+https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj41IKFS2liKg2ROoHX0jIwFP8mw4YREfa6htTTzsQfBqhCyu8g5m7kwzwOwy-r7CH7E1l3mPlJnd-iYD6a4XldzGG9FtnsBFW5bOQOsMYW7nUcDvcuAhL_n3tpmU9bwzrE4Nlj-sakKsSZzc2mOzCsLL6R-TPwR4JYuPzZqHE6d-tSFaaNItYQ4vQwuovL/s1600/image.png

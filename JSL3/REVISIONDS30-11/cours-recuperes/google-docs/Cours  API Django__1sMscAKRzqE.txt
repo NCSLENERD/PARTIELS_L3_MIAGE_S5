@@ -1,0 +1,166 @@
+﻿Cours : API Django                                                               P-4 : Consommer p.
+Introduction aux API web avec Django REST Framework
+Partie 4
+________________
+
+
+8. Consommer l'API avec JavaScript
+Nous avons construit le serveur. Il nous faut maintenant créer un client.
+Le client sera une page HTML qui récupère les données depuis l'API et les affiche.
+Le client n'est pas obligé de se trouver dans le projet Django. Nous créons ici un répertoire client à côté de manage.py pour regrouper les fichiers du client et du serveur dans un même projet pédagogique. 
+🚀Mais le client pourrait tout aussi bien être développé dans un projet séparé, voire hébergé sur un autre serveur.
+Le client communique avec l'API Django grâce à des requêtes HTTP, notamment avec JavaScript et fetch().
+👨🏿‍🎓Cela permet de souligner une idée importante du cours : le serveur Django et le client JavaScript sont deux parties distinctes qui communiquent par l'intermédiaire de l'API. 
+8.1. Créer la page   HTML
+Notre client va se trouver dans le projet Django. Créez un 📁répertoire client à côté du fichier manage.py.
+Dans ce répertoire, créez   index.html :
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pizzas API</title>
+    <script src="app.mjs" type="module"></script>
+</head>
+<body>
+    <h1>Liste des pizzas</h1>
+    <ul id="pizza-list"></ul>
+</body>
+</html>
+
+La liste est initialement vide. JavaScript va la remplir à partir des données reçues de l'API.
+
+
+8.2. Récupérer les données avec fetch()
+Créez le fichier   client/app.mjs :
+async function loadPizzas() {
+    const response = await fetch(
+        "http://localhost:8000/api/pizzas/"
+    );
+
+
+    const pizzas = await response.json();
+
+
+    console.log(pizzas);
+}
+
+
+loadPizzas();
+
+La fonction fetch : 
+Elle envoie une requête HTTP. Ici, il s'agit d'une requête GET, car nous n'avons pas précisé d'autre méthode. Elle renvoie une promesse qui fournit un objet Response[1].
+
+
+L'instruction await :
+Elle attend le résultat de cette promesse dans la fonction asynchrone. 
+🥷🏼await ne bloque pas tout le navigateur.
+
+
+L'instruction response.json() :
+Elle lit le corps de la réponse et convertit le JSON en valeurs JavaScript.
+🚀Nous obtenons ainsi un tableau d'objets, que nous pouvons parcourir et afficher.
+
+
+8.3. Afficher les pizzas dans une liste HTML
+🪛Nous allons maintenant afficher les données.
+Pour commencer, nous pourrions générer du HTML avec une chaîne de caractères et innerHTML. 🥷🏼Mais nous allons privilégier une solution plus sûre et plus explicite avec createElement() et textContent.
+Remplacez le contenu de   app.mjs par :
+async function loadPizzas() {
+    const response = await fetch(
+        "http://localhost:8000/api/pizzas/"
+    );
+
+
+    if (!response.ok) {
+        throw new Error(`Erreur HTTP : ${response.status}`);
+    }
+
+
+    const pizzas = await response.json();
+    const list = document.getElementById("pizza-list");
+
+
+    pizzas.forEach(pizza => {
+        const li = document.createElement("li");
+
+
+        li.textContent =
+            `${pizza.name} : ${pizza.ingredients.join(", ")}`;
+
+
+        list.append(li);
+    });
+}
+
+
+loadPizzas().catch(error => {
+    console.error("Impossible de charger les pizzas :", error);
+});
+
+🚀Nous effectuons ici trois opérations :
+1. Nous récupérons les données depuis l'API.
+2. Nous créons un élément <li> pour chaque pizza.
+3. Nous insérons le texte dans cet élément avant de l'ajouter à la liste.
+
+
+La méthode pizza.ingredients.join(", ")[2] transforme le tableau des ingrédients en une chaîne de caractères.
+
+
+8.4. Pourquoi utiliser textContent plutôt que innerHTML ?
+🥷🏼Cette distinction est importante.
+innerHTML interprète une chaîne de caractères comme du code HTML.
+🛟Par exemple :
+1. const li = document.createElement("li");
+2. li.innerHTML = "<strong>Pizza queen</strong>";
+Le navigateur crée un élément <strong> et affiche le texte en gras.
+Pizza queen
+🛟En revanche :
+1. const li = document.createElement("li");
+2. li.textContent = "<strong>Pizza queen</strong>";
+Le navigateur affiche littéralement :
+<strong>Pizza queen</strong>
+🚀Le contenu est traité comme du texte et non comme du HTML.
+
+
+💥Cette seconde approche est particulièrement importante lorsque les données proviennent d'une API ou d'une saisie utilisateur. Elle évite que ces données soient interprétées comme du code HTML et réduit le risque de certaines attaques XSS (Cross-Site Scripting).
+Règle pratique :
+* Utilisez textContent pour afficher du texte.
+* Utilisez createElement() pour créer des éléments HTML.
+* Réservez innerHTML aux situations où l'insertion de HTML est réellement nécessaire et où le contenu est maîtrisé ou correctement assaini.
+________________
+
+
+________________
+Annexe
+InnerHTML/textContent
+Vous pouvez remplacer la création des éléments avec createElement() et textContent par un modèle HTML contenant innerHTML, à condition que les données soient correctement assainies.
+Exemple avec innerHTML
+1. const list = document.getElementById("pizza-list");
+2. 3. list.innerHTML = pizzas.map(pizza => `
+4.     <li>
+5.         <strong>${escapeHTML(pizza.name)}</strong> :
+6.         ${pizza.ingredients.map(escapeHTML).join(", ")}
+7.     </li>
+8. `).join("");
+Il faut définir une fonction d'échappement pour éviter qu'un contenu contenant du HTML soit interprété comme du code :
+1. function escapeHTML(value) {
+2.     return String(value).replace(/[&<>"']/g, char => ({
+3.         "&": "&amp;",
+4.         "<": "&lt;",
+5.         ">": "&gt;",
+6.         '"': "&quot;",
+7.         "'": "&#39;"
+8.     })[char]);
+9. }
+Comparaison pédagogique
+* textContent : affiche le contenu comme du texte, sans interpréter les balises HTML. C'est le choix le plus simple et le plus sûr pour votre exemple initial.
+* innerHTML : permet de construire une structure HTML avec des balises comme <strong>, mais il faut veiller à ce que les données dynamiques soient correctement assainies.
+Ici, map() construit une chaîne HTML pour chaque pizza, puis join("") rassemble les chaînes avant leur insertion dans la liste.
+________________
+
+
+suite → API Django : CORS partie 5
+________________
+[1] Attention : fetch() ne considère pas automatiquement les réponses HTTP 404 ou 500 comme des erreurs de promesse. Pour détecter ces statuts, il faut vérifier response.ok.
+[2] Par exemple : ["🍅", "🧀", "🍄"].join(", ") renvoie : 🍅, 🧀, 🍄
